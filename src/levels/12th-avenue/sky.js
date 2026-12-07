@@ -10,10 +10,10 @@ export const HORIZON = '#d3dee6';
 // Direction toward the sun: SW, ~40 degrees up (north is -z, east is +x).
 const SUN = new THREE.Vector3(-.49, .64, .59).normalize();
 let dome = null;
-export function makeSky(){
+export function makeSky(below = '#8a9a7a'){
   const t = tex(1024, 256, (g, w, h) => {
     const gr = g.createLinearGradient(0, 0, 0, h / 2); gr.addColorStop(0, '#2f6db4'); gr.addColorStop(.6, '#77a9d8'); gr.addColorStop(1, HORIZON);
-    g.fillStyle = gr; g.fillRect(0, 0, w, h / 2); g.fillStyle = '#8a9a7a'; g.fillRect(0, h / 2, w, h / 2);
+    g.fillStyle = gr; g.fillRect(0, 0, w, h / 2); g.fillStyle = below; g.fillRect(0, h / 2, w, h / 2);
     for (let i = 0; i < 110; i++){
       const cx = Math.random() * w, cy = 70 + Math.random() * 52, s = 3 + Math.random() * 8 * (cy / 120);
       for (let k = 0; k < 7; k++){ const x = cx + (Math.random() - .5) * s * 3.5, y = cy - Math.random() * s * .8; g.fillStyle = '#c8d2dc'; g.beginPath(); g.ellipse(x, y + s * .25, s, s * .55, 0, 0, 7); g.fill(); g.fillStyle = '#f8fafc'; g.beginPath(); g.ellipse(x - s * .1, y, s * .9, s * .55, 0, 0, 7); g.fill(); }

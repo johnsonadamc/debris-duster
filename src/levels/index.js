@@ -1,7 +1,7 @@
 // Level list, in play order. To add a street: make a file like the others and add it here.
 //
 // Level fields:
-//   name, hood          title-card text
+//   name, hood          intro card: street name and the line under it
 //   kind                'street' (houses both sides) | 'park' (closed loop, hill, water) | 'scenic' (bluff, water on left)
 //   rh, speed           road half-width (m) and cruise speed
 //   flags               flag ids allowed (see config.js FL)
@@ -17,16 +17,17 @@
 //   piles, haz          weighted tables of pile / hazard types
 //   pg, hg              [min, max] gap between piles / hazards along the track
 //   singers, joggers    NPC counts; pups: power-up pool
-//   lines, learn        intro card copy
+//   learn               the one short tip on the intro card (keep it to a line or two on a phone)
+//   seed                layout seed; defaults to the street's place in the list. Set it so a street keeps its layout when the order changes
 // Optional hooks (for streets rebuilt from real imagery, e.g. 12th-avenue.js):
 //   scenery()           builds the streetside world itself; replaces the default road surface, ground, curbs, houses, oaks, poles and street sign
 //   tick(dt)            called every frame (all states) while this level is loaded
 //   pileOk(p)           return false to drop a generated debris pile (e.g. one landing in an intersection)
 //   shadows             sun casts shadows (the level positions W.sun around the rider in tick)
 import twelfthAvenue from './12th-avenue.js';
-import gadsdenStreet from './gadsden-street.js';
-import bayviewPark from './bayview-park.js';
 import scenicHighway from './scenic-highway.js';
 import pensacolaBeach from './pensacola-beach.js';
 
-export const LEVELS = [twelfthAvenue, gadsdenStreet, bayviewPark, scenicHighway, pensacolaBeach];
+// Shelved for the beta (Adam, Dec 2026: "remove for now"): gadsden-street.js and bayview-park.js. They still work;
+// import one and add it to the list to bring it back. Unlisted files are left out of the build.
+export const LEVELS = [twelfthAvenue, scenicHighway, pensacolaBeach];

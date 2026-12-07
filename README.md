@@ -1,10 +1,12 @@
-# Debris Duster
+# Pensacola Pickup
+
+(Working title was Debris Duster; the repo keeps that name.)
 
 A retro arcade game set in Pensacola the week after Hurricane Isaias. Ride an e-bike down
 real neighborhood streets and flag the curbside debris piles so the claw trucks know what to
-grab: green for anything that grew, orange for everything else, and (on the last street) red for
+grab: green for anything that grew, orange for everything else, and (after the first street) red for
 the crane crew. Mixed piles get no flag. Dodge downed limbs, live lines, roofing nails, potholes,
-loose dogs, tree crews, washouts, the debris trucks themselves and the guy in the hoodie who can't hear you.
+tree crews, washouts and the debris trucks themselves. The beta has three streets: 12th Avenue, Scenic Highway and Pensacola Beach.
 
 Built with [three.js](https://threejs.org) and rendered through a soft CRT filter.
 

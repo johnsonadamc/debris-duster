@@ -16,8 +16,7 @@ export default {
   piles:{limbs:5, fronds:2, fence:3, drywall:2, awning:1, roofing:1}, haz:{limb:3, puddle:1, truck:1, pothole:1}, pg:[16, 24], hg:[40, 58], singers:0, joggers:0,
   trucks:[{t:'load', at:.47, side:1}],
   pups:['tea', 'battery', 'jet'],
-  lines:['N 12TH AVE, CERVANTES TO FAIRFIELD.', 'THE OAKS MOSTLY HELD. THEIR LIMBS DID NOT.'],
-  learn:'JUST TWO FLAGS. GREEN FOR ANYTHING THAT GREW. ORANGE FOR EVERYTHING ELSE. POTHOLES WILL NOT POP A TIRE, BUT THEY KILL YOUR SPEED. A DEBRIS CREW IS ALREADY LOADING UP THE STREET: GO AROUND THEIR CONES.',
+  learn:'PILE GETS A WHITE MARKER? THROW ITS FLAG. DODGE THE REST.',
   scenery: buildTwelfth,
   pileOk: p => !inX(XS, p.s, 3),
   tick(){

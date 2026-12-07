@@ -31,7 +31,7 @@ function clearLevel(){
 }
 
 export function buildLevel(i){
-  clearLevel(); W.li = i; const L = W.level = LEVELS[i]; setSeed(i * 977 + 31); const rh = W.rh = L.rh; const T = W.T = buildTrack(L); const LG = W.LG;
+  clearLevel(); W.li = i; const L = W.level = LEVELS[i]; W.seed = L.seed ?? i; setSeed(W.seed * 977 + 31); const rh = W.rh = L.rh; const T = W.T = buildTrack(L); const LG = W.LG;
   W.piles = []; W.haz = []; W.pups = []; W.npcs = []; W.flagsOut = []; W.sparks = []; W.waterMesh = null;
   const { piles, haz, pups, npcs, sparks } = W;
   scene.background = new THREE.Color(L.sky); scene.fog = new THREE.Fog(L.fog[0], L.fog[1], L.fog[2]);

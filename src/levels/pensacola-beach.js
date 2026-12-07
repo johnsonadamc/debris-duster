@@ -13,14 +13,13 @@ import { tickSky, HORIZON } from './12th-avenue/sky.js';
 // Late-morning sun from the south (the Gulf side), high: the towers on the sound side face it, as in the photos.
 const SUN = new THREE.Vector3(.22, .8, .56).normalize(), _t = new THREE.Vector3();
 export default {
-  name:'PENSACOLA BEACH', hood:'CASINO BEACH TO FORT PICKENS', kind:'scenic', rh:5, speed:12, flags:[0,1,2], labels:false, shadows:true,
+  name:'PENSACOLA BEACH', hood:'CASINO BEACH TO FORT PICKENS', kind:'scenic', seed:4, rh:5, speed:12, flags:[0,1,2], labels:false, shadows:true,
   pts:trackPoints(),
   sky:'#9cc0e0', fog:[HORIZON, 120, 520], hemi:['#eef4f8', '#e8e2cc', 1.6], sun:['#fffaf0', 2.5],
   piles:{fronds:3,limbs:2,shrubs:1,logs:1,fence:3,drywall:2,roofing:2,furniture:2,fridge:1,washer:1,awning:1,trunk:2,mixed:2}, haz:{limb:1,puddle:2,flood:2,washout:3,nails:1,crew:1,flagger:1,truck:1},
   events:[{t:'squall', at:.55}], trucks:[{t:'load', at:.3, side:1}, {t:'oncoming', at:.5}, {t:'oncoming', at:.82}], pg:[26,40], hg:[38,58], singers:0, joggers:0,
   pups:['tea','battery','jet','mullet','mullet'],
-  lines:['THE ISLAND ROAD IS OPEN AGAIN.','RIDE IT TO THE FORT.'],
-  learn:'LAST RUN: ALL THREE FLAGS, FROM THE BEACH BALL TO FORT PICKENS. THE SURGE LEFT SAND ON THE GULF-SIDE LANE, WASHOUTS AND STANDING WATER. DEBRIS TRUCKS STILL COME THE OTHER WAY DOWN THE LEFT LANE: KEEP RIGHT.',
+  learn:'RIDE TO THE FORT. SAND AND WATER ON THE ROAD. KEEP RIGHT.',
   scenery: buildBeach,
   pileOk: p => !NOPILE.some(([a, b, sd]) => p.s > a && p.s < b && (!sd || sd === p.side)),
   tick(){ tickSky(); at(G.ps); _t.copy(tp).addScaledVector(tf, 18); W.sun.position.copy(_t).addScaledVector(SUN, 70); showChunks(G.ps - 80, G.ps + 500, G.ps - 30, G.ps + 70); }

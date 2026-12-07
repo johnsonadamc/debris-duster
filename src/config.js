@@ -3,11 +3,11 @@ export const STORM_NAME = 'ISAIAS';        // Hurricane Isaias, landfall near De
 export const STORM_DATE = 'OCT 9, 2026';
 
 // The flags. Index = flag id used everywhere (A S D keys, PILES[].f, level.flags).
-// Streets 1-3 use only green and orange; the crane flag joins on street 4.
+// 12th Ave uses only green and orange; the crane flag joins on Scenic Hwy. `ex` is the few words shown on the intro card.
 export const FL = [
-  {n:'VEG',   c:'#3ccf4e', ex:'ANYTHING THAT GREW: LIMBS, FRONDS, SHRUBS, LOGS'},
-  {n:'OTHER', c:'#ff8a1f', ex:'EVERYTHING ELSE: FENCE, DRYWALL, ROOFING, FURNITURE, APPLIANCES'},
-  {n:'CRANE', c:'#ff3b3b', ex:'TOO BIG FOR THE CLAW: GIANT TRUNKS, TREES ON LINES'}
+  {n:'VEG',   c:'#3ccf4e', ex:'ANYTHING THAT GREW'},
+  {n:'OTHER', c:'#ff8a1f', ex:'EVERYTHING ELSE'},
+  {n:'CRANE', c:'#ff3b3b', ex:'TOO BIG, OR ON A POWER LINE'}
 ];
 
 // Debris pile types. f = correct flag (-1 = mixed, no flag). Meshes live in world/piles.js.

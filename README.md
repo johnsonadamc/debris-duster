@@ -12,7 +12,7 @@ Built with [three.js](https://threejs.org) and rendered through a soft CRT filte
 
 ## Play
 
-The game is published as a single HTML file to a private Claude artifact. To run it locally:
+Play it at https://pensacolapickup.com. To run it locally:
 
 ```sh
 npm install

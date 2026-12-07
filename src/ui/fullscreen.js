@@ -11,8 +11,11 @@ export const installed = matchMedia('(display-mode: standalone), (display-mode: 
 const root = document.documentElement;
 const ask = root.requestFullscreen || root.webkitRequestFullscreen;
 const HINT_KEY = 'dd3_fshint';
+// iPhone browsers (Safari, Chrome and the rest are all WebKit there) cannot go full screen from a page, whatever
+// their APIs claim, so they are picked out by name.
+const iphone = /iPhone|iPod/.test(navigator.userAgent);
 
-if (touch && !framed && !installed && ask){
+if (touch && !framed && !installed && !iphone && ask){
   // pointerup is the event that counts as a real tap for touch; the game's own buttons act on pointerdown.
   const go = () => {
     if (document.fullscreenElement || document.webkitFullscreenElement) return;
@@ -24,7 +27,7 @@ if (touch && !framed && !installed && ask){
 // One short line for the title card, iPhone browsers only, on the player's first three visits.
 let counted = false;
 export function installHint(){
-  if (!touch || framed || installed || ask) return '';
+  if (!iphone || framed || installed) return '';
   let n = 0; try { n = +localStorage.getItem(HINT_KEY) || 0; } catch (e) {}
   if (!counted){ counted = true; try { localStorage.setItem(HINT_KEY, n + 1); } catch (e) {} n++; }
   if (n > 3) return '';

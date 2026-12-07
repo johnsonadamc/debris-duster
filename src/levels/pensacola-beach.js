@@ -10,6 +10,7 @@ import { trackPoints } from './pensacola-beach/route.js';
 import { buildBeach, NOPILE, showChunks } from './pensacola-beach/build.js';
 import { sAt } from './pensacola-beach/route.js';
 import { tickSky, HORIZON } from './12th-avenue/sky.js';
+import { makeSunset, tickSunset } from './pensacola-beach/sunset.js';
 
 // Late-morning sun from the south (the Gulf side), high: the towers on the sound side face it, as in the photos.
 const SUN = new THREE.Vector3(.22, .8, .56).normalize(), _t = new THREE.Vector3();
@@ -22,9 +23,9 @@ export default {
   pups:[null,'battery','jet',null,null],
   // one bushwacker and one plate of blackened snapper as you pass PEG LEG'S OYSTER BAR (on the right)
   treats(){ const x = W.rh - 1.5, s = sAt(1.42) + 2; return [['bushwacker', s - 6, x], ['snapper', s + 8, x]]; },
-  brag:'Rode the island all the way to Fort Pickens.',
+  brag:'Rode the island to Fort Pickens at sunset.',
   learn:'RIDE TO THE FORT. SAND AND WATER ON THE ROAD. KEEP RIGHT.',
-  scenery: buildBeach,
+  scenery(){ buildBeach(); makeSunset(this, SUN); },
   pileOk: p => !NOPILE.some(([a, b, sd]) => p.s > a && p.s < b && (!sd || sd === p.side)),
-  tick(){ tickSky(); at(G.ps); _t.copy(tp).addScaledVector(tf, 18); W.sun.position.copy(_t).addScaledVector(SUN, 70); showChunks(G.ps - 80, G.ps + 500, G.ps - 30, G.ps + 70); }
+  tick(dt){ tickSky(); at(G.ps); _t.copy(tp).addScaledVector(tf, 18); W.sun.position.copy(_t).addScaledVector(SUN, 70); tickSunset(dt); showChunks(G.ps - (G.ps > sAt(8.9) ? 240 : 80), G.ps + 500, G.ps - 30, G.ps + 70); }
 };

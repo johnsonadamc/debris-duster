@@ -1,6 +1,6 @@
 // Gulf Islands National Seashore, Fort Pickens area: the entrance sign and fee station, the red-roofed
-// ranger quarters, Battery Langdon and Langdon Beach, the campground loops, Batteries Worth and Cooper,
-// and Fort Pickens itself with the ferry landing at the end of the road. Lot-frame builders (see town.js).
+// ranger quarters, Battery Langdon and Langdon Beach, the campground loops, Batteries Worth and Cooper
+// (Fort Pickens itself and the end of the road are in fort.js). Lot-frame builders (see town.js).
 import { W } from '../../state.js';
 import { rng, rr, pickA } from '../../rng.js';
 import { P, seg, fr } from '../12th-avenue/kit.js';
@@ -10,7 +10,7 @@ import { slash } from '../scenic-highway/zones.js';
 import { pad, F, SH } from './terrain.js';
 import { FLORA } from './flora.js';
 import { palm, carRow } from './town.js';
-import { endGreens, bollards } from './extras.js';
+import { bollards } from './extras.js';
 
 const X0 = () => W.rh + SH, BROWN = '#5a3e2a', CONC = ['#8a8880', '#7c7a72', '#94928a', '#6e6c66'], BRICK = ['brk#845a4a', 'brk#74503f', 'brk#8e6654', 'brk#66483c', 'brk#7c5646', 'brk#8a6a5c'];
 // The park's entrance sign (photos 43-46): two brown routed-wood boards on timber posts, with wayside panels and a rail fence.
@@ -117,52 +117,3 @@ export function batteryCooper(s, sd, X){
   for (let i = 0; i < 12; i++) FLORA.scrub(s + rr(-22, 22), sd * (X + rr(-6, 14)), 1.4);
 }
 
-// Fort Pickens (photos 107-114, 117): long weathered brick scarp walls with a concrete cap and grass on the
-// terreplein, the arched sally port, bastions at the corners, wind-shaped live oaks on the ramparts, a Rodman
-// cannon and the flag, and black concrete Battery Pensacola rising inside. The glacis wall runs along the Gulf side.
-export function fortPickens(a, b){
-  const rh = W.rh, f = -1, L = b - a, X = rh + 19, dmg = C.dmg, mid = (a + b) / 2;
-  const wallPanel = (z, h, x = 0, ry = 0, len = 5) => { P('box', pickA(BRICK), x, h / 2, z, 1.6, h, len + .02, 0, ry, 0); P('box', pickA(['#b8b4a8', '#a8a498', '#c4c0b4']), x - .05, h + .15, z, 1.9, .3, len + .04, 0, ry, 0); if (rng() < .5) P('box', '#3a2a24', x - .82, h * rr(.35, .7), z + rr(-1.4, 1.4), .05, rr(.5, 1.2), rr(.6, 1.6), 0, ry, 0); };
-  lotFrame(mid, 1, X);
-  const H = 5.6, gate = 10;
-  for (let z = -L / 2; z < L / 2; z += 5){ if (Math.abs(z + 2.5 - gate) < 4.5) continue; wallPanel(z + 2.5, H + (Math.abs(z) % 20 < 5 ? .5 : 0)); if (Math.abs(z % 15) < 5) P('box', '#141416', -.83, 1.6, z + 2.5, .06, .9, .5); }
-  // sally port: a deep brick arch with a lit tunnel
-  P('box', BRICK[1], 0, (H + 1) / 2, gate, 1.9, H + 1, 9.02); P('box', '#c4c0b4', -.05, H + 1.15, gate, 2.2, .3, 9.3);
-  P('box', '#141210', -.96, 1.5, gate, .1, 3, 4); P('cyl', '#141210', -.96, 3, gate, 2, .1, 2, 0, 0, Math.PI / 2); P('box', '#c89a4a', -1, 1.2, gate, .1, 2, 1.5); P('cyl', '#c89a4a', -1, 2.2, gate, .75, .1, .75, 0, 0, Math.PI / 2);
-  for (let i = 0; i <= 10; i++){ const an = i / 10 * Math.PI; P('box', i % 2 ? '#9a6a56' : '#7a5040', -1, 3 + Math.sin(an) * 2.3, gate + Math.cos(an) * 2.3, .16, .7, .66, Math.PI / 2 - an, 0, 0); }
-  for (const sg of [-1, 1]) P('box', '#b8b4a8', -1, 1.5, gate + sg * 2.25, .16, 3, .5);
-  // terreplein: grass on top of the earth behind the scarp, parade wall beyond
-  P('box', '#8a9658', 6.5, H - .2, 0, 11.5, .5, L); P('box', '#7c8a50', 13, H / 2 - .4, 0, 2.5, H - .6, L, 0, 0, -.5);
-  // bastions at both ends, pointing at the road
-  for (const sg of [-1, 1]){ const z0 = sg * (L / 2 + 2); for (const [dx, dz, ry] of [[-5, 5, .8], [-5, -5, -.8]]){ wallPanel(z0 + sg * 7 + dz, H + .6, dx - 2, dz > 0 ? .78 : -.78, 14.2); } P('box', '#8a9658', -1, H + .3, z0 + sg * 7, 9, .5, 9, 0, .78, 0); }
-  // oaks on the ramparts, cannon, flag
-  for (const z of [-L * .38, -L * .12, L * .3, L * .44]){ const r = rr(3, 4.6); seg('#4a4038', 7, H, z, 8.5, H + 3, z + 1, .4, .25); for (let i = 0; i < 4; i++) P('blob', pickA(['#46682e', '#3d5c2c', '#527636', '#365228']), 8.5 + rr(-2.5, 3.5), H + 3.4 + rr(0, 1.6), z + 1 + rr(-3, 3), r, r * .55, r, 0, rng() * 3, 0); }
-  P('box', '#b8b4a8', 4, H + .15, -L * .25, 4, .3, 4); P('box', '#3a3a3c', 4, H + .9, -L * .25, 1, 1, 2); seg('#141416', 4, H + 1.6, -L * .25 + 1.4, 4, H + 2.2, -L * .25 - 2.8, .48, .3, 'cyl');
-  P('cyl', '#e8e8e4', 5, H + 7, L * .08, .08, 14, .08); P('box', 'usflag', 6.5, H + 12.9, L * .08, 2.8, 1.7, .05);
-  // Battery Pensacola inside the walls: two levels of black concrete with stairs and an observation station
-  for (let z = -18; z < 18; z += 6){ P('box', pickA(['#3a3a3c', '#333336', '#444446', '#2e2e30']), 30, 4.2, z + 3 - 14, 12, 8.4, 6.02); P('box', pickA(['#3a3a3c', '#444446']), 33, 10, z + 3 - 14, 6, 3.2, 6.02); P('box', '#101012', 23.97, 5.6, z + 3 - 14, .06, 2.4, 3.6); }
-  P('box', '#2e2e30', 31, 13.6, -22, 3.6, 4, 3.6); P('box', '#101012', 29.17, 14.2, -22, .06, .8, 2.6); for (let z = -32; z < 4; z += 3){ P('box', '#b8bcc0', 24.1, 9, z + 1.5, .05, 1.1, .05); P('box', '#b8bcc0', 24.1, 9.5, z + 1.5, .05, .05, 3); }
-  // the Gulf side: brick-faced glacis wall following the road, grass bank behind
-  for (let s = a - 20; s < b + 10; s += 4){ fr(s, -(rh + SH + 5.5)); P('box', pickA(BRICK), 0, .7, -2, .8, 1.5, 4.02); P('box', '#b8b4a8', 0, 1.5, -2, .95, .16, 4.04); P('box', '#8a9658', -5, .9, -2, 9.4, .5, 4.02, 0, 0, -.12); }
-  // visitor lot outside the walls, a sign, and people's cars
-  pad(mid + 4, 1, rh + SH - .2, X - 2.2, -22, 22, 'asph', .05, '#c0c0c4'); lotFrame(mid + 4, 1, rh + SH + 7); carRow(0, -21, -4, .5); carRow(0, 6, 21, .5);
-  lotFrame(a - 14, 1, rh + SH + 2.6); for (const z of [-1.6, 1.6]) P('box', BROWN, 0, 1.2, z, .3, 2.4, .3); P('box', sign('FORT PICKENS', BROWN, '#f2ead0', 'bold 24px Georgia, serif'), -.05, 1.5, 0, .2, 1, 3.6);
-  if (dmg){ lotFrame(mid - 30, 1, X - 3); for (let i = 0; i < 9; i++) P('box', pickA(BRICK), rr(-2.5, 0), .2, rr(-4, 4), rr(.4, 1), rr(.3, .5), rr(.4, 1), rr(-.3, .3), rng() * 3, 0); P('box', '#1a1614', 1.7, H - 1, 0, .1, 2.2, 4); }   // a stretch of parapet came down
-}
-// End of the road: the ferry landing pavilion (photo 116: red brick, green hip roof), the seawall and pier, Pensacola Bay.
-export function ferryLanding(){
-  const len = W.T.len, rh = W.rh; fr(len, 0);
-  P('box', '#74767b', 0, -.02, -55, 70, .1, 90); P('box', '#b4b684', 0, -.1, -60, 420, .1, 210); P('box', '#c9c79a', 0, -.12, 80, 320, .1, 120);
-  for (let i = 0; i < 40; i++){ const x = rr(-150, 150), z = rr(-98, 10); if (Math.abs(x) < 40) continue; const h = rr(8, 13); seg('#6a5040', x, 0, z, x + rr(-.5, .5), h, z, .2, .12, 'cyl5'); for (let k = 0; k < 4; k++) P('blob', pickA(['#3f5a30', '#46622f', '#4f6c36']), x + rr(-2, 2), h + rr(-2.5, .6), z + rr(-2, 2), rr(1.3, 2.1), rr(.6, .9), rr(1.3, 2.1), 0, rng() * 3, 0); }
-  P('box', '#b8b4a8', 0, .2, -101, 140, 1.6, 1.2); for (let x = -60; x <= 60; x += 6) P('box', '#a8a498', x, 1.2, -101, .5, .6, .5);
-  for (let z = -104; z > -150; z -= 5){ P('box', '#a89a82', 14, .9, z - 2.5, 4, .2, 5.02); for (const k of [-1.9, 1.9]){ P('cyl', '#6e5e4c', 14 + k, -1, z, .18, 4.4, .18); P('box', 'rail#f4f4ee', 14 + k, 1.5, z - 2.5, .05, 1, 5); } }
-  P('box', 'brk#9a5a48', -16, 1.7, -62, 12, 3.4, 26); P('cone4', 'metal#4f8a62', -16, 5.3, -62, 16 / 1.414 * 1.25, 3.8, 30 / 1.414 * 1.25);
-  for (let z = -72; z <= -52; z += 5){ P('box', '#f2f0ea', -8.5, 1.6, z, .3, 3.2, .3); P('box', '#6e5e4c', -7, .5, z + 2.5, .6, .08, 2); }
-  P('box', 'metal#4f8a62', -9.5, 3.5, -62, 4, .12, 27, 0, 0, .25);
-  P('box', 'siding#f2f0ea', 34, 2, -58, 12, 4, 22); P('cone4', 'metal#a8443a', 34, 5.6, -58, 16 / 1.414 * 1.2, 3.2, 26 / 1.414 * 1.2); for (let z = -66; z <= -50; z += 4) P('box', 'glass', 27.96, 2, z, .06, 1.6, 1.6); P('box', sign('VISITOR CENTER', BROWN, '#f2ead0'), 27.9, 3.5, -58, .06, .6, 5);
-  for (const x of [-44, -50, -56]){ P('box', '#b8b4a8', x, .2, -20, 3, .4, 3); P('box', '#3a3a3c', x, .9, -20, 1, 1, 1.8); seg('#141416', x, 1.5, -19, x, 2, -23, .42, .28, 'cyl'); }
-  P('box', '#c9c6bd', -30, .02, -20, 60, .06, 2); P('box', '#c9c6bd', 20, .02, -58, 16, .06, 2);
-  P('cyl', '#e8e8e4', 2, 6, -80, .08, 12, .08); P('box', 'usflag', 3.4, 11.2, -80, 2.6, 1.6, .05);
-  endGreens(240, 150, -98, 30, (x, z) => (Math.abs(x) < 37 && z < -9 && z > -101) || Math.abs(x) < 9 || (x > 26 && x < 42 && z < -44 && z > -72) || (x < -40 && x > -60 && z > -24 && z < -16)); P('box', sign('FERRY LANDING', BROWN, '#f2ead0'), 6, 1.6, -42, 3, .8, .1); for (const x of [4.7, 7.3]) P('box', BROWN, x, .8, -42, .14, 1.6, .14);
-  for (const [x, z, ry] of [[-22, -30, 0], [-26, -30, 0], [18, -34, 1.57], [18, -40, 1.57], [22, -70, 0], [-30, -90, 1.57]]) car(x, z, ry);
-}

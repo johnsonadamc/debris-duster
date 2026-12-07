@@ -6,7 +6,7 @@ import { P, seg, fr, flushKit, buildKitTextures, showChunks, withOffset } from '
 import { stops, crossings } from './route.js';
 import { buildStreet, signTextures, spans, inX, edge, LAY } from './street.js';
 import { SOUTH } from './blocks-south.js';
-import { ZONES, initBuildings, buildingTextures, lotFrame, car, sign } from './buildings.js';
+import { ZONES, initBuildings, buildingTextures, lotFrame, car, sign, bucketTruck } from './buildings.js';
 import { liveOak, uprooted, crape, sabal, magnolia, cedar, backdrop, shrub } from './flora.js';
 import { makeSky } from './sky.js';
 
@@ -95,10 +95,8 @@ function damage(E, SP, len, rh){
   // utility crews parked on side streets: bucket truck + cones
   for (const name of ['E LEE ST', 'E HATTON ST', 'BARCIA DR']){
     const x = XS.find(q => q.name === name); if (!x) continue; const sd = name === 'E HATTON ST' ? -1 : 1;
-    fr(x.s - 1.6, sd * (rh + 14), 0, Math.PI / 2); P('box', '#f2f2ee', 0, 1.5, 0, 2.4, 2, 7); P('box', '#f2f2ee', 0, 1.3, -4.2, 2.3, 1.7, 1.7); P('box', 'glass', 0, 1.7, -5.06, 2, .7, .06);
-    P('box', '#e8b020', 0, 2.65, -4.2, .9, .15, .3); seg('#f2f2ee', 0, 2.6, 2, 0, 7.5, -1, .18); P('box', '#f2f2ee', 0, 7.9, -1.4, .9, .9, .9);
+    fr(x.s - 1.6, sd * (rh + 14), 0, Math.PI / 2); bucketTruck();
     for (const k of [-4, 4]) P('cone', '#ff6a1a', sd * 1.6, .35, k, .22, .7, .22);
-    for (const k of [-1, 1]) for (const z of [-2.8, 2.6]) P('cyl', '#1a1a1a', k * 1.1, .45, z, .45, .3, .45, 0, 0, Math.PI / 2);
   }
   // brush piles stacked along the side streets (not flaggable: the claw trucks get those later)
   for (const x of XS){ if (x.big) continue; for (const sd of [-1, 1]) for (let k = 0; k < 2; k++){ if (rng() < .4) continue; fr(x.s + (k ? 1 : -1) * (x.hw + 1.6), sd * rr(rh + 9, rh + 26), 0, Math.PI / 2); for (let i = 0; i < 6; i++) seg(pickA(['#4a4038', '#5a4a3a']), rr(-1.5, 1.5), .2, rr(-.5, .5), rr(-1.5, 1.5), rr(.4, 1.1), rr(-.5, .5), .09); for (let i = 0; i < 4; i++) P('blob', pickA(['#5a6a34', '#46652f', '#7a7442']), rr(-1.4, 1.4), rr(.4, .9), rr(-.4, .4), rr(.6, .9), .5, rr(.6, .9)); } }

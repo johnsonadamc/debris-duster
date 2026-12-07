@@ -13,6 +13,11 @@ export const CH = 80;                         // chunk length along the track (m
 const prof = (pts, w) => { const sh = new THREE.Shape(); pts.forEach(([x, y], i) => i ? sh.lineTo(x, y) : sh.moveTo(x, y)); return new THREE.ExtrudeGeometry(sh, {depth:w, bevelEnabled:false}).translate(0, 0, -w / 2).rotateY(Math.PI / 2); };
 const SHAPES = {
   // vehicles, nose toward -z, wheels on y = 0
+  bus: prof([[5.25, .55], [5.25, 1.35], [4.05, 1.5], [3.8, 2.95], [3.6, 3.05], [-5.15, 3.05], [-5.25, 2.85], [-5.25, .55]], 2.45),
+  busGlass: prof([[4.07, 1.55], [3.83, 2.75], [3.6, 2.75], [3.6, 1.55]], 2.2),
+  utilCab: prof([[1.6, .5], [1.62, 1.15], [1.45, 1.35], [.55, 1.45], [.15, 2.25], [-1.2, 2.25], [-1.2, .5]], 2.3),
+  utilGlass: prof([[.57, 1.46], [.19, 2.15], [-.5, 2.15], [-.5, 1.46]], 2.34),
+  bin: new THREE.CylinderGeometry(.5, .4, 1, 4, 1).rotateY(Math.PI / 4),   // wheelie-bin body: square, wider at the top
   sedan: prof([[2.3, .3], [2.32, .62], [2.2, .8], [.95, .93], [-1.55, .95], [-2.25, .88], [-2.3, .55], [-2.28, .3]], 1.84),
   sedanGlass: prof([[.98, .92], [.3, 1.4], [-.95, 1.4], [-1.6, .94]], 1.64),
   sedanRoof: prof([[.42, 1.33], [.3, 1.44], [-.95, 1.44], [-1.1, 1.33]], 1.56),

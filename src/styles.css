@@ -43,6 +43,7 @@ body{display:flex;flex-direction:column;height:100dvh;font:11px/1.5 "Press Start
 .fl{display:flex;align-items:center;gap:10px;text-align:left;margin:6px 0;font-size:9px;line-height:1.6}
 .sw{flex:none;width:16px;height:16px;border:2px solid #000;box-shadow:0 0 6px currentColor}
 .new{color:#000;background:var(--y);padding:1px 4px;margin-left:6px}
+.fs{font-size:8px;line-height:1.7}
 .beta{font-size:9px;color:#000;background:var(--y);padding:3px 7px;letter-spacing:1px}
 .fl{max-width:300px;margin-inline:auto}
 .lv{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0}.lv button,.mb{font:inherit;font-size:9px;line-height:1.5;color:#fff;background:#2a3358;border:2px solid #ffc21a66;border-radius:6px;padding:9px 6px;cursor:pointer;min-height:44px}.lv button:hover,.mb:hover{border-color:#ffc21a}

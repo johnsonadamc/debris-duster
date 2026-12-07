@@ -1,10 +1,9 @@
-// Pile placards: a picture + name card floating over each of the next few debris piles, so you can tell
-// what a pile is from a distance at CRT resolution. Controlled per street by level.labels:
+// Pile placards: a small picture (+ name) card over the next debris pile once you are close to it, as a
+// hint to what the pile is at CRT resolution. Controlled per street by level.labels:
 //   'flag'  picture + name, framed and lettered in the pile's flag color (street 1: teaches the two flags)
 //   true    picture + name, neutral frame (you still have to know the flag)
 //   'icon'  picture only
 //   false   nothing (Bayview and Scenic: read the pile itself)
-// Cards keep a readable size on screen as they get farther away; the marked pile's card is biggest.
 import * as THREE from 'three';
 import { W, G } from '../state.js';
 import { PILES, FL } from '../config.js';
@@ -53,7 +52,8 @@ function material(t, mode){
   const m = cache[key] = new THREE.SpriteMaterial({ map:tex, depthTest:false, depthWrite:false, transparent:true, fog:false }); m.userData.aspect = W_ / H; return m;
 }
 
-const MAXN = 3, pool = [], _p = new THREE.Vector3();
+// Adam (PR 8 feedback): the cards made it too easy. Now one small card, only for the next pile, only once it is close.
+const MAXN = 1, NEAR = 15, pool = [], _p = new THREE.Vector3();
 // Called every frame from render/camera.js with the pile currently marked for flagging (or null).
 export function tickPlacards(tg){
   const mode = W.level.labels === true ? 'name' : W.level.labels, on = mode && (G.st === 'play' || G.st === 'paused');
@@ -61,14 +61,15 @@ export function tickPlacards(tg){
   if (on){
     // the next few unflagged piles ahead, nearest first (W.piles is in street order)
     for (const p of W.piles){
-      if (n >= MAXN) break; if (p.done || p.tg) continue; const d = p.s - G.ps; if (d < -1 || d > 62) continue;
+      if (n >= MAXN) break; if (p.done || p.tg) continue; const d = p.s - G.ps; if (d < -1 || d > NEAR) continue;
       let sp = pool[n]; if (!sp){ sp = pool[n] = new THREE.Sprite(material(p.t, mode)); sp.renderOrder = 20; sp.userData.noShadow = true; scene.add(sp); }
       sp.material = material(p.t, mode);
       const isT = p === tg, dist = worldAt(p.s, p.side * (W.rh + 1.8), 0, _p).distanceTo(cam.position);
-      const h = (isT ? 1.35 : 1.05) * Math.max(.8, Math.min(2.6, dist / 13));
+      const h = Math.max(.8, Math.min(1.6, dist / 13));
       sp.scale.set(h * sp.material.userData.aspect, h, 1);
-      sp.position.copy(_p); sp.position.y += (isT ? 3.9 + Math.sin(G.time * 6) * .08 : 2.9 + n * h * 1.05) + h * .5;   // later cards step up so a row of piles on one curb doesn't stack them
-      sp.material.opacity = 1; sp.visible = true; sp.renderOrder = 22 - n; n++;
+      sp.position.copy(_p); sp.position.y += (isT ? 3.7 : 2.9 + n * h * 1.05) + h * .5;   // later cards step up so a row of piles on one curb doesn't stack them
+      sp.material.opacity = .88 * Math.min(1, (NEAR - d) / 3);
+      sp.visible = true; sp.renderOrder = 22 - n; n++;
     }
   }
   for (let i = n; i < pool.length; i++) pool[i].visible = false;

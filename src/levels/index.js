@@ -5,7 +5,7 @@
 //   kind                'street' (houses both sides) | 'park' (closed loop, hill, water) | 'scenic' (bluff, water on left)
 //   rh, speed           road half-width (m) and cruise speed
 //   flags               flag ids allowed (see config.js FL)
-//   labels              placards over the piles ahead (ui/placards.js): 'flag' = picture + name in the flag's color,
+//   labels              small card over the next pile when it is close (ui/placards.js): 'flag' = picture + name in the flag's color,
 //                       true = picture + name, 'icon' = picture only, false = none
 //                       every pile type in piles must have its flag here (or be 'mixed'); smoke.mjs checks it
 //   events              timed events, e.g. [{t:'claw', at:.3}] (see game/events.js)

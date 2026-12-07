@@ -23,15 +23,18 @@ export function siteUrl(){
 export function result(){
   const st = G.st, run = G.run, all = st === 'win' && run.from === 0 && run.streets.length === LEVELS.length;
   const r = G.report || {};
-  return {st, all, score:G.score, street:title(W.level.name), grade:r.grade, acc:r.acc, combo:G.best, streets:run.streets};
+  return {st, all, ok:G.stats.ok, score:G.score, street:title(W.level.name), grade:r.grade, acc:r.acc, combo:G.best, streets:run.streets};
 }
+// The line people post. Adam: keep it local and about the cleanup ("my e-bike ran out of tires" read as nonsense).
+// No real business names. Each outcome has its own wording; the street's `brag` opens a cleared street.
+const piles = n => n + (n === 1 ? ' debris pile' : ' debris piles');
 export function shareText(){
-  const r = result(), u = siteUrl(); let t;
-  if (r.all) t = `I cleared all ${LEVELS.length} streets in ${NAME} with ${num(r.score)} points (${r.streets.map(s => title(s.name) + ' ' + s.grade).join(', ')}).`;
-  else if (r.st === 'over') t = `I scored ${num(r.score)} in ${NAME} before my e-bike ran out of tires on ${r.street}.`;
-  else if (r.st === 'win') t = `I finished ${NAME} with ${num(r.score)} points.`;
-  else t = `I cleared ${r.street} in ${NAME}: ${num(r.score)} points, grade ${r.grade} (${r.acc}% of piles flagged right).`;
-  return t + ' Can you beat it?' + (u ? '\n' + u : '');
+  const r = result(), u = siteUrl(), storm = 'Hurricane ' + title(STORM_NAME), pts = num(r.score) + ' points'; let t;
+  if (r.all) t = `Pensacola is picked up. I flagged the storm debris on ${r.streets.map(s => title(s.name)).join(', ').replace(/, ([^,]*)$/, ' and $1')} after ${storm}: ${pts} in ${NAME}. Beat that.`;
+  else if (r.st === 'over') t = `${storm} won this round. I flagged ${piles(r.ok)} on ${r.street} in ${NAME} before my shift ended: ${pts}. Think you can clean up better?`;
+  else if (r.st === 'win') t = `Shift done. ${pts} flagging storm debris after ${storm} in ${NAME}. Beat that.`;
+  else t = `${W.level.brag || 'Street cleared.'} I flagged ${piles(r.ok)} on ${r.street} after ${storm}: ${pts}, grade ${r.grade} in ${NAME}. Can you beat it?`;
+  return t + (u ? '\n' + u : '');
 }
 
 // ----- the score-card picture (1080 x 1080, a frame of the game on top, the numbers below) -----

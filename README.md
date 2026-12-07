@@ -2,9 +2,9 @@
 
 A retro arcade game set in Pensacola the week after Hurricane Isaias. Ride an e-bike down
 real neighborhood streets and flag the curbside debris piles so the claw trucks know what to
-grab: green for vegetation, orange for construction debris, blue for appliances, red for the
-crane crew. Mixed piles get no flag. Dodge downed limbs, live lines, washouts and the guy in
-the hoodie who can't hear you.
+grab: green for anything that grew, orange for everything else, and (on the last street) red for
+the crane crew. Mixed piles get no flag. Dodge downed limbs, live lines, roofing nails, potholes,
+loose dogs, tree crews, washouts and the guy in the hoodie who can't hear you.
 
 Built with [three.js](https://threejs.org) and rendered through a soft CRT filter.
 
@@ -17,7 +17,7 @@ npm install
 npm run dev        # http://localhost:5173 with hot reload
 ```
 
-Controls: arrows steer, Up or Space boosts, Down brakes, A S D F throw the four flags
+Controls: arrows steer, Up or Space boosts, Down brakes, A S D throw the flags
 (1-4 also work), P pauses, M mutes, X toggles explore mode (no complaints or crashes, for touring a street), Enter continues. Touch buttons work on phones.
 
 ## Build

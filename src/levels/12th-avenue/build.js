@@ -102,7 +102,7 @@ function damage(E, SP, len, rh){
   }
   // brush piles stacked along the side streets (not flaggable: the claw trucks get those later)
   for (const x of XS){ if (x.big) continue; for (const sd of [-1, 1]) for (let k = 0; k < 2; k++){ if (rng() < .4) continue; fr(x.s + (k ? 1 : -1) * (x.hw + 1.6), sd * rr(rh + 9, rh + 26), 0, Math.PI / 2); for (let i = 0; i < 6; i++) seg(pickA(['#4a4038', '#5a4a3a']), rr(-1.5, 1.5), .2, rr(-.5, .5), rr(-1.5, 1.5), rr(.4, 1.1), rr(-.5, .5), .09); for (let i = 0; i < 4; i++) P('blob', pickA(['#5a6a34', '#46652f', '#7a7442']), rr(-1.4, 1.4), rr(.4, .9), rr(-.4, .4), rr(.6, .9), .5, rr(.6, .9)); } }
-  // blue tarps and roofing debris at a few cross-street corners
-  for (let i = 0; i < 6; i++){ const st = ST[(i * 9 + 4) % ST.length], sd = i % 2 ? 1 : -1; fr(st.s + rr(-2, 2), sd * (E.walk1 + rr(.5, 1.5))); P('box', '#2a64c8', 0, .15, 0, 1.6, .25, 2.4, rr(-.2, .2), rng() * 3, 0); P('box', '#e8e4da', .2, .45, .3, 1.2, .1, 1.8, .2, .5, 0); }
+  // blue tarps and roofing debris in a few corner yards (kept off the curb so they don't read as flaggable piles)
+  for (let i = 0; i < 6; i++){ const st = ST[(i * 9 + 4) % ST.length], sd = i % 2 ? 1 : -1; fr(st.s + rr(-2, 2), sd * (E.walk1 + rr(6, 8))); P('box', '#2a64c8', 0, .15, 0, 1.6, .25, 2.4, rr(-.2, .2), rng() * 3, 0); P('box', '#e8e4da', .2, .45, .3, 1.2, .1, 1.8, .2, .5, 0); }
 }
 export { showChunks };

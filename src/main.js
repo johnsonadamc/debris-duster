@@ -9,7 +9,10 @@ import { makeBike } from './entities/bike.js';
 import { makeJets, buildJets } from './entities/jets.js';
 import { makeMarker } from './entities/props.js';
 import { update } from './game/update.js';
-import { setSt, startLevel, advance } from './game/flow.js';
+import { setSt, startLevel, advance, land } from './game/flow.js';
+import { PILES } from './config.js';
+import { worldAt } from './world/track.js';
+import { LEVELS } from './levels/index.js';
 import { setButtons } from './ui/hud.js';
 import { initInput, flagPress } from './input.js';
 
@@ -25,6 +28,6 @@ function loop(now){ const dt = Math.min(.05, (now - last) / 1000); last = now; G
   buildTextures(); buildJets(W.jets); W.marker = makeMarker(); scene.add(W.marker);
   resize(); buildLevel(0); setButtons(); snapCam(); setSt('title');
   // Test hook (used by scripts/smoke.mjs and manual console testing).
-  window.__dd = {get st(){ return G.st; }, get ps(){ return G.ps; }, set ps(v){ G.ps = v; }, get score(){ return G.score; }, get tires(){ return G.tires; }, get piles(){ return W.piles; }, startLevel, flagPress, advance, keys, touch, G, W};
+  window.__dd = {get st(){ return G.st; }, get ps(){ return G.ps; }, set ps(v){ G.ps = v; }, get score(){ return G.score; }, get tires(){ return G.tires; }, get piles(){ return W.piles; }, startLevel, flagPress, advance, land, PILES, LEVELS, worldAt, keys, touch, G, W};
   requestAnimationFrame(loop);
 })();

@@ -11,11 +11,12 @@ import { makeFlag } from '../entities/props.js';
 import { au, tone, noise, jingle } from '../audio.js';
 import { overlay, hud, pop, showBanner, setButtons, flashBtn } from '../ui/hud.js';
 import { snapCam } from '../render/camera.js';
+import { resetEvents, flagLanded } from './events.js';
 
 export function setSt(s){ G.st = s; G.stTime = 0; overlay(); }
 export const mult = () => Math.min(5, 1 + Math.floor(G.combo / 3));
 export function startGame(){ G.score = 0; G.tires = 3; G.best = 0; startLevel(0); }
-export function startLevel(i){ buildLevel(i); G.ps = 4; G.px = 0; G.ph = 0; G.pv = W.level.speed * .5; G.comp = 0; G.combo = 0; G.inv = 0; G.diamond = 0; G.battery = 100; G.stats = {ok:0, bad:0, miss:0}; G.tutShown = false; G.jetT = -1; setButtons(); hud(); setSt('intro'); snapCam(); jingle([523, 659, 784, 1047], .12); }
+export function startLevel(i){ buildLevel(i); G.ps = 4; G.px = 0; G.ph = 0; G.pv = W.level.speed * .5; G.comp = 0; G.combo = 0; G.inv = 0; G.diamond = 0; G.battery = 100; G.stats = {ok:0, bad:0, miss:0}; G.tutShown = false; G.jetT = -1; resetEvents(); setButtons(); hud(); setSt('intro'); snapCam(); jingle([523, 659, 784, 1047], .12); }
 export function saveHi(){ if (G.score > G.hi){ G.hi = G.score; try { localStorage.setItem('dd3_hi', G.hi); } catch (e) {} } }
 export function gameOver(why){ G.report = {why}; saveHi(); setSt('over'); jingle([392, 330, 262, 196], .18); }
 // The pile currently marked for flagging: nearest unflagged pile from 1 m behind to 24 m ahead.
@@ -29,13 +30,20 @@ export function throwFlag(c){
   if (p) p.tg = true; W.flagsOut.push({fg, from, to, t:0, p, c}); tone(520, .07, 'square', 880, .04);
 }
 // A thrown flag reached its pile: score it.
+// A thrown flag reached its pile: score it. The flag must match the pile (Blue Angels only double the points).
 export function land(o){
   const p = o.p; if (!p){ o.fg.visible = false; return; }
-  p.done = true; const k = PILES[p.t], dia = G.diamond > 0, ok = dia || k.f === o.c;
-  if (dia && k.f >= 0 && k.f !== o.c) o.fg.children[1].material = M(FL[k.f].c);
+  p.done = true; const k = PILES[p.t], dia = G.diamond > 0, ok = k.f === o.c;
   const lx = p.side * (W.rh + 1.2);
-  if (ok){ G.combo++; G.best = Math.max(G.best, G.combo); const pts = 100 * mult(); G.score += pts; G.stats.ok++; pop('+' + pts, FL[dia && k.f >= 0 ? k.f : o.c].c, p.s, lx, 2.2); if (dia) pop('DIAMOND!', '#ffd23a', p.s, lx, 3.2); tone(660, .07, 'square', 0, .05); tone(990, .12, 'square', 0, .05, .07); }
+  if (ok){ G.combo++; G.best = Math.max(G.best, G.combo); const pts = 100 * mult() * (dia ? 2 : 1); G.score += pts; G.stats.ok++; pop('+' + pts, FL[o.c].c, p.s, lx, 2.2); if (dia) pop('DIAMOND X2', '#6fb6ff', p.s, lx, 3.2); tone(660, .07, 'square', 0, .05); tone(990, .12, 'square', 0, .05, .07); }
   else { G.combo = 0; G.score = Math.max(0, G.score - 50); G.stats.bad++; pop('-50', '#ff5050', p.s, lx, 2.2); showBanner(k.tip); tone(170, .28, 'sawtooth', 80, .06); }
+  flagLanded(ok);
+}
+// Pothole: no tire lost, but it knocks your speed down and breaks the combo.
+export function jolt(){
+  G.shake = .3; G.pv *= .35; G.ph *= .3; noise(.15, .12, 600); tone(90, .15, 'square', 60, .05);
+  if (G.explore) return;
+  G.combo = 0; pop('POTHOLE!', '#ffd23a', G.ps, G.px, 2);
 }
 export function crash(h){
   if (G.explore){ G.inv = .6; G.shake = .2; G.pv *= .4; noise(.2, .08, 1400); return; }   // explore mode: bump, no damage
@@ -43,6 +51,11 @@ export function crash(h){
   if (h.t === 'line') showBanner(['DOWNED LINE! ALWAYS', 'ASSUME IT IS LIVE.'], '#ffd23a', 2.4);
   else if (h.t === 'singer') showBanner(["HE DIDN'T HEAR YOU.", 'HEADPHONES ON, HOOD UP.'], '#ffd23a', 2.4);
   else if (h.t === 'washout') showBanner(['WASHOUT! THE BLUFF', 'GAVE WAY HERE.'], '#ffd23a', 2.4);
+  else if (h.t === 'nails') showBanner(['ROOFING NAILS!', 'FLAT TIRE.'], '#ffd23a', 2.4);
+  else if (h.t === 'dog') showBanner(['LOOSE DOG!', 'HE IS FINE. YOUR TIRE IS NOT.'], '#ffd23a', 2.4);
+  else if (h.t === 'dragger') showBanner(['NEIGHBOR DRAGGING A LIMB.', 'GIVE HIM ROOM.'], '#ffd23a', 2.4);
+  else if (h.t === 'crew') showBanner(['TREE CREW WORKING.', 'GO AROUND THE CONES.'], '#ffd23a', 2.4);
+  else if (h.t === 'flagger') showBanner(['THE FLAGGER SAID STOP.', 'BRAKE (DOWN) AND WAIT.'], '#ffd23a', 2.6);
   pop('OUCH!', '#ff5050', G.ps, G.px, 2);
   if (G.tires <= 0) gameOver(['OUT OF TIRES.', 'THE E-BIKE IS TOAST.']);
 }

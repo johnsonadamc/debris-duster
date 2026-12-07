@@ -114,24 +114,40 @@ export function house(o){
 
 // ---------- yard props ----------
 const CARS = ['#e8e8e6', '#b8bcc0', '#26282c', '#6a6e74', '#24365c', '#8a1e22', '#c8c2b4', '#3a4a3a', '#e8e8e6'];
+// Parked car at local (x, z), nose toward local -z before the ry turn: sedan, SUV or pickup, with bumpers,
+// lights, a window band under a smaller roof, and hubcaps.
 export function car(x, z, ry = 0, col = pickA(CARS), truck = rng() < .3){
-  const l = truck ? 5.4 : 4.6, sy = Math.sin(ry), cy = Math.cos(ry), at = (u, v) => [x + u * cy + v * sy, z - u * sy + v * cy];
-  let [px, pz] = at(0, 0); P('box', col, px, .62, pz, 1.85, .66, l, 0, ry, 0);
-  [px, pz] = at(0, truck ? -.6 : .2); P('box', col, px, 1.2, pz, 1.7, .6, truck ? 1.9 : 2.5, 0, ry, 0);
-  P('box', 'glass', px, 1.2, pz, 1.72, .46, truck ? 1.7 : 2.3, 0, ry, 0);
-  for (const [u, v] of [[-.85, l * .32], [.85, l * .32], [-.85, -l * .32], [.85, -l * .32]]){ [px, pz] = at(u, v); P('cyl', '#1a1a1a', px, .34, pz, .34, .24, .34, 0, ry, Math.PI / 2); }
+  const suv = !truck && rng() < .4, l = truck ? 5.5 : suv ? 4.8 : 4.6, sy = Math.sin(ry), cy = Math.cos(ry);
+  const B = (c, u, y, v, sx, h, sz) => P('box', c, x + u * cy + v * sy, y, z - u * sy + v * cy, sx, h, sz, 0, ry, 0);
+  const bh = suv || truck ? .62 : .52, by = .32 + bh / 2, top = .32 + bh;
+  B(col, 0, by, 0, 1.86, bh, l - .3); B('#26282c', 0, .42, -l / 2 + .1, 1.88, .22, .2); B('#26282c', 0, .42, l / 2 - .1, 1.88, .22, .2); B('#1c1d20', 0, .3, 0, 1.7, .16, l - .9);
+  for (const u of [-.62, .62]){ B('#f6f2dc', u, by + .08, -l / 2 + .14, .42, .14, .06); B('#c4201c', u, by + .1, l / 2 - .14, .36, .14, .06); }
+  B('#1c1d20', 0, by, -l / 2 + .15, .9, .16, .04);
+  if (truck){
+    B('glass', 0, top + .22, -.75, 1.7, .44, 1.5); B(col, 0, top + .22, -.75, 1.74, .44, .1); B(col, 0, top + .47, -.75, 1.6, .08, 1.3);
+    B('#1c1d20', 0, top + .02, 1.25, 1.6, .04, 2.2); for (const u of [-.88, .88]) B(col, u, top + .13, 1.25, .1, .26, 2.3); B(col, 0, top + .13, 2.38, 1.86, .26, .1);
+  } else {
+    const cl = suv ? 3 : 2.3, cz = suv ? .45 : .2, gh = suv ? .5 : .42;
+    B('glass', 0, top + gh / 2, cz, 1.68, gh, cl); B(col, 0, top + gh / 2, cz, 1.72, gh, .1); if (suv) B(col, 0, top + gh / 2, cz + 1, 1.72, gh, .1);
+    B(col, 0, top + gh + .04, cz + (suv ? .1 : 0), 1.56, .08, cl - (suv ? .5 : .8));
+  }
+  for (const [u, v] of [[-.86, l * .31], [.86, l * .31], [-.86, -l * .31], [.86, -l * .31]]){ const px = x + u * cy + v * sy, pz = z - u * sy + v * cy; P('cyl', '#17181a', px, .34, pz, .34, .24, .34, 0, ry, Math.PI / 2); P('cyl', '#aeb2b6', px, .34, pz, .17, .27, .17, 0, ry, Math.PI / 2); }
 }
 export const drive = (X, z, xEnd, w = 3) => P('box', '#bdb9ae', (-X + C.rh + xEnd) / 2, .132, z, xEnd + X - C.rh, .03, w);
 function mailbox(X, z){ P('box', '#6a5a48', -X + C.E.walk1 + .4, .55, z, .09, 1.1, .09); P('box', pickA(['#222222', '#e8e8e8', '#2a3a5a']), -X + C.E.walk1 + .4, 1.12, z, .5, .24, .24); }
 function bins(x, z){ if (rng() < .5) P('box', '#2b5a3a', x, .55, z, .62, 1.05, .7); else { P('box', '#2b5a3a', x + .4, .33, z, 1.05, .62, .7, 0, 0, Math.PI / 2); P('box', '#3a3a34', x + .9, .12, z + .3, .9, .2, .8); } }
+// Alpha-textured fences are laid in short panels so the bars, pickets and mesh keep their real spacing
+// (one long box would stretch a single texture over the whole run and read as a solid wall).
+const PANEL = {picket:1.6, iron:1.6, chain:2};
+function panels(type, L, f){ const n = Math.max(1, Math.round(L / PANEL[type])), d = L / n; for (let i = 0; i < n; i++) f(-L / 2 + (i + .5) * d, d); }
 export function fenceRun(type, x, z0, z1, h){ const L = Math.abs(z1 - z0); if (L < .3) return; const zc = (z0 + z1) / 2;
-  if (type === 'picket') P('box', 'picket', x, h / 2, zc, .04, h, L);
-  else if (type === 'iron'){ P('box', 'iron', x, h / 2, zc, .04, h, L); for (let z = Math.min(z0, z1); z <= Math.max(z0, z1); z += 3.2){ P('box', 'brk#8a4e3e', x, h / 2 + .15, z, .45, h + .3, .45); P('box', '#c8c2b4', x, h + .35, z, .5, .1, .5); } }
-  else if (type === 'chain') P('box', 'chain', x, h / 2, zc, .04, h, L);
+  if (type === 'picket') panels(type, L, (o, d) => P('box', 'picket', x, h / 2, zc + o, .04, h, d));
+  else if (type === 'iron'){ panels(type, L, (o, d) => P('box', 'iron', x, h / 2, zc + o, .04, h, d)); for (let z = Math.min(z0, z1); z <= Math.max(z0, z1); z += 3.2){ P('box', 'brk#8a4e3e', x, h / 2 + .15, z, .45, h + .3, .45); P('box', '#c8c2b4', x, h + .35, z, .5, .1, .5); } }
+  else if (type === 'chain'){ panels(type, L, (o, d) => P('box', 'chain', x, h / 2, zc + o, .04, h, d)); for (let z = Math.min(z0, z1); z <= Math.max(z0, z1) + .01; z += 3) P('cyl', '#9aa0a4', x, h / 2, z, .035, h, .035); }
   else { P('box', '#8a7256', x, h / 2, zc, .06, h, L); for (let z = Math.min(z0, z1); z <= Math.max(z0, z1); z += 2.4) P('box', '#6e5a44', x, h / 2, z, .12, h + .1, .12); }
 }
 // fence along local x (perpendicular to the road) at z
-export function fenceX(type, x0, x1, z, h){ const L = Math.abs(x1 - x0), xc = (x0 + x1) / 2; if (type === 'picket') P('box', 'picket', xc, h / 2, z, L, h, .04); else if (type === 'chain') P('box', 'chain', xc, h / 2, z, L, h, .04); else P('box', '#8a7256', xc, h / 2, z, L, h, .06); }
+export function fenceX(type, x0, x1, z, h){ const L = Math.abs(x1 - x0), xc = (x0 + x1) / 2; if (type === 'picket' || type === 'chain') panels(type, L, (o, d) => P('box', type, xc + o, h / 2, z, d, h, .04)); else P('box', '#8a7256', xc, h / 2, z, L, h, .06); }
 
 // ---------- residential styles ----------
 const PAINT = ['#f2efe6', '#efe4c4', '#c9d6c0', '#b9cdd6', '#d8d4cc', '#e8d2b4', '#a9b9a0', '#f4f2ec', '#d6b8a8', '#9db2c4'];
@@ -281,10 +297,27 @@ export const ZONES = {
     lotFrame(s - 9, sd, C.E.walk1 + 2); P('box', '#f2f0e8', 0, 1.4, 0, .4, 2.4, 3.4); P('box', sign('ST. MARK UMC', '#f6f4ea', '#2a2a5a', 'bold 22px Georgia, serif'), -.21, 1.9, 0, .02, .7, 3); P('box', sign('ALL ARE WELCOME', '#1a1a1a', '#f2f2f2', 'bold 18px Arial, sans-serif'), -.21, 1.1, 0, .02, .6, 3);
     liveOak(s + 12, sd * (C.E.walk1 + 8), 1.3, .4, C.dmg);
   },
-  ballfield: (a, b, sd) => { const s = mid(a, b), L = b - a; lotFrame(s, sd, C.E.walk1 + 1.2); fenceRun('chain', 0, -L / 2 + 1, L / 2 - 1, 2.2); lotFrame(s, sd, C.E.walk1 + 28); P('plane', '#b0603a', 0, .085, 0, 20, 1, 20, 0, Math.PI / 4, 0); P('plane', '#6f9446', 0, .09, 0, 12, 1, 12, 0, Math.PI / 4, 0); P('box', 'chain', 15, 2.5, 0, .05, 5, 12); P('box', 'chain', 12, 2.5, -7, 6, 5, .05, 0, -.6, 0); P('box', 'chain', 12, 2.5, 7, 6, 5, .05, 0, .6, 0); for (const z of [-L / 2 + 3, L / 2 - 3]){ P('box', '#6a6e72', 15, 9, z, .4, 18, .4); P('box', '#c8ccd0', 15, 18, z, .6, 1.4, 3); } },
-  bbmod: (a, b, sd) => { const s = mid(a, b), w = Math.min(22, b - a - 4); lotFrame(s, sd, C.E.walk1 + 5 + 7); P('box', '#f4f4f0', 0, 3.1, 0, 14, 6.2, w); roof('side', 14, w, 6.2, 2.2, 'metal#3a3d42', '#f4f4f0'); for (let f = 0; f < 2; f++) winsFront(14, w, 1.6 + f * 3.1, Math.round(w / 2.6), '#26282a', false); seg('#1a1a1a', -7.5, .1, w / 2 - 4, -7.5, 3.2, w / 2 - 1, .06); P('box', '#26282a', -7.5, 3.2, w / 2 - 1, 1.2, .1, 1.6); sabal(s - w / 2 - 2, sd * (C.E.walk1 + 3), C.dmg); },
+  // photos 31/32: open ballfield behind a low chain-link fence: red clay infield, tall backstop, dugouts, light poles
+  ballfield: (a, b, sd) => { const s = mid(a, b), L = b - a; lotFrame(s, sd, C.E.walk1 + 1.2); fenceRun('chain', 0, -L / 2 + 1, L / 2 - 1, 1.3);
+    lotFrame(s, sd, C.E.walk1 + 28); P('plane', '#b8683e', 0, .085, 0, 20, 1, 20, 0, Math.PI / 4, 0); P('plane', '#6f9446', 0, .09, 0, 12.5, 1, 12.5, 0, Math.PI / 4, 0); P('disc', '#b8683e', 0, .095, 0, 1.4, 1, 1.4);
+    for (const [x, z] of [[-13.6, 0], [0, 13.6], [13.6, 0], [0, -13.6]]) P('box', '#f4f4f0', x, .1, z, .5, .04, .5, 0, Math.PI / 4, 0);
+    for (const y of [1.25, 3.75]){ for (const z of [-2, 0, 2]) P('box', 'chain', -17.5, y, z, .04, 2.5, 2); for (const g of [-1, 1]) for (const k of [0, 1]) P('box', 'chain', -17.5 + .71 * (1 + 2 * k), y, g * (3 + .71 * (1 + 2 * k)), .04, 2.5, 2, 0, g * Math.PI / 4, 0); }
+    for (const z of [-3, 3]) P('cyl', '#9aa0a4', -17.5, 2.5, z, .05, 5, .05); for (const z of [-5.84, 5.84]) P('cyl', '#9aa0a4', -14.66, 2.5, z, .05, 5, .05);
+    for (const z of [-13, 13]){ P('box', '#3a6a8a', -10, 1.1, z, 2.2, 2.2, 6); P('box', '#2a2c30', -8.9, 1.2, z, .06, 1.4, 5.4); P('box', '#c8ccd0', -10, 2.25, z, 2.6, .1, 6.4); }
+    for (let k = 0; k < 4; k++) P('box', '#b9bec2', -20.5 - k * .7, .4 + k * .4, 0, .6, .08, 7);
+    for (const z of [-L / 2 + 3, L / 2 - 3]){ P('box', '#6a6e72', 15, 9, z, .4, 18, .4); P('box', '#c8ccd0', 15, 18, z, .6, 1.4, 3); } },
+  // photo 33: modern two-story white board-and-batten building, black windows and awnings, black metal stair to the upper floor, sabal palms
+  bbmod: (a, b, sd) => { const s = mid(a, b), w = Math.min(22, b - a - 4); lotFrame(s, sd, C.E.walk1 + 7 + 7); P('box', '#f6f6f2', 0, 3.2, 0, 14, 6.4, w); roof('side', 14, w, 6.4, 2.2, 'metal#c8ccd0', '#f6f6f2', .5);
+    for (let z = -w / 2 + .6; z < w / 2; z += .6) P('box', '#e4e4de', -7.03, 3.2, z, .05, 6.4, .06);
+    for (let f = 0; f < 2; f++) for (let i = 0; i < 5; i++){ const z = -w / 2 + (i + .5) * (w - 5) / 5; if (!f && i === 2){ P('box', '#1e2022', -7.06, 1.15, z, .08, 2.3, 1.1); continue; } P('box', '#1e2022', -7.06, 1.9 + f * 3.1, z, .08, 1.7, 1.15); P('box', 'glass', -7.09, 1.9 + f * 3.1, z, .06, 1.5, .95); if (!f) P('box', '#26282a', -7.5, 3, z, .9, .08, 1.5, 0, 0, .3); }
+    P('box', '#26282a', -7.6, 2.9, -w / 2 + 2 * (w - 5) / 5 + (w - 5) / 10, 1.3, .1, 2, 0, 0, .25);
+    const z0 = w / 2 - 4.4; for (let k = 0; k < 9; k++) P('box', '#1e2022', -7.7, .35 + k * .34, z0 + k * .42, 1.1, .06, .34); P('box', '#1e2022', -7.7, 3.2, w / 2 - .5, 1.2, .08, 1.4); P('box', '#1e2022', -7.1, 4.3, w / 2 - .55, .08, 2.1, 1); seg('#1e2022', -8.25, 1.3, z0, -8.25, 4.2, z0 + 3.6, .04); for (const k of [0, 3, 6, 8.6]) P('box', '#1e2022', -8.25, (.35 + k * .34) / 2 + .5, z0 + k * .42, .05, .35 + k * .34 + 1, .05);
+    sabal(s - w / 2 - 2, sd * (C.E.walk1 + 3), C.dmg); sabal(s + w / 2 + 1.5, sd * (C.E.walk1 + 4), 0); for (let z = -w / 2 + 1; z < w / 2 - 5; z += 1.8) { lotFrame(s, sd, C.E.walk1 + 7 + 7); shrub(-7.8, 0, z, .45); } },
   mural: (a, b, sd) => { const s = mid(a, b), w = Math.min(26, b - a - 4); lot(s, sd, C.E.walk1 + .5, C.E.walk1 + 12, w, .6); lotFrame(s, sd, C.E.walk1 + 12 + 7); shopBlock(-7, 0, w, 14, 4.8, '#e8e4dc', {awn:'#2f5a8a', signs:['OFFICE', 'GALLERY']}); P('box', 'mural', 0, 2.4, -w / 2 - .06, 12, 4.4, .05); lotFrame(s + w / 2, sd, C.E.walk1 + 4); P('cyl', '#c8ccd0', 0, 5, 0, .06, 10, .06); P('box', '#b83030', 0, 9.3, -.7, .02, .8, 1.3); },
-  equip: (a, b, sd) => { const s = mid(a, b), w = Math.min(24, b - a - 4); lotFrame(s, sd, C.E.walk1 + 10 + 7); shopBlock(-7, 0, w, 14, 5, '#2a2c30', {awn:'#e86a1a', signs:['POWER EQUIPMENT'], signBg:'#2a2c30', signFg:'#ff7a1a'}); lotFrame(s, sd, C.E.walk1 + 5); quad(s, sd * (C.E.walk1 + .3), sd * (C.E.walk1 + 10), -w / 2, w / 2, .085, texMat('walk'), 3); for (let z = -w / 2 + 2; z < w / 2 - 1; z += 2.2){ P('box', '#d86a1a', 0, .55, z, 1.5, .5, 1); P('box', '#2a2a2a', .5, 1.1, z, .1, .9, .6); } },
+  // photo 37: power-equipment dealer: long dark storefront with an orange band and sign, mowers lined up on the concrete apron
+  equip: (a, b, sd) => { const s = mid(a, b), w = Math.min(32, b - a - 3); lotFrame(s, sd, C.E.walk1 + 12 + 7); shopBlock(-7, 0, w, 14, 5, '#2a2c30', {signs:['POWER EQUIPMENT'], signBg:'#2a2c30', signFg:'#ff7a1a'}); P('box', '#e86a1a', -7.08, 4.1, 0, .1, .5, w); P('box', '#e86a1a', -7.6, 3.2, 0, 1.2, .1, w, 0, 0, .12);
+    quad(s, sd * (C.E.walk1 + .3), sd * (C.E.walk1 + 12), -w / 2, w / 2, .085, texMat('walk'), 3);
+    for (let z = -w / 2 + 2; z < w / 2 - 1; z += 2.3){ const zt = rng() < .5, c = pickA(['#e8741a', '#d8281e', '#e8741a', '#2a7a3a']); P('box', c, -10.5, .5, z, 1.5, .45, 1); P('box', '#1a1a1a', -10.5, .85, z, .7, .35, .6); P('box', '#2a2a2a', -9.9, zt ? .9 : 1.1, z, .08, zt ? .5 : .9, .6); P('box', '#3a3a3a', -11.1, .3, z, .5, .2, 1.2); for (const u of [-.55, .55]){ P('cyl', '#1a1a1a', -10, .28, z + u, .28, .2, .28, 0, 0, Math.PI / 2); P('cyl', '#1a1a1a', -11, .16, z + u, .16, .14, .16, 0, 0, Math.PI / 2); } } },
   artcot: (a, b, sd) => { const s = mid(a, b); resLot(s + 4, sd, 'cott', {noDrive:true, o:{wall:'#e0a8c8'}}); lotFrame(s - 6, sd, C.E.walk1 + 2); for (const z of [-1.4, 1.4]) P('box', '#6a4a2e', 0, 1.6, z, .35, 3.2, .35); P('box', '#6a4a2e', 0, 3.3, 0, .5, .4, 3.8); P('box', '#6a4a2e', 0, 3.7, 0, .3, .3, 3); P('cyl', '#9ab0a8', 2.5, 1, 2.8, .25, 2, .25); P('sph', '#9ab0a8', 2.5, 2.2, 2.8, .3, .3, .3); sabal(s - 9, sd * (C.E.walk1 + 4), C.dmg); },
   stripgreen: (a, b, sd) => { const s = mid(a, b), w = Math.min(38, b - a - 4); lot(s, sd, C.E.walk1 + .5, C.E.walk1 + 18, w, .75); lotFrame(s, sd, C.E.walk1 + 18 + 7); shopBlock(-7, 0, w, 14, 4.6, '#f0ece2', {awn:'#1f6a4a', signs:['WINE BAR', 'SALON', 'YOGA', 'DELI', 'PHARMACY'], signBg:'#1f6a4a', signFg:'#f2f0e8', board:1}); },
   gas: (a, b, sd) => {

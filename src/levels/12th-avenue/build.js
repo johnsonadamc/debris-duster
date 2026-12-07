@@ -66,7 +66,7 @@ export function buildTwelfth(){
   endCap(len, rh, E);
   if (DMG) damage(E, SP, len, rh);
   makeSky();
-  CANOPY = ST.map(st => [st.s, st.oak / 3]);
+  CANOPY = ST.map(st => [st.s, st.oak / 3]); W.stops = ST;   // test hook: photo stops by index (stop N in the zip = W.stops[N - 1])
   flushKit(W.LG); showChunks(-60, 300);
 }
 

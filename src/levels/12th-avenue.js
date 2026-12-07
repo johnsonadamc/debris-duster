@@ -8,7 +8,7 @@ import { buildTwelfth, XS, CANOPY, showChunks } from './12th-avenue/build.js';
 import { tickSky, HORIZON } from './12th-avenue/sky.js';
 import { inX } from './12th-avenue/street.js';
 
-const HEMI = .95;
+const HEMI = 1.15;
 export default {
   name:'12TH AVENUE', hood:'EAST HILL: CERVANTES TO FAIRFIELD', kind:'street', rh:4.6, speed:9, flags:[0,1], labels:'flag', shadows:true,
   pts:trackPoints(),
@@ -24,6 +24,6 @@ export default {
     tickSky(); showChunks(G.ps - 60, G.ps + 330, G.ps - 30, G.ps + 66);
     // a little darker under the full canopy blocks
     let c = 0, bd = 1e9; for (const [s, k] of CANOPY){ const d = Math.abs(s - G.ps); if (d < bd){ bd = d; c = k; } }
-    W.hemi.intensity += (HEMI * (1 - .3 * c) - W.hemi.intensity) * .05;
+    W.hemi.intensity += (HEMI * (1 - .12 * c) - W.hemi.intensity) * .05;
   }
 };

@@ -1,13 +1,12 @@
 // Chase camera, bike placement, target marker/label, jets flyover, and the two-pass render (scene > low-res rt > CRT).
 import * as THREE from 'three';
 import { W, G } from '../state.js';
-import { PILES } from '../config.js';
 import { renderer, scene, cam } from './renderer.js';
 import { rt, post, postScene, postCam } from './crt.js';
-import { textSprite } from './materials.js';
 import { at, tp, tf, tr, yawOf, worldAt } from '../world/track.js';
 import { target } from '../game/flow.js';
 import { poseBike } from '../entities/bike.js';
+import { tickPlacards } from '../ui/placards.js';
 
 const camPos = new THREE.Vector3(), camLook = new THREE.Vector3(), _f = new THREE.Vector3(), _b = new THREE.Vector3(), _v = new THREE.Vector3();
 function bikeTransform(dt = 0){
@@ -37,8 +36,8 @@ export function render(dt){
   marker.visible = !!tg;
   if (tg){
     worldAt(tg.s, tg.side * (W.rh + 1.8), 3.1 + Math.sin(time * 6) * .2, marker.position); marker.rotation.y += dt * 4;
-    if (W.level.labels){ const txt = PILES[tg.t].label; let label = W.label; if (!label || label.userData.t !== txt){ if (label) scene.remove(label); label = W.label = textSprite(txt); label.scale.set(4, .75, 1); label.userData.t = txt; scene.add(label); } label.visible = true; label.position.copy(marker.position); label.position.y += 1; }
-  } else if (W.label) W.label.visible = false;
+  }
+  tickPlacards(tg);
   if (G.jetT >= 0){ const jets = W.jets; G.jetT += dt; jets.visible = true; at(G.ps); jets.position.copy(tp).addScaledVector(tf, -30 + G.jetT * 34); jets.position.y += 15; jets.rotation.y = yawOf(tf); if (G.jetT > 3){ G.jetT = -1; jets.visible = false; } }
   post.uniforms.uTime.value = time; post.uniforms.uFlash.value = G.flash;
   renderer.setRenderTarget(rt); renderer.render(scene, cam); renderer.setRenderTarget(null); renderer.render(postScene, postCam);

@@ -4,7 +4,7 @@ A retro arcade game set in Pensacola the week after Hurricane Isaias. Ride an e-
 real neighborhood streets and flag the curbside debris piles so the claw trucks know what to
 grab: green for anything that grew, orange for everything else, and (on the last street) red for
 the crane crew. Mixed piles get no flag. Dodge downed limbs, live lines, roofing nails, potholes,
-loose dogs, tree crews, washouts and the guy in the hoodie who can't hear you.
+loose dogs, tree crews, washouts, the debris trucks themselves and the guy in the hoodie who can't hear you.
 
 Built with [three.js](https://threejs.org) and rendered through a soft CRT filter.
 
@@ -45,8 +45,8 @@ src/
   world/              track spline, level builder, scenery, debris piles, hazards
   entities/           bike + rider, NPCs, pickups/props, Blue Angels jets
   render/             renderer, CRT post filter, materials/textures, instancing, camera, asset loaders
-  game/               flow/rules (flow.js) and per-frame update (update.js)
-  ui/                 HUD and overlay cards
+  game/               flow/rules (flow.js), per-frame update (update.js), timed events, debris trucks
+  ui/                 HUD, overlay cards and the pile placards
   assets/models/      GLTF/GLB models (imported with ?url)
   assets/textures/    image textures
 scripts/smoke.mjs     headless smoke test

@@ -18,7 +18,7 @@ npm run dev        # http://localhost:5173 with hot reload
 ```
 
 Controls: arrows steer, Up or Space boosts, Down brakes, A S D F throw the four flags
-(1-4 also work), P pauses, M mutes, Enter continues. Touch buttons work on phones.
+(1-4 also work), P pauses, M mutes, X toggles explore mode (no complaints or crashes, for touring a street), Enter continues. Touch buttons work on phones.
 
 ## Build
 

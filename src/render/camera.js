@@ -26,6 +26,7 @@ export function render(dt){
   const lookT = _v.copy(bike.position).addScaledVector(_f, 6); lookT.y += .9; camLook.lerp(lookT, k);
   cam.position.copy(camPos); if (G.shake > 0){ cam.position.x += (Math.random() - .5) * G.shake; cam.position.y += (Math.random() - .5) * G.shake; }
   cam.lookAt(camLook);
+  if (W.debugCam) W.debugCam(cam);   // test hook: screenshot scripts can aim the camera
   const tg = G.st === 'play' ? target() : null;
   marker.visible = !!tg;
   if (tg){

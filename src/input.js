@@ -24,7 +24,8 @@ export function initInput(){
   }
   // overlay: street-picker buttons jump to a level, anywhere else advances
   ov.addEventListener('pointerdown', e => { if (e.target.closest('.sh,[data-keep]')) return;   // share buttons act on click (the share sheet needs a real click)
-    e.preventDefault(); au(); if (e.target.closest('[data-explore]')){ toggleExplore(); return; } const b = e.target.closest('[data-lv]'); if (b){ startGame(+b.dataset.lv); return; } advance(); });
+    e.preventDefault(); au(); if (e.target.closest('[data-explore]')){ toggleExplore(); return; } const b = e.target.closest('[data-lv]'); if (b && 'locked' in b.dataset) return;   // locked street: finish the one before it first
+    if (b){ startGame(+b.dataset.lv); return; } advance(); });
   ov.addEventListener('click', e => { if (e.target.closest('[data-share]')) doShare(); else if (e.target.closest('[data-copy]')) doCopy(); });
   crawlBtn.addEventListener('pointerdown', e => { e.preventDefault(); au(); if (G.st === 'play') cycleCrawl(); else advance(); });
   // explore mode: drag the game screen to look around, wheel to zoom, double-tap to reset

@@ -38,6 +38,14 @@ const rules = await page.evaluate(() => {
   Object.assign(G, saved); return bad;
 });
 if (rules.length){ failed = true; console.log('FAIL flag rules:\n  ' + rules.join('\n  ')); } else console.log('ok   flag rules: every pile accepts only its own flag');
+// Street unlocks: a fresh visitor can start only street 1; tapping a locked street does nothing.
+{
+  const locked = await page.evaluate(() => document.querySelectorAll('#ov [data-locked]').length), all = await page.evaluate(() => window.__dd.LEVELS.length);
+  await page.dispatchEvent('#ov [data-locked]', 'pointerdown'); await page.waitForTimeout(300);
+  const st = await page.evaluate(() => window.__dd.st), ok = locked === all - 1 && st === 'title';
+  if (!ok) failed = true;
+  console.log(`${ok ? 'ok  ' : 'FAIL'} street unlocks: ${locked} of ${all} locked at first, tapping one leaves state ${st}`);
+}
 const levels = await page.evaluate(() => window.__dd.W.level && document.querySelectorAll('#ov [data-lv]').length);
 for (let i = 0; i < levels; i++){
   await page.evaluate(i => window.__dd.startLevel(i), i);
@@ -75,7 +83,8 @@ for (let i = 0; i < levels; i++){
   await page.waitForFunction(() => /COPIED|SELECT AND COPY/.test(document.querySelector('#ov .shout').textContent), null, { timeout: 5000 }).catch(() => {});
   const said = await page.evaluate(() => document.querySelector('#ov .shout').textContent), still = await page.evaluate(() => window.__dd.st);
   await page.screenshot({ path: 'test-results/cleared.png' });
-  const ok = sh.buttons === 2 && /Pensacola Pickup/.test(sh.text) && /\d points/.test(sh.text) && sh.card.length > 20000 && /COPIED|SELECT AND COPY/.test(said) && still === 'clear';
+  const un = await page.evaluate(() => [window.__dd.G.unlocked, +localStorage.getItem('dd3_unlock')]);
+  const ok = sh.buttons === 2 && un[0] === 4 && un[1] === 4 && /Pensacola Pickup/.test(sh.text) && /\d points/.test(sh.text) && sh.card.length > 20000 && /COPIED|SELECT AND COPY/.test(said) && still === 'clear';
   if (!ok) failed = true;
   console.log(`${ok ? 'ok  ' : 'FAIL'} score sharing: ${sh.buttons} buttons, card ${Math.round(sh.card.length * .75 / 1024)} KB, copy says "${said}", text "${sh.text.replace(/\n/g, ' ')}"`);
 }

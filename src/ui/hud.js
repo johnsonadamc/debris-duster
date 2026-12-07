@@ -32,8 +32,9 @@ export function hud(){
   $('progf').style.width = Math.min(100, G.ps / W.T.len * 100) + '%';
 }
 const flagRow = (f, isNew) => `<div class="fl"><span class="sw" style="background:${FL[f].c};color:${FL[f].c}"></span><span><span style="color:${FL[f].c}"><span class="key">${"ASD"[f]} = </span>${FL[f].n}</span>${isNew ? '<span class="new">NEW</span>' : ''}<br>${FL[f].ex}</span></div>`;
+const LOCK = '<svg width="9" height="10" viewBox="0 0 9 10" style="vertical-align:-1px"><path d="M2 4V3a2.5 2.5 0 0 1 5 0v1h1v6H1V4zm1.5 0h2V3a1 1 0 0 0-2 0z" fill="currentColor"/></svg>';
 function showOv(html){ ov.innerHTML = `<div class="card">${html}</div>`; ov.classList.remove('off'); }
-const streetPicker = () => `<div class="lv">${LEVELS.map((L, i) => `<button data-lv="${i}">${i + 1}. ${L.name}</button>`).join('')}<button data-explore title="Tour a street: no crashes, no complaints" style="${G.explore ? 'background:#1f6a3a;color:#fff' : ''}">EXPLORE: ${G.explore ? 'ON' : 'OFF'}</button></div>`;
+const streetPicker = () => `<div class="lv">${LEVELS.map((L, i) => i < G.unlocked ? `<button data-lv="${i}">${i + 1}. ${L.name}</button>` : `<button data-lv="${i}" data-locked class="lock" aria-disabled="true" title="Finish ${LEVELS[i - 1].name} to unlock">${LOCK} ${i + 1}. ${L.name}</button>`).join('')}<button data-explore title="Tour a street: no crashes, no complaints" style="${G.explore ? 'background:#1f6a3a;color:#fff' : ''}">EXPLORE: ${G.explore ? 'ON' : 'OFF'}</button></div>`;
 export function overlay(){
   const st = G.st, li = W.li, {stats, report, hi, score} = G;
   if (st === 'title') showOv(`<h1>PENSACOLA<br>PICKUP</h1><p><span class="beta">BETA</span></p><p>HURRICANE ${STORM_NAME} HIT ${STORM_DATE}.<br>FLAG THE DEBRIS PILES. DODGE THE REST.</p><p class="blink">TAP TO START</p>${streetPicker()}<p class="dim">HI ${hi}</p>`);

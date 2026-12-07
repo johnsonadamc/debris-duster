@@ -43,6 +43,7 @@ body{display:flex;flex-direction:column;height:100dvh;font:11px/1.5 "Press Start
 .beta{font-size:9px;color:#000;background:var(--y);padding:3px 7px;letter-spacing:1px}
 .fl{max-width:300px;margin-inline:auto}
 .lv{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0}.lv button,.mb{font:inherit;font-size:9px;line-height:1.5;color:#fff;background:#2a3358;border:2px solid #ffc21a66;border-radius:6px;padding:9px 6px;cursor:pointer;min-height:44px}.lv button:hover,.mb:hover{border-color:#ffc21a}
+.lv button.lock{color:#9fb0e8;background:#1a2040;border-color:#ffffff22;cursor:not-allowed;opacity:.75}.lv button.lock:hover{border-color:#ffffff22}
 .sh{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0 4px}a.mb{display:block;text-decoration:none;margin:6px 0}
 .shout{cursor:default}.shot{display:block;width:100%;height:auto;border:2px solid #ffc21a66;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
 .shtext{width:100%;box-sizing:border-box;font:11px/1.5 monospace;color:#fff;background:#1a2040;border:2px solid #ffc21a66;padding:6px;resize:none;-webkit-user-select:text;user-select:text}

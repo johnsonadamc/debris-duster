@@ -68,6 +68,7 @@ export function finishLevel(){
   for (const p of W.piles) if (!p.done && !p.tg){ p.done = true; if (p.t === 'mixed') stats.ok++; else stats.miss++; }
   const tot = stats.ok + stats.bad + stats.miss, acc = tot ? Math.round(stats.ok / tot * 100) : 100, bonus = G.tires * 150 + (acc >= 90 ? 500 : 0);
   G.score += bonus; G.report = {acc, bonus, grade:acc >= 95 ? 'A+' : acc >= 90 ? 'A' : acc >= 80 ? 'B' : acc >= 70 ? 'C' : acc >= 60 ? 'D' : 'F'};
+  if (W.li + 2 > G.unlocked){ G.unlocked = W.li + 2; try { localStorage.setItem('dd3_unlock', G.unlocked); } catch (e) {} }   // opens the next street in the picker
   G.run.streets.push({name:W.level.name, grade:G.report.grade, acc});
   saveHi(); setSt('clear'); jingle([523, 659, 784, 659, 784, 1047], .1);
 }

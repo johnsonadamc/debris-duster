@@ -70,4 +70,9 @@ body{display:flex;flex-direction:column;height:100dvh;font:11px/1.5 "Press Start
 @media (hover:none){.hint,.key,#pad kbd,.db .k{display:none}}
 @media (max-height:640px){.fb{height:48px}.db{height:44px}}
 @media (orientation:landscape) and (max-height:500px){body{flex-direction:row}#pad{width:260px;align-content:center}#flags{flex-wrap:wrap}.fb{flex:1 1 45%}}
+/* Opened from the home screen (no browser bars; ui/fullscreen.js sets html.installed). On an iPhone the page then draws
+   under the status bar but 100dvh and height:100% still leave the status bar's height out, which showed as an empty band
+   under the controls (Adam's screenshot). 100vh is the whole screen there, and on iPhones fullscreen.js also passes the
+   real screen height as --app-h. The home-indicator inset stays; the pad's own bottom gap goes. */
+html.installed,html.installed body{height:var(--app-h,100vh)}html.installed #pad{padding-bottom:0}
 :focus-visible{outline:2px solid #fff;outline-offset:2px}

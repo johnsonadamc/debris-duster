@@ -19,7 +19,7 @@ export default {
   sky:'#9cc0e0', fog:[HORIZON, 120, 520], hemi:['#eef4f8', '#e8e2cc', 1.6], sun:['#fffaf0', 2.5],
   piles:{fronds:3,limbs:2,shrubs:1,logs:1,fence:3,drywall:2,roofing:2,furniture:2,fridge:1,washer:1,awning:1,trunk:2,mixed:2}, haz:{limb:1,puddle:2,flood:2,washout:3,nails:1,crew:1,flagger:1,truck:1},
   events:[{t:'squall', at:.55}], trucks:[{t:'load', at:.3, side:1}, {t:'oncoming', at:.5}, {t:'oncoming', at:.82}], pg:[26,40], hg:[38,58], singers:0, joggers:0,
-  pups:['tire','battery','jet',null,null],
+  pups:[null,'battery','jet',null,null],
   // one bushwacker and one plate of blackened snapper as you pass PEG LEG'S OYSTER BAR (on the right)
   treats(){ const x = W.rh - 1.5, s = sAt(1.42) + 2; return [['bushwacker', s - 6, x], ['snapper', s + 8, x]]; },
   brag:'Rode the island all the way to Fort Pickens.',

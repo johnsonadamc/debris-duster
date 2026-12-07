@@ -50,12 +50,17 @@ export function update(dt){
   if (G.st !== 'play') return;
   const L = W.level;
   const steer = (keys.ArrowLeft || touch.left ? -1 : 0) + (keys.ArrowRight || touch.right ? 1 : 0);
-  if (steer) G.ph += steer * 2.1 * dt; else G.ph -= G.ph * Math.min(1, 2.6 * dt);
+  if (steer && G.pv > .3) G.ph += steer * 2.1 * dt; else G.ph -= G.ph * Math.min(1, 2.6 * dt);
+  const turn = (keys.q ? 1 : 0) - (keys.e ? 1 : 0) - (G.explore && G.pv <= .3 ? steer : 0);   // stopped in explore: arrows look around
+  if (G.explore && turn) G.look.yaw += turn * 1.6 * dt;
   G.ph = Math.max(-.75, Math.min(.75, G.ph));
   const boosting = (keys.ArrowUp || keys.Space || touch.boost) && G.battery > 0;
   if (boosting && !G.explore) G.battery -= 16 * dt;
-  const tv = L.speed * (boosting ? 1.6 : keys.ArrowDown ? .4 : 1) * (G.wet ? .5 : 1) * (G.rain ? .85 : 1);
-  G.pv += (tv - G.pv) * Math.min(1, 2.2 * dt);
+  // explore mode: Down brakes to a full stop; C cycles RIDE / SLOW / STOP (Up still rides from SLOW or STOP)
+  const cruise = !G.explore ? 1 : boosting ? 1 : [1, .3, 0][G.crawl];
+  const brake = keys.ArrowDown ? (G.explore ? 0 : .4) : 1;
+  const tv = L.speed * (boosting && !(G.explore && G.crawl) ? 1.6 : cruise * brake) * (G.wet ? .5 : 1) * (G.rain ? .85 : 1);
+  G.pv += (tv - G.pv) * Math.min(1, (tv < G.pv && G.explore ? 4 : 2.2) * dt); if (tv === 0 && G.pv < .05) G.pv = 0;
   G.ps += G.pv * Math.cos(G.ph) * dt; G.px += G.pv * Math.sin(G.ph) * dt;
   if (Math.abs(G.px) > rh - .45){ G.px = Math.sign(G.px) * (rh - .45); G.ph *= .4; G.pv *= .97; }
   G.inv -= dt; G.diamond -= dt; G.cd -= dt; G.wet = false;

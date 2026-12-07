@@ -19,6 +19,8 @@ export const G = {
   score: 0, tires: 3, comp: 0, combo: 0, best: 0,
   inv: 0, diamond: 0, cd: 0, battery: 100, shake: 0, flash: 0,
   explore: false,   // explore mode: no complaints, no crashes, battery never drains (title/pause toggle, X key)
+  crawl: 0,         // explore mode speed: 0 ride, 1 slow, 2 stopped (C key / CRAWL button)
+  look: {yaw: 0, pitch: 0, dist: 5.4},   // explore look-around camera offset (drag the screen, Q/E, wheel; R resets)
   ps: 4, px: 0, ph: 0, pv: 0, wet: false,     // position along track, offset across, heading, speed
   stats: {ok: 0, bad: 0, miss: 0}, hi: 0, report: null, tutShown: false, jetT: -1
 };

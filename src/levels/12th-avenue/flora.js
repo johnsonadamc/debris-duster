@@ -6,7 +6,7 @@ import { rng, rr, pickA } from '../../rng.js';
 import { P, seg, fr } from './kit.js';
 
 const BARK = ['#4a4038', '#55493f', '#3f3731'], OAK = ['#46682e', '#527636', '#3d5c2c', '#5a7a3a', '#365228'], DRY = ['#7a7442', '#8a7a48'];
-const MOSS = '#9aa292', WOOD = '#d8c49a';
+const MOSS = '#9aa292', WOOD = '#d8c49a', SHADE = '#2a4222', OAK_LOW = ['#3d5c2c', '#365228', '#46682e'], OAK_SUN = ['#5f8240', '#6a8c46', '#587a3a'];
 
 // Live oak. sz ~1 is a big yard oak (crown ~20 m); reach (0..1) is how far it leans over the road.
 export function liveOak(s, x, sz = 1, reach = .5, dmg = 0){
@@ -29,14 +29,18 @@ export function liveOak(s, x, sz = 1, reach = .5, dmg = 0){
     const fx = ex * 1.35 + rr(-1, 1), fz = ez * 1.35 + rr(-1, 1), fy = ey + rr(.5, 1.8) * sz;
     seg(bark, ex, ey, ez, fx, fy, fz, r * .3, r * .15);
     const thin = dmg > 0 && rng() < dmg * .5;
-    for (const [t, cx, cy, cz] of [[0, ex * .55, (h + ey) / 2 + .9 * sz, ez * .55], [1, ex, ey + .6, ez], [2, fx, fy + .3, fz]]){
+    // the crown: full, lumpy masses along each limb that merge into one broad dome, darker underneath where the sun doesn't reach
+    for (const [t, cx, cy, cz, k2] of [[0, ex * .55, (h + ey) / 2 + 1.3 * sz, ez * .55, .9], [1, ex, ey + 1, ez, 1.05], [2, fx, fy + .5, fz, .95]]){
       if (thin && t === 1) continue;
-      const rad = rr(1.9, 3) * sz * (t === 0 ? .85 : 1);
-      P('blob', thin ? pickA(DRY) : pickA(OAK), cx, cy, cz, rad, rad * rr(.45, .6), rad, 0, rng() * 3, 0);
-      if (rng() < .7) P('cone', MOSS, cx + rr(-1, 1) * rad * .6, cy - rad * .5 - .4, cz + rr(-1, 1) * rad * .6, .12, rr(.9, 1.8), .12, Math.PI);
+      const rad = rr(2.2, 3.1) * sz * k2, ry = rad * rr(.62, .78);
+      P('blob', thin ? pickA(DRY) : pickA(t === 2 ? OAK_LOW : OAK), cx, cy, cz, rad, ry, rad, rr(-.2, .2), rng() * 3, rr(-.2, .2));
+      if (!thin) P('blob', SHADE, cx * .92, cy - ry * .45, cz * .92, rad * .82, ry * .5, rad * .82, 0, rng() * 3, 0);
+      const m = rng() < .5 ? 2 : 1; for (let j = 0; j < m; j++) P('cone', MOSS, cx + rr(-1, 1) * rad * .6, cy - ry * .8 - .5, cz + rr(-1, 1) * rad * .6, .14, rr(1, 2.2), .14, Math.PI);
     }
   }
-  const tr = rr(2.4, 3.4) * sz; P('blob', pickA(OAK), 0, h + rr(3, 4.2) * sz, 0, tr, tr * .55, tr);
+  // the top of the dome: one big mass with two sunlit lumps on it
+  const tr = rr(3, 3.9) * sz, ty = h + rr(4, 5) * sz; P('blob', pickA(OAK), 0, ty, 0, tr, tr * .7, tr, 0, rng() * 3, 0);
+  for (let j = 0; j < 2; j++){ const a = rng() * 6.283, d = tr * rr(.45, .7), r2 = tr * rr(.5, .65); P('blob', pickA(OAK_SUN), Math.cos(a) * d, ty + tr * .3, Math.sin(a) * d, r2, r2 * .7, r2, 0, rng() * 3, 0); }
 }
 // A live oak the storm pulled out of the ground: trunk on its side, root plate up, crater.
 export function uprooted(s, x, sz = 1){
@@ -48,10 +52,17 @@ export function uprooted(s, x, sz = 1){
   seg(bark, .3, .6 * sz, 0, .3 + Math.abs(dx) + 1, .5 * sz, dz, .45 * sz, .3 * sz);
   for (let i = 0; i < 5; i++){ const t = .5 + i * .25, cx = .3 + (Math.abs(dx) + 1) * t, cz = dz * t + rr(-2, 2); const rad = rr(1.6, 2.4) * sz; P('blob', pickA(OAK), cx, rad * .45, cz, rad, rad * .5, rad); }
 }
+// Crape myrtle: several slim, pale, smooth trunks fanning out to a rounded head of small leaf masses (some in bloom).
 export function crape(s, x, dmg = 0){
-  fr(s, x, 0, rng() * 6); const n = 3 + (rng() * 3 | 0), h = rr(3, 4.5), bloom = rng() < .1;
+  fr(s, x, 0, rng() * 6); const n = 4 + (rng() * 3 | 0), h = rr(2.6, 3.8), bloom = rng() < .25, fl = pickA(['#d88aa8', '#e8e0e4', '#c8689a']);
   if (dmg > 0 && rng() < dmg * .4){ for (let i = 0; i < n; i++) seg('#b69c7c', 0, .1, 0, rr(1.5, 3), .3, rr(-1, 1), .08, .05); P('blob', '#55703a', 2.5, .5, 0, 1, .5, 1); return; }
-  for (let i = 0; i < n; i++){ const a = i / n * 6.28, ex = Math.cos(a) * 1, ez = Math.sin(a) * 1; seg('#b69c7c', 0, 0, 0, ex, h, ez, .07, .05); P('blob', bloom && rng() < .5 ? '#d8a0b0' : pickA(['#5a7a3a', '#4f6e34']), ex * 1.2, h + .3, ez * 1.2, rr(.9, 1.3), rr(.7, .9), rr(.9, 1.3)); }
+  for (let i = 0; i < n; i++){
+    const a = i / n * 6.28 + rr(-.3, .3), sp = rr(.7, 1.2), ex = Math.cos(a) * sp, ez = Math.sin(a) * sp, mx = ex * .35, mz = ez * .35;
+    seg('#b69c7c', 0, 0, 0, mx, h * .55, mz, .075, .06); seg('#b69c7c', mx, h * .55, mz, ex, h, ez, .06, .035);
+    const r = rr(.75, 1.05); P('blob', pickA(['#5a7a3a', '#4f6e34', '#628440']), ex * 1.15, h + r * .45, ez * 1.15, r, r * .8, r, 0, rng() * 3, 0);
+    if (bloom) P('blob', fl, ex * 1.3, h + r * .95, ez * 1.3, r * .5, r * .32, r * .5, 0, rng() * 3, 0);
+  }
+  const r = rr(.9, 1.2); P('blob', pickA(['#5a7a3a', '#628440']), 0, h + r * .9, 0, r, r * .8, r, 0, rng() * 3, 0); if (bloom) P('blob', fl, .2, h + r * 1.5, .1, r * .55, r * .3, r * .55);
 }
 export function sabal(s, x, dmg = 0){
   fr(s, x, 0, rng() * 6); const h = rr(5, 8), lean = rr(-.12, .12);
@@ -79,4 +90,4 @@ export function shrub(x, y, z, r = .6){ P('blob', pickA(['#3c5a2c', '#47682f', '
 // Hedge along local z from z0 to z1 at local x (call after fr()).
 export function hedge(x, z0, z1, h = 1.2, w = .9){ P('box', '#34502a', x, h / 2, (z0 + z1) / 2, w, h, Math.abs(z1 - z0)); for (let z = Math.min(z0, z1) + .6; z < Math.max(z0, z1); z += 1.3) P('blob', '#3c5a2c', x + rr(-.1, .1), h, z, w * .6, .35, .8); }
 // Distant tree line so the neighborhood doesn't end at the last lot.
-export function backdrop(s, x){ fr(s, x); const r = rr(3, 6), c = pickA(['#3d5530', '#36502c', '#455e34', '#4b6438']); P('blob', c, 0, r * .9 + rr(1, 4), 0, r, r * .8, r, 0, rng() * 3, 0); if (rng() < .3) P('cyl5', '#4a4038', 0, 1.5, 0, .3, 3, .3); }
+export function backdrop(s, x){ fr(s, x); const r = rr(3, 6), c = pickA(['#3d5530', '#36502c', '#455e34', '#4b6438']); const y = r * .9 + rr(1, 4); P('blob', c, 0, y, 0, r, r * .8, r, 0, rng() * 3, 0); P('blob', '#587240', rr(-1, 1) * r * .4, y + r * .45, rr(-1, 1) * r * .4, r * .6, r * .45, r * .6, 0, rng() * 3, 0); if (rng() < .3) P('cyl5', '#4a4038', 0, 1.5, 0, .3, 3, .3); }

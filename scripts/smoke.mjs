@@ -28,7 +28,7 @@ let failed = false;
 // and land() must score the right flag as right and every other flag (or any flag on a mixed pile) as wrong.
 const rules = await page.evaluate(() => {
   const { LEVELS, PILES, G, W, land } = window.__dd, bad = [];
-  LEVELS.forEach((L, i) => { for (const t in L.piles){ const k = PILES[t]; if (!k) bad.push(`${L.name}: unknown pile ${t}`); else if (k.f >= 0 && !L.flags.includes(k.f)) bad.push(`${L.name}: ${t} needs flag ${k.f}, street has ${L.flags}`); } });
+  LEVELS.forEach((L, i) => { for (const t of [...Object.keys(L.piles), ...(L.parkPiles || []).flat()]){ const k = PILES[t]; if (!k) bad.push(`${L.name}: unknown pile ${t}`); else if (k.f >= 0 && !L.flags.includes(k.f)) bad.push(`${L.name}: ${t} needs flag ${k.f}, street has ${L.flags}`); } });
   const saved = { score:G.score, combo:G.combo, stats:G.stats, diamond:G.diamond, ev:G.ev };
   for (const dia of [0, 6]) for (const t in PILES) for (const c of [0, 1, 2]){
     G.stats = {ok:0, bad:0, miss:0}; G.diamond = dia; G.ev = null;

@@ -5,6 +5,7 @@
 // the week after Isaias. The final street: all three flags, sand over the road, debris trucks.
 import * as THREE from 'three';
 import { W, G } from '../state.js';
+import { PILES } from '../config.js';
 import { at, tp, tf } from '../world/track.js';
 import { trackPoints } from './pensacola-beach/route.js';
 import { buildBeach, NOPILE, showChunks } from './pensacola-beach/build.js';
@@ -14,6 +15,7 @@ import { makeSunset, tickSunset } from './pensacola-beach/sunset.js';
 
 // Late-morning sun from the south (the Gulf side), high: the towers on the sound side face it, as in the photos.
 const SUN = new THREE.Vector3(.22, .8, .56).normalize(), _t = new THREE.Vector3();
+let dealt = [0, 0], swaps = 0;   // how many seashore piles of each flag have been dealt on this build of the street
 export default {
   name:'PENSACOLA BEACH', hood:'CASINO BEACH TO FORT PICKENS', kind:'scenic', seed:4, rh:5, speed:12, flags:[0,1,2], labels:false, shadows:true,
   pts:trackPoints(),
@@ -25,7 +27,17 @@ export default {
   treats(){ const x = W.rh - 1.5, s = sAt(1.42) + 2; return [['bushwacker', s - 6, x], ['snapper', s + 8, x]]; },
   brag:'Rode the island to Fort Pickens at sunset.',
   learn:'RIDE TO THE FORT. SAND AND WATER ON THE ROAD. KEEP RIGHT.',
-  scenery(){ buildBeach(); makeSunset(this, SUN); },
+  scenery(){ dealt = [0, 0]; swaps = 0; buildBeach(); makeSunset(this, SUN); },
+  // Inside Gulf Islands National Seashore nobody lives along the road (Adam: no appliances out there): past the park
+  // sign every pile becomes a seashore one with the same flag, so the mix of calls stays as it was. They are dealt in
+  // turn from these lists, not drawn from the rng. Big trunks keep the red flag; a mixed pile becomes a seashore mix.
+  parkPiles:[['fronds', 'seaoats', 'palmlog', 'driftwood', 'fronds', 'seaoats', 'palmlog', 'fronds', 'driftwood', 'seaoats'],
+             ['sandfence', 'boardwalk', 'washup', 'sandfence', 'boardwalk', 'washup', 'boardwalk', 'sandfence']],
+  pileSwap(p){
+    if (p.s < sAt(2.76) - 13) return; let f = PILES[p.t].f;
+    if (f === 1 && swaps++ % 3 === 2) f = 0;   // town piles are mostly household; out here more of it is plants
+    const deal = this.parkPiles[f]; if (f < 0) p.wild = true; else if (deal) p.t = deal[dealt[f]++ % deal.length];
+  },
   pileOk: p => !NOPILE.some(([a, b, sd]) => p.s > a && p.s < b && (!sd || sd === p.side)),
   tick(dt){ tickSky(); at(G.ps); _t.copy(tp).addScaledVector(tf, 18); W.sun.position.copy(_t).addScaledVector(SUN, 70); tickSunset(dt); showChunks(G.ps - (G.ps > sAt(8.9) ? 240 : 80), G.ps + 500, G.ps - 30, G.ps + 70); }
 };

@@ -27,6 +27,13 @@ export const PILES = {
   furniture:{f:1,label:'FURNITURE', tip:['SOGGY COUCHES ARE','ORANGE!']},
   fridge:  {f:1, label:'FRIDGE',    tip:['APPLIANCES ARE','ORANGE!']},
   washer:  {f:1, label:'WASHER',    tip:['APPLIANCES ARE','ORANGE!']},
+  // Seashore piles: Pensacola Beach inside Gulf Islands National Seashore, where nobody lives (level.pileSwap)
+  palmlog: {f:0, label:'PALM TRUNK',tip:['A PALM TRUNK GREW:','VEGETATIVE: GREEN!']},
+  seaoats: {f:0, label:'SEA OATS',  tip:['SEA OATS & DUNE PLANTS','ARE VEGETATIVE: GREEN!']},
+  driftwood:{f:0,label:'DRIFTWOOD', tip:['DRIFTWOOD WAS A TREE:','VEGETATIVE: GREEN!']},
+  sandfence:{f:1,label:'SAND FENCE',tip:['SAND FENCE IS BUILT,','NOT GROWN: ORANGE!']},
+  boardwalk:{f:1,label:'BOARDWALK', tip:['BOARDWALK PLANKS ARE','LUMBER: ORANGE!']},
+  washup:  {f:1, label:'TRAPS & BUOYS', tip:['WASHED-UP GEAR IS','NOT VEGETATIVE: ORANGE!']},
   trunk:   {f:2, label:'OAK TRUNK', tip:['TOO BIG FOR THE CLAW.','RED = CRANE CREW!']},
   linetree:{f:2, label:'ON A LINE', tip:['TREE ON A POWER LINE?','RED: CRANE + UTILITY!']},
   mixed:   {f:-1,label:'MIXED?',    tip:['MIXED PILES GET SKIPPED.','NO FLAG! RIDE ON BY.']}

@@ -15,6 +15,14 @@ const HINT_KEY = 'dd3_fshint';
 // their APIs claim, so they are picked out by name.
 const iphone = /iPhone|iPod/.test(navigator.userAgent);
 
+// Installed: tell the stylesheet, and on an iPhone give it the real screen height (see html.installed in styles.css).
+if (installed){
+  root.classList.add('installed');
+  if (iphone){
+    const fit = () => root.style.setProperty('--app-h', (matchMedia('(orientation:portrait)').matches ? Math.max(screen.height, screen.width) : Math.min(screen.height, screen.width)) + 'px');
+    fit(); addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 250));
+  }
+}
 if (touch && !framed && !installed && !iphone && ask){
   // pointerup is the event that counts as a real tap for touch; the game's own buttons act on pointerdown.
   const go = () => {

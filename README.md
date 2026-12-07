@@ -41,6 +41,7 @@ src/
   state.js            shared mutable state: W (world) and G (game)
   rng.js              seeded random used for level generation
   audio.js            WebAudio synth sounds
+  music.js            the soundtrack: plays and loops each street's track (src/assets/music)
   input.js            keyboard, touch buttons, overlay taps
   styles.css          page styles
   levels/             one file per street + index.js (play order and field reference)

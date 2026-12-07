@@ -25,7 +25,7 @@ export function setButtons(){ const L = W.level; flagBtns.forEach((b, i) => b.cl
 export function hud(){
   const {battery, diamond} = G;
   $('lvl').textContent = W.level.name + (G.explore ? ' · EXPLORE' + ['', ' · SLOW', ' · STOPPED'][G.crawl] : '');
-  $('drive').classList.toggle('ex', G.explore); crawlBtn.firstChild.textContent = ['RIDE', 'SLOW', 'STOP'][G.crawl]; $('score').textContent = String(G.score).padStart(6, '0'); $('clock').textContent = fmtTime(G.lt);
+  $('drive').classList.toggle('ex', G.explore); crawlBtn.firstChild.textContent = ['RIDE', 'SLOW', 'STOP'][G.crawl]; $('score').textContent = G.explore ? 'NO SCORE' : String(G.score).padStart(6, '0'); $('clock').textContent = fmtTime(G.lt);
   $('tires').innerHTML = [0, 1, 2].map(i => `<span class="tire${i < G.tires ? '' : ' off'}"></span>`).join('');
   $('comp').innerHTML = Array.from({length:MAX_COMPLAINTS}, (_, i) => `<span class="pip${i < G.comp ? ' on' : ''}"></span>`).join('');
   // Boost battery, shown twice: in the HUD and inside the BOOST button under the thumb. Explore mode never drains it.
@@ -44,7 +44,7 @@ const howRow = () => `<div class="fl"><span class="arw"></span><span>A WHITE ARR
 const boostRow = () => `<div class="fl"><svg class="blt" width="18" height="22" viewBox="0 0 9 13"><path d="M6 0 0 7h3.5L2.5 13 9 5H5z" fill="#7dff8a"/></svg><span>HOLD BOOST<span class="key"> (UP OR SPACE)</span> TO GO FAST.<br><span class="dim">IT USES BATTERY. GREEN PICKUPS RECHARGE IT.</span></span></div>`;
 const LOCK = '<svg width="9" height="10" viewBox="0 0 9 10" style="vertical-align:-1px"><path d="M2 4V3a2.5 2.5 0 0 1 5 0v1h1v6H1V4zm1.5 0h2V3a1 1 0 0 0-2 0z" fill="currentColor"/></svg>';
 function showOv(html){ ov.innerHTML = `<div class="card">${html}</div>`; ov.classList.remove('off'); }
-const streetPicker = () => `<div class="lv">${LEVELS.map((L, i) => i < G.unlocked ? `<button data-lv="${i}">${i + 1}. ${L.name}</button>` : `<button data-lv="${i}" data-locked class="lock" aria-disabled="true" title="Finish ${LEVELS[i - 1].name} to unlock">${LOCK} ${i + 1}. ${L.name}</button>`).join('')}<button data-explore title="Tour a street: no crashes, no complaints" style="${G.explore ? 'background:#1f6a3a;color:#fff' : ''}">EXPLORE: ${G.explore ? 'ON' : 'OFF'}</button></div>`;
+const streetPicker = () => `<div class="lv">${LEVELS.map((L, i) => i < G.unlocked ? `<button data-lv="${i}">${i + 1}. ${L.name}</button>` : `<button data-lv="${i}" data-locked class="lock" aria-disabled="true" title="Finish ${LEVELS[i - 1].name} to unlock">${LOCK} ${i + 1}. ${L.name}</button>`).join('')}${G.st === 'title' ? `<button data-explore title="Tour a street: no crashes, no complaints, no score" style="${G.explore ? 'background:#1f6a3a;color:#fff' : ''}">EXPLORE: ${G.explore ? 'ON, NO SCORE' : 'OFF'}</button>` : ''}</div>${G.st !== 'title' && G.explore ? '<p class="dim">EXPLORE MODE: SCORE NOT COUNTED</p>' : ''}`;
 export function overlay(){
   const st = G.st, li = W.li, {stats, report, hi, score} = G;
   if (st === 'title') showOv(`<h1>PENSACOLA<br>PICKUP</h1><p><span class="beta">BETA</span></p><p>HURRICANE ${STORM_NAME} HIT ${STORM_DATE}.<br>FLAG THE DEBRIS PILES. DODGE THE REST.</p><p class="blink">TAP TO START</p>${streetPicker()}<p class="dim">HI ${hi}</p>${installHint()}`);

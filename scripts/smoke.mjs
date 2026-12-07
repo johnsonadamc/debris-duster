@@ -108,6 +108,13 @@ for (let i = 0; i < levels; i++){
   await page.waitForFunction(() => window.__dd.st === 'intro' && window.__dd.G.stTime > .5, null, { timeout: 20000 });
   await page.keyboard.press('Enter');
   await page.waitForFunction(() => window.__dd.st === 'play', null, { timeout: 5000 }).catch(() => {});
+  // Explore mode can only be switched on the title screen, never during a run (no touring a street and scoring the end of it).
+  { await page.keyboard.press('x'); await page.keyboard.press('p'); await page.waitForTimeout(300);
+    const r = await page.evaluate(() => ({ st: window.__dd.st, ex: window.__dd.G.explore, btn: document.querySelectorAll('#ov [data-explore]').length }));
+    await page.keyboard.press('x'); const ex2 = await page.evaluate(() => window.__dd.G.explore);
+    await page.keyboard.press('p'); await page.waitForFunction(() => window.__dd.st === 'play', null, { timeout: 5000 }).catch(() => {});
+    const ok = r.st === 'paused' && !r.ex && !ex2 && r.btn === 0; if (!ok) failed = true;
+    console.log(`${ok ? 'ok  ' : 'FAIL'} explore lock: mid-run X leaves explore ${r.ex}/${ex2}, pause card has ${r.btn} explore buttons`); }
   const jump = n => page.evaluate(n => { const d = window.__dd, live = d.piles.filter(p => !p.done && p.t !== 'mixed'); d.G.inv = 99; d.G.comp = 0; live.slice(n).forEach(p => { p.done = true; }); d.ps = live[n - 1].s + 8; }, n);
   await jump(9); await page.waitForFunction(() => window.__dd.G.comp >= 9 || window.__dd.st !== 'play', null, { timeout: 20000 }).catch(() => {});
   const nine = await page.evaluate(() => [window.__dd.st, window.__dd.G.comp, document.querySelectorAll('#comp .pip').length]);
@@ -129,6 +136,18 @@ for (let i = 0; i < levels; i++){
   const n = await page.evaluate(() => document.querySelectorAll('#ov [data-locked]').length);
   if (n) failed = true;
   console.log(`${n ? 'FAIL' : 'ok  '} street unlocks: ?unlock=all leaves ${n} locked`);
+}
+// Downed power lines take the red flag: thrown just before one, it flies to the pole and pays, and the next pile is left alone.
+{
+  await page.evaluate(() => window.__dd.startLevel(1));
+  await page.waitForFunction(() => window.__dd.st === 'intro' && window.__dd.G.stTime > .5, null, { timeout: 60000 });
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => window.__dd.st === 'play', null, { timeout: 5000 }).catch(() => {});
+  const r0 = await page.evaluate(() => { const d = window.__dd, h = d.W.haz.find(z => z.t === 'line'); if (!h) return null; d.piles.forEach(p => { if (p.s < h.s) p.done = true; }); d.G.inv = 99; d.G.cd = 0; d.G.explore = false; d.ps = h.s - 9; d.flagPress(2); return { score: d.G.score, s: h.s }; });
+  await page.waitForFunction(() => window.__dd.G.score > 0 || window.__dd.st !== 'play', null, { timeout: 20000 }).catch(() => {});
+  const r = await page.evaluate(() => { const d = window.__dd, h = d.W.haz.find(z => z.t === 'line'); return { score: d.G.score, rep: !!h.rep, bad: d.G.stats.bad, tg: d.piles.filter(p => p.tg && !p.done).length }; });
+  const ok = r0 && r.rep && r.score > r0.score && !r.bad && !r.tg; if (!ok) failed = true;
+  console.log(`${ok ? 'ok  ' : 'FAIL'} downed line: red flag reported it ${r.rep}, score ${r0 && r0.score} -> ${r.score}`);
 }
 await browser.close();
 if (errors.length){ failed = true; console.log('Page errors:\n  ' + errors.join('\n  ')); }

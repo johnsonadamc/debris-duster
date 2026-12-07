@@ -26,14 +26,18 @@ export function target(){ let b = null, bd = 1e9; for (const p of W.piles){ if (
 export function throwFlag(c){
   if (!W.level.flags.includes(c)) return; flashBtn(c); if (G.cd > 0) return; G.cd = .22;
   const rh = W.rh, ps = G.ps, px = G.px;
-  const p = target(); const fg = makeFlag(c); W.LG.add(fg);
+  let p = target(); const fg = makeFlag(c); W.LG.add(fg);
   const from = worldAt(ps, px, 1.4, new THREE.Vector3());
+  // A downed power line in the road takes the red flag too (Adam threw red at them and it flew past): the nearest unreported one
+  // ahead, if it comes before the next pile. Bonus points only; riding by without flagging it is never a complaint.
+  if (c === 2){ let h = null; for (const z of W.haz){ const d = z.s - ps; if (z.t !== 'line' || z.rep || d < -1 || d > 24 || (p && p.s <= z.s)) continue; if (!h || z.s < h.s) h = z; }
+    if (h){ h.rep = true; W.flagsOut.push({fg, from, to:worldAt(h.s, h.side * (rh + 1.2), .2, new THREE.Vector3()), t:0, h, c}); tone(520, .07, 'square', 880, .04); return; } }
   const to = p ? worldAt(p.s, p.side * (rh + 1.2), .2, new THREE.Vector3()) : worldAt(ps + 10, px + (px < 0 ? -7 : 7), 0, new THREE.Vector3());
   if (p) p.tg = true; W.flagsOut.push({fg, from, to, t:0, p, c}); tone(520, .07, 'square', 880, .04);
 }
-// A thrown flag reached its pile: score it.
 // A thrown flag reached its pile: score it. The flag must match the pile (Blue Angels only double the points).
 export function land(o){
+  if (o.h){ const dia = G.diamond > 0, pts = 100 * mult() * (dia ? 2 : 1), lx = o.h.side * (W.rh + 1.2); G.combo++; G.best = Math.max(G.best, G.combo); G.score += pts; pop('LINE REPORTED +' + pts, FL[2].c, o.h.s, lx, 2.6); tone(660, .07, 'square', 0, .05); tone(990, .12, 'square', 0, .05, .07); return; }
   const p = o.p; if (!p){ o.fg.visible = false; return; }
   p.done = true; const k = PILES[p.t], dia = G.diamond > 0, ok = k.f === o.c;
   const lx = p.side * (W.rh + 1.2);

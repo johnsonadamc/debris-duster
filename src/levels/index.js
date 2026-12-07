@@ -27,5 +27,6 @@ import twelfthAvenue from './12th-avenue.js';
 import gadsdenStreet from './gadsden-street.js';
 import bayviewPark from './bayview-park.js';
 import scenicHighway from './scenic-highway.js';
+import pensacolaBeach from './pensacola-beach.js';
 
-export const LEVELS = [twelfthAvenue, gadsdenStreet, bayviewPark, scenicHighway];
+export const LEVELS = [twelfthAvenue, gadsdenStreet, bayviewPark, scenicHighway, pensacolaBeach];

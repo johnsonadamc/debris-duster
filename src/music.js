@@ -28,7 +28,12 @@ function load(ac, song){
   held = { song, p }; return p;
 }
 
-let cur = null, master = null, lvl = 0;
+let cur = null, master = null, tone = null, lvl = 0, far = null;
+// How the track sits by screen: [volume, low-pass Hz]. On the title and on a street's intro card the music is the
+// "intro" treatment (Adam asked for intro music that is not just street 1 playing): quiet and muffled, like a radio in
+// the next room. It opens up to the full track the moment the bike starts moving, on every street.
+const OPEN = 18000, FAR = 520;
+const mix = st => st === 'play' ? [1, OPEN] : st === 'title' || st === 'boot' || st === 'intro' ? [.55, FAR] : st === 'paused' ? [.35, 900] : st === 'over' ? [.3, 900] : [.6, OPEN];
 function voice(ac, buf, at, fadeIn){
   const src = ac.createBufferSource(), g = ac.createGain(); src.buffer = buf;
   g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(1, at + fadeIn);
@@ -40,13 +45,13 @@ function stopSong(fade = .5){
   setTimeout(() => { for (const v of c.voices){ try { v.src.stop(); } catch (e) {} } c.out.disconnect(); }, fade * 1000 + 100);
 }
 function startSong(ac, song){
-  if (!master){ master = ac.createGain(); master.gain.value = VOL; master.connect(ac.destination); }
+  if (!master){ master = ac.createGain(); master.gain.value = VOL; tone = ac.createBiquadFilter(); tone.type = 'lowpass'; tone.Q.value = .4; tone.frequency.value = OPEN; master.connect(tone); tone.connect(ac.destination); }
   const out = ac.createGain(); out.connect(master);
   const c = cur = { ac, song, out, voices: [], next: 0, buf: null }; lvl = 0;
   load(ac, song).then(buf => { if (cur !== c) return; c.buf = buf; const t = ac.currentTime + .05; c.voices.push(voice(ac, buf, t, .8)); c.next = t + pass(song); }, () => {});
 }
-// Called every frame from main.js. Starts the street's track once sound is unlocked, swaps it when the street changes,
-// keeps the loop going, and turns it down behind the pause, cleared and shift-over cards.
+// Called every frame from main.js. Starts the track once sound is unlocked (the first tap or key anywhere), swaps it when
+// the street changes, keeps the loop going, and sets the volume and muffle for the screen that is showing (see `mix`).
 export function musicTick(){
   const ac = ctx(), want = ac && ac.state === 'running' && musicOn() && !isMuted() && !document.hidden;
   if (!want){ if (cur) stopSong(.25); return; }
@@ -59,8 +64,9 @@ export function musicTick(){
     old.g.gain.setValueAtTime(1, c.next); old.g.gain.linearRampToValueAtTime(0, c.next + x); old.src.stop(c.next + x + .05);
     c.voices = [old, voice(ac, c.buf, c.next, x)]; c.next += pass(song);
   }
-  const level = G.st === 'paused' ? .35 : G.st === 'over' ? .3 : G.st === 'clear' || G.st === 'win' ? .6 : 1;
+  const [level, cut] = mix(G.st);
   if (level !== lvl){ lvl = level; master.gain.cancelScheduledValues(now); master.gain.setTargetAtTime(VOL * level, now, .25); }
+  if (cut !== far){ const first = far === null; far = cut; tone.frequency.cancelScheduledValues(now); if (first) tone.frequency.setValueAtTime(cut, now); else tone.frequency.setTargetAtTime(cut, now, cut === OPEN ? .18 : .35); }
 }
 if (typeof document !== 'undefined') document.addEventListener('visibilitychange', musicTick);   // the frame loop stops in a hidden tab, so stop the music from here
-export const debug = () => cur;   // for tests
+export const debug = () => cur && Object.assign(cur, { level: lvl, cut: far });   // for tests

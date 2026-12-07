@@ -36,7 +36,7 @@ export function render(dt){
   const tg = G.st === 'play' ? target() : null;
   marker.visible = !!tg;
   if (tg){
-    worldAt(tg.s, tg.side * (W.rh + 1.8), 3.1 + Math.sin(time * 6) * .2, marker.position); marker.rotation.y += dt * 4;
+    worldAt(tg.s, tg.side * (W.rh + 1.8), 3.5 + Math.sin(time * 6) * .25, marker.position); marker.rotation.y += dt * 4;
   }
   tickPlacards(tg);
   tickJets(dt);

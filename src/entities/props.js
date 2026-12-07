@@ -49,4 +49,6 @@ export function makePup(t){
 
 export function makeFlag(c){ const fg = new THREE.Group(); mk('cyl', '#f2f2ec', .03, 1.8, .03, 0, .9, 0, fg); mk('box', FL[c].c, .03, .5, .7, 0, 1.55, .35, fg); return fg; }
 
-export function makeMarker(){ const m = mk('cone', 'marker', .35, .6, .35); m.rotation.x = Math.PI; m.visible = false; return m; }
+// The white arrow over the next pile. Adam asked for it bigger and easier to see: on the beach it is the only hint,
+// so it has a dark outline (a slightly larger back-face shell) to stand out against sand and sky.
+export function makeMarker(){ const m = mk('cone', 'marker', .6, 1, .6); m.rotation.x = Math.PI; m.visible = false; m.userData.noShadow = true; const o = mk('cone', 'markerEdge', 1.3, 1.16, 1.3, 0, 0, 0, m); o.userData.noShadow = true; o.renderOrder = 18; m.renderOrder = 19; return m; }

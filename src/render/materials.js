@@ -36,7 +36,8 @@ export function buildTextures(){
   texMat('waffle', ctex(64, 32, g => { g.fillStyle = '#ffd21f'; g.fillRect(0,0,64,32); g.fillStyle = '#111'; g.font = 'bold 12px "Arial Black", sans-serif'; g.textAlign = 'center'; g.fillText('WAFFLES', 32, 14); g.fillStyle = '#c00'; g.font = 'bold 9px Arial, sans-serif'; g.fillText('CLOSED', 32, 27); }));
   SPECIAL.amber = new THREE.MeshLambertMaterial({color:'#ffb000', emissive:'#ff8800'});
   SPECIAL.spark = new THREE.MeshBasicMaterial({color:'#fff6a0'});
-  SPECIAL.marker = new THREE.MeshBasicMaterial({color:'#ffffff'});
+  SPECIAL.marker = new THREE.MeshBasicMaterial({color:'#ffffff', fog:false, depthTest:false, depthWrite:false, transparent:true});   // drawn over trees and trucks so it is never hidden
+  SPECIAL.markerEdge = new THREE.MeshBasicMaterial({color:'#10131f', side:THREE.BackSide, fog:false, depthTest:false, depthWrite:false, transparent:true});
   SPECIAL.fleck = new THREE.MeshBasicMaterial({color:'#e9d58a', transparent:true, opacity:.12, depthWrite:false});
   SPECIAL.puddle = new THREE.MeshLambertMaterial({color:'#4f7fa8', emissive:'#1a3550'});
   SPECIAL.water = new THREE.MeshLambertMaterial({color:'#2b6e8c', emissive:'#0d2c3c', flatShading:true});

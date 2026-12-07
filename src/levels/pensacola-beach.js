@@ -19,6 +19,7 @@ export default {
   piles:{fronds:3,limbs:2,shrubs:1,logs:1,fence:3,drywall:2,roofing:2,furniture:2,fridge:1,washer:1,awning:1,trunk:2,mixed:2}, haz:{limb:1,puddle:2,flood:2,washout:3,nails:1,crew:1,flagger:1,truck:1},
   events:[{t:'squall', at:.55}], trucks:[{t:'load', at:.3, side:1}, {t:'oncoming', at:.5}, {t:'oncoming', at:.82}], pg:[26,40], hg:[38,58], singers:0, joggers:0,
   pups:['tea','battery','jet','mullet','mullet'],
+  brag:'Rode the island all the way to Fort Pickens.',
   learn:'RIDE TO THE FORT. SAND AND WATER ON THE ROAD. KEEP RIGHT.',
   scenery: buildBeach,
   pileOk: p => !NOPILE.some(([a, b, sd]) => p.s > a && p.s < b && (!sd || sd === p.side)),

@@ -17,6 +17,7 @@ export default {
   trucks:[{t:'load', at:.47, side:1}],
   pups:['tea', 'battery', 'jet'],
   how:true, examples:['LIMBS, PALM FRONDS', 'FENCE, DRYWALL, AWNINGS'],
+  brag:'East Hill is looking better.',
   learn:'STEER AROUND EVERYTHING ELSE IN THE ROAD.',
   scenery: buildTwelfth,
   pileOk: p => !inX(XS, p.s, 3),

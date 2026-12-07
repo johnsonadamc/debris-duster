@@ -19,6 +19,7 @@
 //   singers, joggers    NPC counts; pups: power-up pool
 //   how                 true = the intro card starts with the how-to line (white arrow over the next pile); street 1 only
 //   examples            per flag in `flags` order, a few pile names shown under the flag on the intro card (street 1)
+//   brag                one short local line that opens the shared score text when this street is cleared (ui/share.js)
 //   learn               the one short tip on the intro card (keep it to a line or two on a phone)
 //   seed                layout seed; defaults to the street's place in the list. Set it so a street keeps its layout when the order changes
 // Optional hooks (for streets rebuilt from real imagery, e.g. 12th-avenue.js):

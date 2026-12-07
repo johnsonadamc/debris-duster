@@ -7,6 +7,7 @@ import { at, tp, tf, tr, yawOf, worldAt } from '../world/track.js';
 import { target } from '../game/flow.js';
 import { poseBike } from '../entities/bike.js';
 import { tickPlacards } from '../ui/placards.js';
+import { tickJets } from '../entities/jets.js';
 
 const camPos = new THREE.Vector3(), camLook = new THREE.Vector3(), _f = new THREE.Vector3(), _b = new THREE.Vector3(), _v = new THREE.Vector3();
 function bikeTransform(dt = 0){
@@ -38,7 +39,7 @@ export function render(dt){
     worldAt(tg.s, tg.side * (W.rh + 1.8), 3.1 + Math.sin(time * 6) * .2, marker.position); marker.rotation.y += dt * 4;
   }
   tickPlacards(tg);
-  if (G.jetT >= 0){ const jets = W.jets; G.jetT += dt; jets.visible = true; at(G.ps); jets.position.copy(tp).addScaledVector(tf, -30 + G.jetT * 34); jets.position.y += 15; jets.rotation.y = yawOf(tf); if (G.jetT > 3){ G.jetT = -1; jets.visible = false; } }
+  tickJets(dt);
   post.uniforms.uTime.value = time; post.uniforms.uFlash.value = G.flash;
   renderer.setRenderTarget(rt); renderer.render(scene, cam); renderer.setRenderTarget(null); renderer.render(postScene, postCam);
 }

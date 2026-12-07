@@ -82,10 +82,10 @@ export const ZONES = {
     fill(s + 12, b, sd, () => pickA(['cott', 'bung']), {yard:rr(5, 8)}); veg(s + 12, b, sd, {oak:1, crape:2, sabal:2}, {step:12, near:W1() + 1, deep:5});
   },
   // bridge approach (photo 3): Canary palms and sabals, a marina sign, the bayou opening up
-  approachL: (a, b, sd) => { veg(a, b, sd, {oak:3, sabal:1, scrub:5, cedar:1}, {step:2.2, deep:22, near:W1() + 1, tree:2}); },
+  approachL: (a, b, sd) => { veg(a, b - 34, sd, {oak:3, sabal:1, scrub:5, cedar:1}, {step:2.2, deep:22, near:W1() + 1, tree:2}); veg(b - 34, b, sd, {oak:2, sabal:1, scrub:5}, {step:2.6, deep:14, near:W1() + 13}); },
   approachR: (a, b, sd) => { for (let s = a + 3; s < b - 2; s += 5.5) (rng() < .5 ? datePalm : sabal)(s, sd * (W1() + rr(3, 12)), C.dmg); roadFence(a + 8, b, sd * (W1() + 1.2), 'iron', 1.2); lotFrame(b - 8, sd, W1() + 2); P('box', '#f2f2ee', 0, 1.2, 0, .12, 1.4, 2.2); P('box', sign('BAYOU MARINA', '#f2f2ee', '#1f4a7a'), -.07, 1.3, 0, .02, .5, 2); for (const z of [-1, 1]) P('box', '#8a8e92', 0, .4, z, .1, .8, .1); },
   // east bank: thicket and an iron fence on the left, low white wall and a restaurant lot on the right (photos 7, 8)
-  eastL: (a, b, sd) => { roadFence(a + 2, a + 16, sd * (W1() + 2), 'iron', 1.5); veg(a, b, sd, {oak:2, scrub:4, sabal:2, cedar:1}, {step:3, deep:22, near:W1() + 3}); },
+  eastL: (a, b, sd) => { roadFence(a + 4, a + 30, sd * (W1() + 12.5), 'iron', 1.5); veg(a, a + 34, sd, {oak:2, scrub:4, sabal:2}, {step:3, deep:12, near:W1() + 14}); veg(a + 34, b, sd, {oak:2, scrub:4, sabal:2, cedar:1}, {step:3, deep:22, near:W1() + 3}); },
   eastR: (a, b, sd) => { roadFence(a + 2, b - 2, sd * (W1() + .8), 'wall', 1, 0); const s = mid(a, b); lot(s, sd, W1() + 2, W1() + 16, b - a - 6, .5); lotFrame(s, sd, W1() + 24); shopBlock(-6, 0, Math.min(26, b - a - 8), 12, 4, '#3a4e7a', {awn:'#e8e4d8', signs:['OYSTER BAR', 'BAIT & ICE'], board:1}); veg(a, b, sd, {sabal:3, oak:1}, {step:9, near:W1() + 1.2, deep:1}); },
   // small gas station on the left (photo 9: green sign), brick shop on the right
   gasL: (a, b, sd) => { Z12.gas(a, Math.min(b, a + 30), sd); veg(a + 30, b, sd, {oak:3, scrub:2}, {step:6}); },

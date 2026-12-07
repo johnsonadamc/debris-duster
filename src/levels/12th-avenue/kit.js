@@ -9,7 +9,19 @@ import { FR } from '../../render/batch.js';
 import { frame, at, tp, tf, tr } from '../../world/track.js';
 
 export const CH = 80;                         // chunk length along the track (m)
+// Side profile [length, height] pairs (nose at +length) extruded across the width: car bodies and their glass.
+const prof = (pts, w) => { const sh = new THREE.Shape(); pts.forEach(([x, y], i) => i ? sh.lineTo(x, y) : sh.moveTo(x, y)); return new THREE.ExtrudeGeometry(sh, {depth:w, bevelEnabled:false}).translate(0, 0, -w / 2).rotateY(Math.PI / 2); };
 const SHAPES = {
+  // vehicles, nose toward -z, wheels on y = 0
+  sedan: prof([[2.3, .3], [2.32, .62], [2.2, .8], [.95, .93], [-1.55, .95], [-2.25, .88], [-2.3, .55], [-2.28, .3]], 1.84),
+  sedanGlass: prof([[.98, .92], [.3, 1.4], [-.95, 1.4], [-1.6, .94]], 1.64),
+  sedanRoof: prof([[.42, 1.33], [.3, 1.44], [-.95, 1.44], [-1.1, 1.33]], 1.56),
+  suv: prof([[2.38, .34], [2.4, .78], [2.25, 1], [1.05, 1.08], [-2.36, 1.08], [-2.4, .7], [-2.38, .34]], 1.9),
+  suvGlass: prof([[1.08, 1.07], [.5, 1.6], [-2.1, 1.6], [-2.3, 1.07]], 1.7),
+  suvRoof: prof([[.62, 1.5], [.5, 1.65], [-2.1, 1.65], [-2.16, 1.5]], 1.62),
+  pickup: prof([[2.72, .38], [2.75, .85], [2.6, 1.04], [1.5, 1.1], [-2.72, 1.1], [-2.75, .8], [-2.72, .38]], 1.94),
+  pickupGlass: prof([[1.52, 1.09], [1.02, 1.62], [-.3, 1.62], [-.42, 1.09]], 1.72),
+  pickupRoof: prof([[1.14, 1.52], [1.02, 1.67], [-.3, 1.67], [-.34, 1.52]], 1.64),
   box: new THREE.BoxGeometry(1, 1, 1),
   cyl: new THREE.CylinderGeometry(1, 1, 1, 8),
   cyl5: new THREE.CylinderGeometry(1, 1, 1, 5),

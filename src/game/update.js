@@ -26,6 +26,7 @@ export function update(dt){
       if (G.st === 'play'){ n.s -= 3.2 * dt; if (n.s < G.ps - 25) n.s = Math.min(T.len - 10, G.ps + 70 + Math.random() * 40); }
       place(n.m, n.s, n.x, Math.abs(Math.sin(time * 9 + n.ph)) * .12, Math.PI); const u = n.m.userData; u.l1.rotation.x = Math.sin(time * 9 + n.ph) * .7; u.l2.rotation.x = -u.l1.rotation.x;
     }
+    if (n.m.userData.anim) n.m.userData.anim(time + n.ph);
   }
   for (const h of W.haz) if (h.t === 'can'){ if (G.st === 'play' && Math.abs(h.s - G.ps) < 60){ h.x += h.vx * dt; if (Math.abs(h.x) > rh - .5){ h.vx *= -1; h.x = Math.sign(h.x) * (rh - .5); } } place(h.mesh, h.s, h.x); h.mesh.children[0].rotation.x += h.vx * dt * 2; }
   // title screen: the bike rides itself as an attract mode

@@ -9,11 +9,21 @@ export const M = c => MATS[c] || (MATS[c] = new THREE.MeshLambertMaterial({color
 export const GEO = {
   box:new THREE.BoxGeometry(1,1,1), cyl:new THREE.CylinderGeometry(1,1,1,7), ico:new THREE.IcosahedronGeometry(1,0),
   cone:new THREE.ConeGeometry(1,1,6), pyr:new THREE.ConeGeometry(1,1,4).rotateY(Math.PI/4), sph:new THREE.SphereGeometry(1,7,5),
-  torus:new THREE.TorusGeometry(1,.28,5,12)
+  torus:new THREE.TorusGeometry(1,.28,5,12), prism:prism()
 };
+// Triangular prism in a 1x1x1 box: base on y=-.5, ridge at y=+.5 running along z (gable roofs, wedges).
+function prism(){
+  const g = new THREE.BufferGeometry(), a = -.5, b = .5;
+  const v = [[a,a,a],[b,a,a],[0,b,a],[a,a,b],[b,a,b],[0,b,b]], f = [[0,2,1],[3,4,5],[0,1,4],[0,4,3],[1,2,5],[1,5,4],[2,0,3],[2,3,5]];
+  const pos = [], uv = []; for (const t of f){ const end = v[t[0]][2] === v[t[1]][2] && v[t[1]][2] === v[t[2]][2]; for (const i of t){ pos.push(...v[i]); uv.push((end ? v[i][0] : v[i][2]) + .5, v[i][1] + .5); } }
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.computeVertexNormals(); return g;
+}
 export const GEOSET = new Set(Object.values(GEO));
 export function ctex(w, h, fn, rep){ const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; t.colorSpace = THREE.SRGBColorSpace; if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }
 export const SPECIAL = {};
+// Tinted material keys: key -> [base SPECIAL key with a white color, '#hex' tint]. batch.put() uses
+// the base material with a per-instance color (see render/batch.js); mk() uses SPECIAL[key] directly.
+export const TINT = new Map();
 export const texMat = (name, tex) => { SPECIAL[name] = new THREE.MeshLambertMaterial({map:tex}); };
 export const MSGS = [['GO AWAY', STORM_NAME], ["WE'RE", 'OK'], ['HURRY', 'UP!'], ['PCOLA', 'STRONG'], ['INSURED?', ''], ['NOPE', '']];
 export function buildTextures(){

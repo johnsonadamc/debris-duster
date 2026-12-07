@@ -68,24 +68,21 @@ function boat(x, z, ry, col = '#f2f2ee', tilt = 0, L = 6){ P('box', col, x, .5, 
 
 // ---- Bayou Texar bridge (photos 3-7): twin spans, concrete parapets with green railings, triple-globe lamps ----
 export function bayouBridge(){
-  // One wide deck, two carriageways split by a concrete median barrier (photo 4). The rider crosses eastbound with
-  // traffic on the south carriageway: median and the oncoming lanes on the left, green rail, lamps and open water on the right.
+  // Adam's call: keep it a plain four-lane road. Two lanes with traffic on the right (the rider's side), a double yellow,
+  // two oncoming lanes on the left, and only the green rails and lamps at the outer edges. No median, nothing else on the deck.
   const rh = W.rh, a = R.br0 - 3, b = R.br1 + 3, xl = rh + 11.6, dmg = C.dmg;
-  strip(a, b, -(xl - .4), -(rh + 1), -.02, '#c2c0b8', TX.asph, 2, 5); strip(R.br0, R.br1, -rh, rh, .006, '#c2c0b8', TX.asph, 2, 5);   // concrete deck
+  strip(a, b, -(xl - .4), -rh, .004, '#c2c0b8', TX.asph, 2, 5); strip(R.br0, R.br1, -rh, rh, .006, '#c2c0b8', TX.asph, 2, 5);   // concrete deck
   strip(R.br0, R.br1, -.5, .5, .03, '#c2c0b8', TX.asph, 1, 5);                                                                    // same-direction lanes here: no double yellow
-  for (let s = R.br0 + 2; s < R.br1 - 3; s += 9){ strip(s, s + 3, -.07, .07, .04, '#f2f2ee'); strip(s, s + 3, -(rh + 6.3), -(rh + 6.16), -.01, '#f2f2ee'); }
-  strip(a, b, -(xl - .9), -(xl - 1.04), -.01, '#f2f2ee'); strip(a, b, -(rh + 1.5), -(rh + 1.36), -.01, '#e8c23a');
+  for (let s = R.br0 + 2; s < R.br1 - 3; s += 9){ strip(s, s + 3, -.07, .07, .04, '#f2f2ee'); strip(s, s + 3, -(rh + 6.07), -(rh + 5.93), .03, '#f2f2ee'); }
+  strip(a, b, -(xl - .9), -(xl - 1.04), .03, '#f2f2ee'); for (const x of [.36, .64]) strip(a, b, -(rh + x + .07), -(rh + x - .07), .03, '#e8c23a');   // double yellow between the two directions
   // the oncoming carriageway runs out onto the land at both ends and narrows away (Cervantes is four lanes there; the game road is two)
   for (const [s0, dir] of [[a, -1], [b, 1]]) for (let k = 0; k < 14; k++){ const w = 10.2 * (1 - (k + .5) / 14), u = s0 + dir * k * 2, v = u + dir * 2; strip(Math.min(u, v), Math.max(u, v), -(rh + .9 + w), -(rh + .9), .16, '#ffffff', TX.asph, 2, 5); }
   for (let s = a; s < b; s += 3){
     const p = pitch(s), dy = Math.tan(p) * 1.5; fr(s, 0);
     for (const x of [-xl, rh + .3]){ P('box', CONC, x, .42 + dy, -1.5, .5, .84, 3.04, p); P('box', 'railg', x, 1.2 + dy, -1.5, .05, .72, 3.04, p); P('box', GREEN, x, 1.2, 0, .12, .78, .12); }
-    P('box', '#a9a79e', -(rh + .5), .5 + dy, -1.5, .62, 1, 3.04, p); P('box', '#8f8d85', -(rh + .5), .15 + dy, -1.5, .9, .3, 3.04, p);
     P('box', '#a8a69e', -(xl - rh) / 2, -.72 + dy, -1.5, xl + rh + 1.2, 1.2, 3.04, p);
   }
   for (let s = R.br0 + 6; s < R.br1; s += 17){ fr(s, 0); const h = tp.y; for (const x of [3.4, -2.4, -8.4, -14]) P('cyl', '#a8a69e', x, -h / 2 - .6, 0, .55, h + 1, .55); P('box', '#9c9a92', -(xl - rh) / 2, -1.5, 0, xl + rh, .8, 1.3); }
-  // traffic stopped on the oncoming side
-  for (const [f, x] of [[.3, 3.4], [.38, 8.2], [.72, 3.6]]){ fr(R.br0 + (R.br1 - R.br0) * f, -(rh + x)); car(0, 0, Math.PI); }
   let i = 0;
   for (let s = a + 6; s < b; s += 19){ for (const x of [-xl, rh + .3]){
     fr(s, x); const bent = 0, lost = dmg && ++i % 3 === 0;

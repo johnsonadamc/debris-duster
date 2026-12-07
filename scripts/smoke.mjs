@@ -86,6 +86,9 @@ for (let i = 0; i < levels; i++){
   const said = await page.evaluate(() => document.querySelector('#ov .shout').textContent), still = await page.evaluate(() => window.__dd.st);
   await page.screenshot({ path: 'test-results/cleared.png' });
   const un = await page.evaluate(() => [window.__dd.G.unlocked, +localStorage.getItem('dd3_unlock')]);
+  const tm = await page.evaluate(() => { const r = window.__dd.G.report; return { time:r.time, par:r.par, tbonus:r.tbonus, card:/TIME BONUS/.test(document.querySelector('#ov').textContent), clock:document.querySelector('#clock').textContent }; });
+  const timeOk = tm.time > 0 && tm.par > 60 && tm.tbonus === Math.max(0, Math.round(tm.par - tm.time)) * 20 && tm.tbonus > 0 && tm.card && /^\d+:\d\d$/.test(tm.clock) && /in \d+:\d\d/.test(sh.text);
+  if (!timeOk){ failed = true; console.log('FAIL time: ' + JSON.stringify(tm)); } else console.log(`ok   time: ${tm.time.toFixed(1)} s against par ${tm.par} s, bonus +${tm.tbonus}, clock ${tm.clock}`);
   const ok = sh.buttons === 2 && un[0] === 4 && un[1] === 4 && /Pensacola Pickup/.test(sh.text) && /\d points/.test(sh.text) && /debris pile/.test(sh.text) && !/tires/i.test(sh.text) && sh.card.length > 20000 && /COPIED|SELECT AND COPY/.test(said) && still === 'clear';
   if (!ok) failed = true;
   console.log(`${ok ? 'ok  ' : 'FAIL'} score sharing: ${sh.buttons} buttons, card ${Math.round(sh.card.length * .75 / 1024)} KB, copy says "${said}", text "${sh.text.replace(/\n/g, ' ')}"`);

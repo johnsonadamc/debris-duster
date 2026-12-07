@@ -1,7 +1,7 @@
 // DOM HUD, banner, score pops and the overlay cards (title, intro, pause, clear, over, win).
 import * as THREE from 'three';
 import { W, G } from '../state.js';
-import { FL, STORM_NAME, STORM_DATE, MAX_COMPLAINTS } from '../config.js';
+import { FL, STORM_NAME, STORM_DATE, MAX_COMPLAINTS, TIME_BONUS, fmtTime } from '../config.js';
 import { LEVELS } from '../levels/index.js';
 import { cam } from '../render/renderer.js';
 import { worldAt } from '../world/track.js';
@@ -24,7 +24,7 @@ export function setButtons(){ const L = W.level; flagBtns.forEach((b, i) => b.cl
 export function hud(){
   const {battery, diamond} = G;
   $('lvl').textContent = W.level.name + (G.explore ? ' · EXPLORE' + ['', ' · SLOW', ' · STOPPED'][G.crawl] : '');
-  $('drive').classList.toggle('ex', G.explore); crawlBtn.firstChild.textContent = ['RIDE', 'SLOW', 'STOP'][G.crawl]; $('score').textContent = String(G.score).padStart(6, '0');
+  $('drive').classList.toggle('ex', G.explore); crawlBtn.firstChild.textContent = ['RIDE', 'SLOW', 'STOP'][G.crawl]; $('score').textContent = String(G.score).padStart(6, '0'); $('clock').textContent = fmtTime(G.lt);
   $('tires').innerHTML = [0, 1, 2].map(i => `<span class="tire${i < G.tires ? '' : ' off'}"></span>`).join('');
   $('comp').innerHTML = Array.from({length:MAX_COMPLAINTS}, (_, i) => `<span class="pip${i < G.comp ? ' on' : ''}"></span>`).join('');
   // Boost battery, shown twice: in the HUD and inside the BOOST button under the thumb. Explore mode never drains it.
@@ -49,9 +49,9 @@ export function overlay(){
   if (st === 'title') showOv(`<h1>PENSACOLA<br>PICKUP</h1><p><span class="beta">BETA</span></p><p>HURRICANE ${STORM_NAME} HIT ${STORM_DATE}.<br>FLAG THE DEBRIS PILES. DODGE THE REST.</p><p class="blink">TAP TO START</p>${streetPicker()}<p class="dim">HI ${hi}</p>`);
   else if (st === 'intro'){ const L = W.level, prev = li ? LEVELS[li - 1].flags : []; showOv(`<p class="dim">STREET ${li + 1} OF ${LEVELS.length}</p><h2>${L.name}</h2><p class="dim">${L.hood}</p>${L.how ? howRow() : ''}${L.flags.map((f, n) => flagRow(f, li > 0 && !prev.includes(f), L.examples && L.examples[n])).join('')}${L.how ? boostRow() : ''}<p style="color:#ffc21a">${L.learn}</p><p class="blink">TAP TO RIDE</p>`); }
   else if (st === 'paused') showOv(`<h2>PAUSED</h2><p class="blink">TAP TO RESUME</p>${streetPicker()}`);
-  else if (st === 'clear'){ const r = report; showOv(`<h2>STREET CLEARED!</h2><p>${W.level.name}</p><div class="stats"><span>RIGHT CALLS</span><span>${stats.ok}</span><span>WRONG FLAGS</span><span>${stats.bad}</span><span>MISSED PILES</span><span>${stats.miss}</span><span>BEST COMBO</span><span>${G.best}</span><span>BONUS</span><span>+${r.bonus}</span><span>ACCURACY</span><span>${r.acc}%</span></div><h1 class="${r.grade[0] === 'A' ? 'grn' : r.grade === 'F' ? 'red' : ''}" style="font-size:30px">${r.grade}</h1><p>SCORE ${score}</p>${shareRow()}<p class="blink">${li + 1 < LEVELS.length ? 'TAP FOR NEXT STREET' : 'TAP TO FINISH'}</p>`); }
+  else if (st === 'clear'){ const r = report; showOv(`<h2>STREET CLEARED!</h2><p>${W.level.name}</p><div class="stats"><span>RIGHT CALLS</span><span>${stats.ok}</span><span>WRONG FLAGS</span><span>${stats.bad}</span><span>MISSED PILES</span><span>${stats.miss}</span><span>BEST COMBO</span><span>${G.best}</span><span>BONUS</span><span>+${r.bonus}</span><span>ACCURACY</span><span>${r.acc}%</span><span>TIME (PAR ${fmtTime(r.par)})</span><span>${fmtTime(r.time)}</span><span>TIME BONUS</span><span>+${r.tbonus}</span></div><p class="dim" style="font-size:8px">${TIME_BONUS} POINTS FOR EVERY SECOND UNDER PAR</p><h1 class="${r.grade[0] === 'A' ? 'grn' : r.grade === 'F' ? 'red' : ''}" style="font-size:30px">${r.grade}</h1><p>SCORE ${score}</p>${shareRow()}<p class="blink">${li + 1 < LEVELS.length ? 'TAP FOR NEXT STREET' : 'TAP TO FINISH'}</p>`); }
   else if (st === 'over') showOv(`<h2 class="red">SHIFT OVER</h2><p>${report.why.join('<br>')}</p><p style="color:#ffc21a">SCORE ${score}</p><p class="dim">HI ${hi}</p>${shareRow()}<p class="blink">TAP TO TRY AGAIN</p>`);
-  else if (st === 'win') showOv(`<h1>PENSACOLA<br>THANKS YOU</h1><p>ALL STREETS FLAGGED.<br>THE CLAW TRUCKS ARE ROLLING.</p><p style="color:#ffc21a">FINAL ${score}</p><p class="dim">HI ${hi}</p>${shareRow()}<p class="blink">TAP TO PLAY AGAIN</p>`);
+  else if (st === 'win') showOv(`<h1>PENSACOLA<br>THANKS YOU</h1><p>ALL STREETS FLAGGED.<br>THE CLAW TRUCKS ARE ROLLING.</p><p style="color:#ffc21a">FINAL ${score}</p><p>TOTAL TIME ${fmtTime(G.run.time)}</p><p class="dim">HI ${hi}</p>${shareRow()}<p class="blink">TAP TO PLAY AGAIN</p>`);
   else ov.classList.add('off');
   hudEl.classList.toggle('on', st !== 'title');
 }

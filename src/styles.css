@@ -15,7 +15,7 @@ body{display:flex;flex-direction:column;height:100dvh;font:11px/1.5 "Press Start
 #hud{position:absolute;left:0;right:0;top:0;padding:14px 18px 0;display:none;pointer-events:none;text-shadow:0 0 6px currentColor,2px 2px 0 #000}
 #hud.on{display:block}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
-#lvl{color:var(--y)}#score{color:#fff}
+#lvl{color:var(--y)}#score{color:#fff}#clock{color:#9fe8ff;margin-right:8px}
 #stat{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .tire{display:inline-block;width:11px;height:11px;border-radius:50%;border:3px solid #111;background:#888;margin-right:3px;box-shadow:0 0 0 1px #aaa}
 .tire.off{opacity:.25}

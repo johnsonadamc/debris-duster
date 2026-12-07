@@ -25,6 +25,7 @@ export const G = {
   ps: 4, px: 0, ph: 0, pv: 0, wet: false,     // position along track, offset across, heading, speed
   stats: {ok: 0, bad: 0, miss: 0}, hi: 0, report: null, unlocked: 1,   // how many streets the picker lets you start: finishing street N (explore mode counts) opens N + 1; kept on the device
   run: {from: 0, streets: [], explored: false},   // run: start street, each cleared street's grade, and whether explore mode was ever on (no high score or sharing then)
+  lt: 0,            // seconds ridden on this street (play time only; pauses and cards don't count)
   tutShown: false, jetT: -1
 };
 try { G.unlocked = Math.max(1, +localStorage.getItem('dd3_unlock') || 1); G.hi = +localStorage.getItem('dd3_hi') || 0; G.explore = localStorage.getItem('dd3_explore') === '1'; } catch (e) {}

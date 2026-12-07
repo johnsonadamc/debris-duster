@@ -63,3 +63,30 @@ export function ospreyPole(s, x){ fr(s, x); P('cyl', '#7a6a56', 0, 5, 0, .14, 10
 export function farShore(len){
   for (let s = -40; s < len + 40; s += rr(16, 30)){ const d = landAt(Math.max(1, Math.min(len - 1, s)), 1); if (d > 100) continue; fr(s, W.rh + d + 470, 0, 0); const y = -(W.T.P[0].y); const w = rr(26, 50); P('blob', pickA(['#3d5a3a', '#35523a', '#456240']), 0, y + 2, 0, 14, rr(5, 9), w, 0, 0, 0); if (rng() < .22) P('box', pickA(['#e8e4da', '#d8d4c8', '#c8d0d8']), -14, y + rr(4, 9), rr(-10, 10), 6, rr(8, 18), rr(8, 16)); }
 }
+
+// Pieces of the old road: Fort Pickens Rd has been rebuilt after every big storm, and the surge leaves
+// slabs of broken asphalt tilted in the sand beside the new lanes.
+export function brokenRoad(a, b, sd){
+  for (let s = a; s < b; s += rr(5, 11)){ fr(s, sd * (W.rh + SH + rr(3.5, 9)), 0, rr(-.5, .5)); const n = 1 + (rng() * 3 | 0);
+    for (let i = 0; i < n; i++){ const w = rr(1.4, 3.2), l = rr(1.6, 3.6), x = rr(-2, 2), z = rr(-2, 2), rx = rr(-.35, .35), rz = rr(-.3, .3); P('box', pickA(['#5a5c60', '#66686c', '#4e5054']), x, .12, z, w, .18, l, rx, 0, rz); P('box', '#8a8474', x, .02, z, w * .98, .1, l * .98, rx, 0, rz); if (rng() < .4) P('box', '#d8b23a', x, .225, z, .12, .012, l * .9, rx, 0, rz); } }
+}
+// Sand the surge carried into a paved lot: thin fans and low drifts (call after framing the lot's center).
+export function sandFans(xw, zw, n = 8){ for (let i = 0; i < n; i++){ const x = rr(-xw / 2, xw / 2), z = rr(-zw / 2, zw / 2), r = rr(1.2, 3.2); P('disc', pickA(['#f6f3e9', '#f1eee2', '#eeeadc']), x, .035, z, r, 1, r * rr(1, 2.2), 0, rng() * 3, 0); if (rng() < .3) P('sph', '#f6f3e9', x, 0, z, r * .7, rr(.12, .3), r); } }
+// Golf cart (the island's second car), in the current frame at local (x, z).
+export function golfCart(x, z, ry = 0){ const sy = Math.sin(ry), cy = Math.cos(ry), col = pickA(['#f2f0ea', '#2a7a6a', '#c8282c', '#24407a', '#e8c020']), B = (c, u, y, v, sx, h, sz) => P('box', c, x + u * cy + v * sy, y, z - u * sy + v * cy, sx, h, sz, 0, ry, 0);
+  B(col, 0, .5, 0, 1.2, .35, 2.4); B(col, 0, .75, -.9, 1.15, .3, .6); B('#e8e4d8', 0, .82, .3, 1.1, .12, .9); B('#e8e4d8', 0, 1.1, .7, 1.1, .5, .12); B('#f2f0ea', 0, 1.95, .1, 1.3, .07, 1.9); for (const u of [-.58, .58]) for (const v of [-.8, .9]) B('#2a2a2c', u, 1.35, v, .05, 1.2, .05);
+  for (const u of [-.6, .6]) for (const v of [-.8, .8]) P('cyl', '#17181a', x + u * cy + v * sy, .24, z - u * sy + v * cy, .24, .2, .24, 0, ry, Math.PI / 2); }
+// Boat on a trailer in a driveway.
+export function boatTrailer(x, z, ry = 0){ const sy = Math.sin(ry), cy = Math.cos(ry), B = (c, u, y, v, sx, h, sz, tilt = 0) => P('box', c, x + u * cy + v * sy, y, z - u * sy + v * cy, sx, h, sz, tilt, ry, 0);
+  B('#8a8e92', 0, .45, 0, 1.6, .1, 6); B('#8a8e92', 0, .45, -3.6, .1, .1, 1.6); for (const u of [-.95, .95]) P('cyl', '#17181a', x + u * cy + 1 * sy, .32, z - u * sy + 1 * cy, .32, .22, .32, 0, ry, Math.PI / 2);
+  const c = pickA(['#f2f2ee', '#e8e4d8', '#9ab4c8']); B(c, 0, 1.05, .2, 2.1, .9, 5.6); B(c, 0, 1.1, -3, 1.3, .7, 1.2, .25); B('#2a4a8a', 0, 1.2, .2, 2.14, .14, 5.64); B('#e8e4d8', 0, 1.75, .6, 1.3, .6, 1.4); B('glass', 0, 2.15, .1, 1.2, .4, .06); B('#2a2a2c', 0, 1.3, 3.2, .5, .9, .4); }
+
+// Gulls loafing on the sand and a pelican or two on posts.
+export function gulls(a, b, sd, x0, x1, n){ for (let i = 0; i < n; i++){ const s = rr(a, b), x = sd * rr(x0, x1); fr(s, x, 0, rng() * 6); const m = 1 + (rng() * 4 | 0); for (let k = 0; k < m; k++){ const u = rr(-1.5, 1.5), v = rr(-1.5, 1.5), ry = rng() * 6; P('ico', '#f4f4f0', u, .2, v, .1, .1, .19, 0, ry, 0); P('box', '#9aa0a6', u, .24, v, .17, .05, .2, 0, ry, 0); P('ico', '#f4f4f0', u - Math.sin(ry) * .15, .32, v - Math.cos(ry) * .15, .06, .06, .06); P('box', '#e8b020', u - Math.sin(ry) * .23, .31, v - Math.cos(ry) * .23, .02, .02, .07, 0, ry, 0); } } }
+export function pelicanPost(s, x){ fr(s, x, 0, rng() * 6); P('cyl', '#7a6a56', 0, .9, 0, .13, 1.8, .13); P('ico', '#8a8478', 0, 2.05, 0, .2, .26, .34); P('ico', '#e8e4d8', 0, 2.42, -.22, .1, .12, .1); P('box', '#c8a060', 0, 2.3, -.45, .05, .06, .38, .5); }
+// Timber bollards along the local z edge of a lot (call after framing the lot).
+export function bollards(x, z0, z1, step = 2.2){ for (let z = z0; z <= z1; z += step) P('cyl5', '#7a6a56', x, .4, z, .11, .8, .11, rr(-.08, .08), 0, rr(-.08, .08)); }
+// Parking lot light: a tall dark pole with two heads.
+export function lotLight(x, z){ const lean = C.dmg && rng() < .3 ? rr(-.2, .2) : 0; P('cyl', '#3a3e42', x, 4.5, z, .1, 9, .1, lean, 0, 0); P('box', '#3a3e42', x, 9 * Math.cos(lean), z - 9 * Math.sin(lean), 2.2, .1, .3); for (const k of [-1, 1]) P('box', '#c8ccd0', x + k * 1, 8.9 * Math.cos(lean), z - 9 * Math.sin(lean), .6, .12, .4); P('cyl', '#b8b4a8', x, .4, z, .3, .8, .3); }
+// Loose tufts, shrubs and a few wind-bent oaks over the flat ground past the end of the track (local coords in the current frame).
+export function endGreens(n, xr, z0, z1, skip){ for (let i = 0; i < n; i++){ const x = rr(-xr, xr), z = rr(z0, z1); if (skip(x, z)) continue; const k = rng(); if (k < .6) P('tuft', pickA(['#7c9a4c', '#6c8c44', '#8aa654', '#a89c62']), x, 0, z, rr(.8, 1.6), rr(.5, 1), rr(.8, 1.6), 0, rng() * 6, 0); else if (k < .9){ const r = rr(.8, 1.8); P('blob', pickA(['#5a6a3a', '#4a5c34', '#6a7440']), x, r * .4, z, r, r * .6, r, 0, rng() * 3, 0); } else { seg('#4a4038', x, 0, z, x + 1.2, 2.6, z + .5, .3, .2); for (let j = 0; j < 4; j++){ const r = rr(2, 3.2); P('blob', pickA(['#46682e', '#3d5c2c', '#527636']), x + 1.5 + rr(-2, 3), 3 + rr(0, 1.4), z + rr(-2.5, 2.5), r, r * .5, r, 0, rng() * 3, 0); } } } }

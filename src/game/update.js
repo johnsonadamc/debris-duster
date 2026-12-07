@@ -10,6 +10,7 @@ import { crash, jolt, land, target, gameOver, finishLevel } from './flow.js';
 import { tickEvents } from './events.js';
 import { tickTrucks } from './trucks.js';
 import { launchJets } from '../entities/jets.js';
+import { TREATS } from '../entities/treats.js';
 
 let singT = 0, singI = 0;
 export function update(dt){
@@ -20,7 +21,7 @@ export function update(dt){
   if (W.level.tick) W.level.tick(dt);
   for (const sp of W.sparks){ sp.m.visible = Math.random() < .7; sp.m.scale.setScalar(.1 + Math.random() * .25); }
   SPECIAL.amber.emissive.set((time * 4 | 0) % 2 ? '#ff8800' : '#000000');
-  for (const u of W.pups) if (!u.got){ place(u.m, u.s, u.x, 1 + Math.sin(time * 3 + u.s) * .2); u.m.rotation.y += time * 2; }
+  for (const u of W.pups) if (!u.got){ place(u.m, u.s, u.x, 1.1 + Math.sin(time * 3 + u.s) * .15); u.m.rotation.y = time * 1.5 + u.s; }
   for (const n of W.npcs){
     if (n.t === 'singer'){
       if (G.st === 'play') n.s -= .7 * dt; n.x = Math.sin(time * .35 + n.ph) * (rh - .8);
@@ -81,11 +82,14 @@ export function update(dt){
   for (const u of W.pups){
     const ps = G.ps, px = G.px;
     if (u.got || Math.abs(u.s - ps) > 1.2 || Math.abs(u.x - px) > 1.1) continue; u.got = true; u.m.visible = false;
-    if (u.t === 'tea'){ if (G.tires < 3){ G.tires++; pop('SWEET TEA!', '#ffd23a', ps, px, 2); } else { G.score += 100; pop('SWEET TEA +100', '#ffd23a', ps, px, 2); } jingle([784, 988, 1175], .07); }
+    const f = TREATS[u.t];
+    if (f){   // food and drink: a drink patches a tire (or +100 with a full set), food is points
+      if (f.drink){ if (G.tires < 3){ G.tires++; pop(f.name + '! +1 TIRE', f.col, ps, px, 2); } else { G.score += 100; pop(f.name + ' +100', f.col, ps, px, 2); } }
+      else { G.score += f.pts; pop(`${f.name} +${f.pts}`, f.col, ps, px, 2); }
+      jingle(f.notes, .07);
+    }
     else if (u.t === 'battery'){ G.battery = Math.min(100, G.battery + 45); pop('CHARGED!', '#7dff8a', ps, px, 2); jingle([523, 784, 1047], .06); }
     else if (u.t === 'jet'){ G.diamond = 6; const show = launchJets(); pop('BLUE ANGELS! X2', '#6fb6ff', ps, px, 2); showBanner(['BLUE ANGELS', show], '#ffd23a', 2.6); noise(2.4, .1, 3000); jingle([523, 784, 1047, 1568], .08); }
-    else if (u.t === 'mullet'){ G.score += 250; pop('MULLET! +250', '#cfe9ef', ps, px, 2); jingle([659, 523, 880], .07); }
-    else { G.score += 200; pop('WAFFLES +200', '#ffd23a', ps, px, 2); jingle([659, 784, 659], .07); }
   }
   for (const o of W.flagsOut){
     if (o.done) continue; o.t += dt / .35; const t = Math.min(1, o.t);

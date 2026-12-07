@@ -14,11 +14,12 @@ Object.assign(ZONES, SOUTH);
 const COMMERCIAL = new Set(['pubcorner', 'cornerOff', 'stripRed', 'lotOffices', 'desotoW', 'retail', 'grocery', 'office', 'brickoff', 'brickoff2', 'strip', 'stripgreen', 'gas', 'salon', 'mansard', 'patio', 'pizza', 'mural', 'equip', 'metal', 'carts', 'daycare', 'school', 'castle', 'civic', 'apts', 'ballfield']);
 export const DMG = 1;                         // storm damage level for this street (0 = Street View as-is)
 export let XS = [], ST = [], CANOPY = [];
+export const ZRUNS = [];   // every built lot run {z, a, b, sd}: lets the level put pickups by the shop they come from
 
 export function buildTwelfth(){
   const T = W.T, rh = W.rh, len = T.len, E = edge(rh);
   buildKitTextures(); signTextures(); buildingTextures();
-  ST = stops(T); XS = crossings(ST);
+  ST = stops(T); XS = crossings(ST); ZRUNS.length = 0;
   initBuildings({rh, E, dmg:DMG});
   buildStreet({rh, len, XS, ST, noWalk:[[ST[57].s - 6, ST[60].s + 4, 0]]});
   const SP = spans(XS, len), near = s => { let b = ST[0]; for (const st of ST) if (Math.abs(st.s - s) < Math.abs(b.s - s)) b = st; return b; };
@@ -33,7 +34,7 @@ export function buildTwelfth(){
         if (b - a < 2) continue; const z = ST[i][key];
         if (runs.length && runs[runs.length - 1].z === z) runs[runs.length - 1].b = b; else runs.push({a, b, z});
       }
-      for (const r of runs) if (ZONES[r.z]) ZONES[r.z](r.a, r.b, sd);
+      for (const r of runs) if (ZONES[r.z]){ ZONES[r.z](r.a, r.b, sd); ZRUNS.push({z:r.z, a:r.a, b:r.b, sd}); }
     }
   }
   // one-offs

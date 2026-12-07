@@ -4,7 +4,7 @@
 // pileOk() keeps debris piles out of the intersections.
 import { W, G } from '../state.js';
 import { trackPoints } from './12th-avenue/route.js';
-import { buildTwelfth, XS, CANOPY, showChunks } from './12th-avenue/build.js';
+import { buildTwelfth, XS, CANOPY, ZRUNS, showChunks } from './12th-avenue/build.js';
 import { tickSky, HORIZON } from './12th-avenue/sky.js';
 import { inX } from './12th-avenue/street.js';
 
@@ -15,7 +15,13 @@ export default {
   sky:'#9cc0e0', fog:[HORIZON, 70, 340], hemi:['#d8e6f2', '#5a6a40', HEMI], sun:['#fff0d8', 2.1],
   piles:{limbs:5, fronds:2, fence:3, drywall:2, awning:1, roofing:1}, haz:{limb:3, puddle:1, truck:1, pothole:1}, pg:[16, 24], hg:[40, 58], singers:0, joggers:0,
   trucks:[{t:'load', at:.47, side:1}],
-  pups:['tea', 'battery', 'jet'],
+  pups:['ipa', 'ale', 'taco', 'chips', 'battery', 'battery', 'jet', 'jet'],
+  // a short trail of each by the place it comes from: ale at the corner pub, tacos at the taco shop, chips at the gas station, IPA at the grill & bar
+  treats(){
+    const out = [], row = (zone, t, n = 2) => { const r = ZRUNS.find(r => r.z === zone); if (!r) return; const m = Math.max(24, (r.a + r.b) / 2); for (let i = 0; i < n; i++) out.push([t, m + (i - (n - 1) / 2) * 7, r.sd * (W.rh - 1.5)]); };
+    row('pubcorner', 'ale'); row('pizza', 'taco', 3); row('stripgreen', 'ipa', 1); row('gas', 'chips', 3); row('patio', 'ipa'); row('cafe', 'taco', 1);
+    return out;
+  },
   how:true, examples:['LIMBS, PALM FRONDS', 'FENCE, DRYWALL, AWNINGS'],
   learn:'STEER AROUND EVERYTHING ELSE IN THE ROAD.',
   scenery: buildTwelfth,

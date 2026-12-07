@@ -129,8 +129,12 @@ export function buildLevel(i){
   }
   for (let k = 0; k < L.singers; k++){ const m = makeSinger(); LG.add(m); npcs.push({t:'singer', s:len * (k + 1) / (L.singers + 1) + rr(-20, 20), x:0, ph:rng() * 6, m}); }
   for (let k = 0; k < L.joggers; k++){ const m = makeJogger(); LG.add(m); npcs.push({t:'jogger', s:60 + k * len / L.joggers, x:(rng() < .5 ? -1 : 1) * rh * .55, ph:rng() * 6, m}); }
+  // Food and drink by its landmark (level.treats), then the random pool. A pool pickup that would land on a placed one is dropped.
+  const hits = (s, x) => haz.some(h => Math.abs(h.s - s) < h.d / 2 + 2.5 && (h.x == null || Math.abs(h.x - x) < h.w / 2 + 1)) || truckBlocks(s, 0, 5);
+  const fixed = L.treats ? L.treats() : [];
+  for (const [t, fs, fx] of fixed){ let ps = fs, x = Math.max(-rh + 1, Math.min(rh - 1, fx)); for (const d of [0, 6, -6, 12, -12, 18, -18, 24, -24, 30]) if (!hits(fs + d, x) && !pups.some(u => Math.abs(u.s - fs - d) < 4 && Math.abs(u.x - x) < 1.2)){ ps = fs + d; break; } const m = makePup(t); LG.add(m); pups.push({t, s:ps, x, m, got:false, fixed:true}); }
   s = 70;
-  while (s < len - 25){ for (const h of haz) if (Math.abs(h.s - s) < 6 + (h.t === 'grapple' ? h.d / 2 : 0)){ s += 8 + (h.t === 'grapple' ? h.d : 0); break; } const x = rr(-rh + 1, rh - 1), t = pickA(L.pups), m = makePup(t); LG.add(m); pups.push({t, s, x, m, got:false}); s += rr(40, 70); }
+  while (s < len - 25){ for (const h of haz) if (Math.abs(h.s - s) < 6 + (h.t === 'grapple' ? h.d / 2 : 0)){ s += 8 + (h.t === 'grapple' ? h.d : 0); break; } const x = rr(-rh + 1, rh - 1), t = pickA(L.pups); if (!pups.some(u => u.fixed && Math.abs(u.s - s) < 12)){ const m = makePup(t); LG.add(m); pups.push({t, s, x, m, got:false}); } s += rr(40, 70); }
   for (const sp of sparks){ const m = mk('ico', 'spark', .18, .18, .18); m.position.copy(sp.pos); LG.add(m); sp.m = m; }
   flush(LG);
   const sh = !!L.shadows; if (sh) LG.traverse(o => { if (o.isMesh && !o.userData.noShadow){ o.castShadow = o.receiveShadow = true; } });

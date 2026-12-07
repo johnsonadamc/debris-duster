@@ -8,6 +8,7 @@ import { tickBanner, pop, showBanner, hud } from '../ui/hud.js';
 import { crash, jolt, land, target, gameOver, finishLevel } from './flow.js';
 import { tickEvents } from './events.js';
 import { tickTrucks } from './trucks.js';
+import { launchJets } from '../entities/jets.js';
 
 let singT = 0, singI = 0;
 export function update(dt){
@@ -80,7 +81,7 @@ export function update(dt){
     if (u.got || Math.abs(u.s - ps) > 1.2 || Math.abs(u.x - px) > 1.1) continue; u.got = true; u.m.visible = false;
     if (u.t === 'tea'){ if (G.tires < 3){ G.tires++; pop('SWEET TEA!', '#ffd23a', ps, px, 2); } else { G.score += 100; pop('SWEET TEA +100', '#ffd23a', ps, px, 2); } jingle([784, 988, 1175], .07); }
     else if (u.t === 'battery'){ G.battery = Math.min(100, G.battery + 45); pop('CHARGED!', '#7dff8a', ps, px, 2); jingle([523, 784, 1047], .06); }
-    else if (u.t === 'jet'){ G.diamond = 6; G.jetT = 0; pop('BLUE ANGELS! X2', '#6fb6ff', ps, px, 2); noise(2.4, .1, 3000); jingle([523, 784, 1047, 1568], .08); }
+    else if (u.t === 'jet'){ G.diamond = 6; const show = launchJets(); pop('BLUE ANGELS! X2', '#6fb6ff', ps, px, 2); showBanner(['BLUE ANGELS', show], '#ffd23a', 2.6); noise(2.4, .1, 3000); jingle([523, 784, 1047, 1568], .08); }
     else if (u.t === 'mullet'){ G.score += 250; pop('MULLET! +250', '#cfe9ef', ps, px, 2); jingle([659, 523, 880], .07); }
     else { G.score += 200; pop('WAFFLES +200', '#ffd23a', ps, px, 2); jingle([659, 784, 659], .07); }
   }

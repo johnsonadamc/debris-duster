@@ -140,8 +140,35 @@ export function car(x, z, ry = 0, col = pickA(CARS), truck = rng() < .3){
   }
 }
 export const drive = (X, z, xEnd, w = 3) => P('box', '#bdb9ae', (-X + C.rh + xEnd) / 2, .132, z, xEnd + X - C.rh, .03, w);
-function mailbox(X, z){ P('box', '#6a5a48', -X + C.E.walk1 + .4, .55, z, .09, 1.1, .09); P('box', pickA(['#222222', '#e8e8e8', '#2a3a5a']), -X + C.E.walk1 + .4, 1.12, z, .5, .24, .24); }
-function bins(x, z){ if (rng() < .5) P('box', '#2b5a3a', x, .55, z, .62, 1.05, .7); else { P('box', '#2b5a3a', x + .4, .33, z, 1.05, .62, .7, 0, 0, Math.PI / 2); P('box', '#3a3a34', x + .9, .12, z + .3, .9, .2, .8); } }
+function mailbox(X, z){ const x = -X + C.E.walk1 + .4, c = pickA(['#222222', '#e8e8e8', '#2a3a5a']); P('box', '#6a5a48', x, .55, z, .1, 1.1, .1); P('box', '#6a5a48', x - .12, .95, z, .3, .06, .08); P('box', c, x, 1.16, z, .46, .16, .22); P('cyl', c, x, 1.24, z, .11, .46, .11, 0, 0, Math.PI / 2); P('box', '#c4201c', x + .05, 1.3, z + .13, .14, .08, .02); }
+// Wheelie bin: tapered body, overhanging lid with a handle bar, two wheels; tipped ones spill a bag.
+export function bin(x, z, tipped = false, col = pickA(['#2b5a3a', '#2b5a3a', '#26282c', '#2a4a7a'])){
+  if (!tipped){ P('bin', col, x, .56, z, .66, 1, .7); P('box', col, x, 1.09, z, .7, .07, .76); P('box', '#1a1b1d', x + .3, 1.05, z, .05, .05, .6); for (const k of [-.3, .3]) P('cyl', '#17181a', x + .28, .13, z + k, .13, .08, .13, Math.PI / 2, 0, 0); }
+  else { P('bin', col, x, .34, z, .66, 1, .7, 0, 0, Math.PI / 2); P('box', col, x + .62, .2, z, .07, .5, .76, 0, 0, .5); P('ico', '#1c1c1e', x + 1.1, .22, z + .2, .3, .22, .3); P('ico', '#e8e8e2', x + 1.5, .16, z - .25, .22, .16, .22); }
+}
+function bins(x, z){ if (rng() < .5){ bin(x, z); if (rng() < .5) bin(x, z + .85, false, '#2a4a7a'); } else bin(x, z, true); }
+// School bus (nose toward local -z): hooded cab, window band, black rub rails, stop arm, roof hatches, red and amber flashers.
+export function schoolBus(x, z, flip = false){
+  const k = flip ? -1 : 1, Y = '#e8b020', ry = flip ? Math.PI : 0;
+  P('bus', Y, x, 0, z, 1, 1, 1, 0, ry, 0); P('busGlass', 'glass', x, 0, z, 1, 1, 1, 0, ry, 0);
+  for (const u of [-1.235, 1.235]){ P('box', 'glass', x + u, 2.25, z + k * .7, .03, .72, 8.4); for (let i = 0; i < 11; i++) P('box', Y, x + u * 1.002, 2.25, z + k * (-3.4 + i * .82), .03, .76, .09); for (const y of [1.25, 1.62, 1.82]) P('box', '#1a1a1a', x + u * 1.004, y, z + k * .9, .03, .07, 8.6); }
+  P('box', 'glass', x, 2.3, z + k * 5.26, 1.5, .7, .03); P('box', '#1a1a1a', x, .6, z - k * 5.27, 2.3, .26, .1); P('box', '#1a1a1a', x, .6, z + k * 5.27, 2.47, .26, .1); P('box', '#1a1a1a', x, 1.05, z - k * 5.26, 1.3, .5, .04);
+  for (const u of [-.85, .85]){ P('box', '#f6f2dc', x + u, 1.1, z - k * 5.27, .3, .22, .04); P('box', '#c4201c', x + u, 1.3, z + k * 5.27, .3, .3, .04); P('sph', '#c4201c', x + u, 2.85, z - k * 3.72, .11, .11, .06); P('sph', '#e8a020', x + u * .6, 2.85, z - k * 3.72, .11, .11, .06); P('sph', '#c4201c', x + u, 2.85, z + k * 5.26, .11, .11, .06); }
+  P('cyl', '#c4201c', x - k * 1.3, 2, z - k * 2.9, .26, .04, .26, 0, 0, Math.PI / 2); P('box', '#f2f2ee', x - k * 1.33, 2, z - k * 2.9, .01, .1, .3);
+  for (const v of [-1.5, 2.5]) P('box', '#f2f2ee', x, 3.08, z + k * v, .8, .07, .8);
+  for (const v of [-3.5, 3.2]) for (const u of [-1.08, 1.08]){ P('cyl', '#17181a', x + u, .5, z + k * v, .5, .32, .5, 0, 0, Math.PI / 2); P('cyl', Y, x + u, .5, z + k * v, .2, .35, .2, 0, 0, Math.PI / 2); }
+  P('box', sign('SCHOOL BUS', '#e8b020', '#1a1a1a', 'bold 20px Arial, sans-serif'), x, 2.84, z - k * 3.82, 1.4, .2, .02);
+}
+// Utility bucket truck (nose toward local -z): cab, service body with bins, outriggers, folded boom and bucket, amber beacon.
+export function bucketTruck(x = 0, z = 0){
+  const Wt = '#f2f2ee';
+  P('utilCab', Wt, x, 0, z - 3.2, 1, 1, 1); P('utilGlass', 'glass', x, 0, z - 3.2, 1, 1, 1); for (const u of [-1.16, 1.16]) P('box', 'glass', x + u, 1.82, z - 3.75, .03, .6, .9);
+  P('box', '#26282c', x, .62, z - 4.85, 2.34, .3, .14); for (const u of [-.8, .8]) P('box', '#f6f2dc', x + u, 1, z - 4.83, .34, .2, .05); P('box', '#141517', x, 1, z - 4.83, 1, .3, .05); P('box', '#e8b020', x, 2.33, z - 3.7, .9, .12, .3);
+  P('box', Wt, x, 1.35, z + .7, 2.4, 1.3, 6.2); P('box', '#26282c', x, .6, z + .7, 2.2, .3, 6.2); for (const u of [-1.21, 1.21]) for (let i = 0; i < 4; i++){ P('box', '#d8d8d2', x + u, 1.4, z - 1.6 + i * 1.5, .03, .95, 1.3); P('box', '#3a3c40', x + u * 1.01, 1.45, z - 1.6 + i * 1.5, .03, .06, .3); }
+  for (const u of [-1.5, 1.5]){ P('box', '#e8b020', x + u * .9, .7, z + 2.4, .5, .16, .16); P('box', '#3a3c40', x + u, .35, z + 2.4, .14, .7, .14); P('box', '#3a3c40', x + u, .03, z + 2.4, .5, .06, .5); }
+  P('cyl', '#d8d8d2', x, 2.3, z + 2.2, .45, .7, .45); seg(Wt, x, 2.6, z + 2.2, x, 7.4, z - 1.4, .2, .16); seg(Wt, x, 7.4, z - 1.4, x, 7.9, z - 2.4, .14, .12); P('box', Wt, x, 8, z - 2.9, .95, 1.05, .95); P('box', '#3a3c40', x, 8.55, z - 2.9, 1, .06, 1);
+  for (const v of [-3.9, .9, 2.1]) for (const u of [-1.08, 1.08]){ P('cyl', '#17181a', x + u, .48, z + v, .48, .3, .48, 0, 0, Math.PI / 2); P('cyl', '#d8d8d2', x + u, .48, z + v, .2, .33, .2, 0, 0, Math.PI / 2); }
+}
 // Alpha-textured fences are laid in short panels so the bars, pickets and mesh keep their real spacing
 // (one long box would stretch a single texture over the whole run and read as a solid wall).
 const PANEL = {picket:1.6, iron:1.6, chain:2};
@@ -264,7 +291,7 @@ export const ZONES = {
     for (let i = 0; i < Math.floor(w / 3); i++) win(-9, 1.8, -w / 2 + 1.5 + i * 3, -1, 0, '#e8e4da', 1.6, 1.4);
     P('box', '#d8c8a8', -9.1, 3.6, 0, .2, .5, w); P('box', '#d8c8a8', -10, 2, -w / 4, 2, 4, 6); P('box', sign('ELEMENTARY SCHOOL', '#1f3d6e', '#f2f2f2', 'bold 18px Arial, sans-serif'), -11.05, 3.2, -w / 4, .05, .8, 5.6);
     quad(s, sd * (C.E.walk1 + 1), sd * (C.E.walk1 + 12), -w / 2, w / 2, .086, texMat('asph'), 6);
-    lotFrame(s, sd, C.E.walk1 + 7); for (let i = 0; i < 3; i++){ const z = -w / 3 + i * 11; P('box', '#e8b020', 0, 1.6, z, 2.5, 2.6, 10); P('box', 'glass', -1.27, 2.1, z, .04, .8, 8.6); P('box', 'glass', 1.27, 2.1, z, .04, .8, 8.6); P('box', '#1a1a1a', 0, .4, z, 2.5, .3, 10.1); for (const zz of [-3.3, 3.3]) for (const xx of [-1.1, 1.1]) P('cyl', '#1a1a1a', xx, .5, z + zz, .5, .3, .5, 0, 0, Math.PI / 2); }
+    lotFrame(s, sd, C.E.walk1 + 7); for (let i = 0; i < 3; i++) schoolBus(0, -w / 3 + i * 11.4, i === 1 && false);
     lotFrame(s, sd, C.E.walk1 + 13); hedge(0, -w / 2, w / 2, 1.1, .9);
     lotFrame(a + 3, sd, C.E.walk1 + 2); P('box', '#9ea2a6', 0, 1.2, 0, .1, 2.4, .1); P('box', sign('SCHOOL BUS ENTRANCE', '#f2f2f2', '#1a1a1a', 'bold 16px Arial, sans-serif'), 0, 2.3, 0, .04, .5, 2);
   },

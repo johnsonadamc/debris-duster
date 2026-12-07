@@ -53,6 +53,7 @@ function material(t, mode){
 }
 
 // Adam (PR 8 feedback): the cards made it too easy. Now one small card, only for the next pile, only once it is close.
+// Adam (Dec 2026 playtest): 12th Ave gets the flag colors back ('flag'), still one small card at a time.
 const MAXN = 1, NEAR = 15, pool = [], _p = new THREE.Vector3();
 // Called every frame from render/camera.js with the pile currently marked for flagging (or null).
 export function tickPlacards(tg){

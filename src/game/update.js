@@ -1,6 +1,7 @@
 // Per-frame simulation: animation of world objects, then (in play) steering, speed,
 // collisions, pickups, thrown flags, missed piles and level end.
 import { W, G, keys, touch } from '../state.js';
+import { BOOST_DRAIN } from '../config.js';
 import { SPECIAL } from '../render/materials.js';
 import { place } from '../world/track.js';
 import { tone, noise, jingle, MEL } from '../audio.js';
@@ -58,7 +59,8 @@ export function update(dt){
   if (G.explore && turn) G.look.yaw += turn * 1.6 * dt;
   G.ph = Math.max(-.75, Math.min(.75, G.ph));
   const boosting = (keys.ArrowUp || keys.Space || touch.boost) && G.battery > 0;
-  if (boosting && !G.explore) G.battery -= 16 * dt;
+  G.boosting = !!boosting;   // the HUD meter and BOOST button pulse while this is on
+  if (boosting && !G.explore){ G.battery -= BOOST_DRAIN * dt; if (G.battery <= 0){ G.battery = 0; pop('BATTERY EMPTY', '#ff5050', G.ps, G.px, 2.4); } }
   // explore mode: Down brakes to a full stop; C cycles RIDE / SLOW / STOP (Up still rides from SLOW or STOP)
   const cruise = !G.explore ? 1 : boosting ? 1 : [1, .3, 0][G.crawl];
   const brake = keys.ArrowDown ? (G.explore ? 0 : .4) : 1;

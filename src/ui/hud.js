@@ -27,20 +27,27 @@ export function hud(){
   $('drive').classList.toggle('ex', G.explore); crawlBtn.firstChild.textContent = ['RIDE', 'SLOW', 'STOP'][G.crawl]; $('score').textContent = String(G.score).padStart(6, '0');
   $('tires').innerHTML = [0, 1, 2].map(i => `<span class="tire${i < G.tires ? '' : ' off'}"></span>`).join('');
   $('comp').innerHTML = [0, 1, 2, 3, 4].map(i => `<span class="pip${i < G.comp ? ' on' : ''}"></span>`).join('');
-  $('batfill').style.width = Math.max(0, battery) + '%'; $('batfill').style.background = battery < 25 ? '#ff5050' : '#7dff8a';
+  // Boost battery, shown twice: in the HUD and inside the BOOST button under the thumb. Explore mode never drains it.
+  const pct = G.explore ? 100 : Math.max(0, Math.ceil(battery)), low = pct < 25, out = pct <= 0, use = G.boosting && !G.explore && G.st === 'play';
+  const bat = $('bat'), bb = $('boost');
+  $('batfill').style.width = $('bfill').style.width = pct + '%'; $('battxt').textContent = G.explore ? 'FREE' : out ? 'EMPTY' : pct + '%';
+  bat.classList.toggle('use', use); bat.classList.toggle('low', low); bat.classList.toggle('out', out);
+  bb.classList.toggle('low', low); bb.classList.toggle('out', out); $('blab').textContent = out ? 'EMPTY' : 'BOOST';
   $('combo').textContent = mult() > 1 ? 'X' + mult() : ''; $('dia').textContent = diamond > 0 ? 'X2 ' + Math.ceil(diamond) : (G.evText || '');
   $('progf').style.width = Math.min(100, G.ps / W.T.len * 100) + '%';
 }
 const flagRow = (f, isNew, eg) => `<div class="fl"><span class="sw" style="background:${FL[f].c};color:${FL[f].c}"></span><span><span style="color:${FL[f].c}"><span class="key">${"ASD"[f]} = </span>${FL[f].n} FLAG</span>${isNew ? '<span class="new">NEW</span>' : ''}<br>${FL[f].ex}${eg ? `<br><span class="dim">${eg}</span>` : ''}</span></div>`;
 // Street 1's how-to line: the white arrow in the game is the cone that hovers over the next pile (entities/props.js makeMarker).
 const howRow = () => `<div class="fl"><span class="arw"></span><span>A WHITE ARROW POINTS AT THE NEXT PILE.<br><span style="color:#ffc21a">THROW THE FLAG THAT FITS IT:</span></span></div>`;
+// Street 1's boost line: hold to go fast, and it costs battery (the bolt meter at the top and the bar in the BOOST button).
+const boostRow = () => `<div class="fl"><svg class="blt" width="18" height="22" viewBox="0 0 9 13"><path d="M6 0 0 7h3.5L2.5 13 9 5H5z" fill="#7dff8a"/></svg><span>HOLD BOOST<span class="key"> (UP OR SPACE)</span> TO GO FAST.<br><span class="dim">IT USES BATTERY. GREEN PICKUPS RECHARGE IT.</span></span></div>`;
 const LOCK = '<svg width="9" height="10" viewBox="0 0 9 10" style="vertical-align:-1px"><path d="M2 4V3a2.5 2.5 0 0 1 5 0v1h1v6H1V4zm1.5 0h2V3a1 1 0 0 0-2 0z" fill="currentColor"/></svg>';
 function showOv(html){ ov.innerHTML = `<div class="card">${html}</div>`; ov.classList.remove('off'); }
 const streetPicker = () => `<div class="lv">${LEVELS.map((L, i) => i < G.unlocked ? `<button data-lv="${i}">${i + 1}. ${L.name}</button>` : `<button data-lv="${i}" data-locked class="lock" aria-disabled="true" title="Finish ${LEVELS[i - 1].name} to unlock">${LOCK} ${i + 1}. ${L.name}</button>`).join('')}<button data-explore title="Tour a street: no crashes, no complaints" style="${G.explore ? 'background:#1f6a3a;color:#fff' : ''}">EXPLORE: ${G.explore ? 'ON' : 'OFF'}</button></div>`;
 export function overlay(){
   const st = G.st, li = W.li, {stats, report, hi, score} = G;
   if (st === 'title') showOv(`<h1>PENSACOLA<br>PICKUP</h1><p><span class="beta">BETA</span></p><p>HURRICANE ${STORM_NAME} HIT ${STORM_DATE}.<br>FLAG THE DEBRIS PILES. DODGE THE REST.</p><p class="blink">TAP TO START</p>${streetPicker()}<p class="dim">HI ${hi}</p>`);
-  else if (st === 'intro'){ const L = W.level, prev = li ? LEVELS[li - 1].flags : []; showOv(`<p class="dim">STREET ${li + 1} OF ${LEVELS.length}</p><h2>${L.name}</h2><p class="dim">${L.hood}</p>${L.how ? howRow() : ''}${L.flags.map((f, n) => flagRow(f, li > 0 && !prev.includes(f), L.examples && L.examples[n])).join('')}<p style="color:#ffc21a">${L.learn}</p><p class="blink">TAP TO RIDE</p>`); }
+  else if (st === 'intro'){ const L = W.level, prev = li ? LEVELS[li - 1].flags : []; showOv(`<p class="dim">STREET ${li + 1} OF ${LEVELS.length}</p><h2>${L.name}</h2><p class="dim">${L.hood}</p>${L.how ? howRow() : ''}${L.flags.map((f, n) => flagRow(f, li > 0 && !prev.includes(f), L.examples && L.examples[n])).join('')}${L.how ? boostRow() : ''}<p style="color:#ffc21a">${L.learn}</p><p class="blink">TAP TO RIDE</p>`); }
   else if (st === 'paused') showOv(`<h2>PAUSED</h2><p class="blink">TAP TO RESUME</p>${streetPicker()}`);
   else if (st === 'clear'){ const r = report; showOv(`<h2>STREET CLEARED!</h2><p>${W.level.name}</p><div class="stats"><span>RIGHT CALLS</span><span>${stats.ok}</span><span>WRONG FLAGS</span><span>${stats.bad}</span><span>MISSED PILES</span><span>${stats.miss}</span><span>BEST COMBO</span><span>${G.best}</span><span>BONUS</span><span>+${r.bonus}</span><span>ACCURACY</span><span>${r.acc}%</span></div><h1 class="${r.grade[0] === 'A' ? 'grn' : r.grade === 'F' ? 'red' : ''}" style="font-size:30px">${r.grade}</h1><p>SCORE ${score}</p>${shareRow()}<p class="blink">${li + 1 < LEVELS.length ? 'TAP FOR NEXT STREET' : 'TAP TO FINISH'}</p>`); }
   else if (st === 'over') showOv(`<h2 class="red">SHIFT OVER</h2><p>${report.why.join('<br>')}</p><p style="color:#ffc21a">SCORE ${score}</p><p class="dim">HI ${hi}</p>${shareRow()}<p class="blink">TAP TO TRY AGAIN</p>`);

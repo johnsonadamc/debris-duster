@@ -15,7 +15,7 @@ export default {
   sky:'#9cc0e0', fog:[HORIZON, 70, 340], hemi:['#d8e6f2', '#5a6a40', HEMI], sun:['#fff0d8', 2.1],
   piles:{limbs:5, fronds:2, fence:3, drywall:2, awning:1, roofing:1}, haz:{limb:3, puddle:1, truck:1, pothole:1}, pg:[16, 24], hg:[40, 58], singers:0, joggers:0,
   trucks:[{t:'load', at:.47, side:1}],
-  pups:['tire', 'battery', 'jet'],
+  pups:[null, 'battery', 'jet'],
   treats: () => spots().map(([t, s, x]) => [t, s, x]),   // one item as you pass each spot (see spots() in 12th-avenue/build.js)
   how:true, examples:['LIMBS, PALM FRONDS', 'FENCE, DRYWALL, AWNINGS'],
   brag:'East Hill is looking better.',

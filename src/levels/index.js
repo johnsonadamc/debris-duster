@@ -16,7 +16,7 @@
 //   sky, fog, hemi, sun lighting: fog [color, near, far]; hemi [sky, ground, intensity]; sun [color, intensity]
 //   piles, haz          weighted tables of pile / hazard types
 //   pg, hg              [min, max] gap between piles / hazards along the track
-//   singers, joggers    NPC counts; pups: pickup pool placed at random ('tire', 'battery', 'jet'; null = an empty slot)
+//   singers, joggers    NPC counts; pups: pickup pool placed at random ('battery', 'jet'; null = an empty slot)
 //   how                 true = the intro card starts with the how-to line (white arrow over the next pile); street 1 only
 //   examples            per flag in `flags` order, a few pile names shown under the flag on the intro card (street 1)
 //   brag                one short local line that opens the shared score text when this street is cleared (ui/share.js)

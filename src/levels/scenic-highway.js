@@ -18,7 +18,7 @@ export default {
   sky:'#9cc0e0', fog:[HORIZON, 90, 400], hemi:['#dce8f2', '#6a7650', 1.1], sun:['#fff0d8', 2.1],
   piles:{limbs:3,fronds:2,logs:2,fence:1,drywall:1,awning:1,roofing:1,furniture:1,fridge:1,trunk:3,linetree:2,mixed:2}, haz:{limb:2,line:2,truck:1,puddle:1,washout:3,nails:1,crew:2,flagger:1},
   events:[{t:'claw', at:.2}, {t:'squall', at:.6}], trucks:[{t:'load', at:.42, side:1}, {t:'oncoming', at:.5}, {t:'oncoming', at:.8}], pg:[26,40], hg:[38,58], singers:0, joggers:0,
-  pups:['tire','battery','jet',null,null],
+  pups:[null,'battery','jet',null,null],
   // one bag of boiled peanuts at the roadside stand on the gravel pull-off, one soft serve at the dairy bar by I-10 (both on the right)
   treats(){ const x = W.rh - 1.5; return [['peanuts', sAt(PEANUTS) + 3, x], ['softserve', sAt(7.085) + 40, x]]; },
   brag:'The bluffs are clear.',

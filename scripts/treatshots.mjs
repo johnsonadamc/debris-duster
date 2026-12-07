@@ -16,7 +16,7 @@ await page.waitForFunction(() => window.__dd && window.__dd.st === 'title');
 for (let i = 0; i < ROWS.length; i++){
   await page.evaluate(([i, row]) => {
     const d = window.__dd, L = d.LEVELS[i], S = 60; d.G.explore = true;
-    L.treats = () => row.map((t, k) => [t, S, (k - (row.length - 1) / 2) * 1.5]); L.pups = ['tire', 'battery', 'jet']; L.pg = [9000, 9001]; L.haz = {pothole:1}; L.hg = [9000, 9001];
+    L.treats = () => row.map((t, k) => [t, S, (k - (row.length - 1) / 2) * 1.5]); L.pups = ['battery', 'jet']; L.pg = [9000, 9001]; L.haz = {pothole:1}; L.hg = [9000, 9001];
     d.startLevel(i);
     d.W.debugCam = cam => { const b = d.worldAt(S, 0, 1.05, cam.position.clone()); d.worldAt(S - 4.6, 0, 1.5, cam.position); cam.lookAt(b); };
   }, [i, ROWS[i]]);

@@ -1,0 +1,26 @@
+// Shared mutable state. ES module imports are read-only bindings, so anything
+// that more than one module reassigns lives on one of these objects.
+
+// World: the currently built level and everything placed in it.
+export const W = {
+  T: null,          // track (see world/track.js)
+  LG: null,         // THREE.Group holding all level meshes; rebuilt per level
+  level: null,      // current LEVELS entry
+  li: 0,            // current level index
+  rh: 4,            // road half-width
+  piles: [], haz: [], pups: [], npcs: [], flagsOut: [], sparks: [],
+  waterMesh: null,
+  bike: null, jets: null, marker: null, label: null
+};
+
+// Game: run/score/player state.
+export const G = {
+  st: 'boot', stTime: 0, time: 0,
+  score: 0, tires: 3, comp: 0, combo: 0, best: 0,
+  inv: 0, diamond: 0, cd: 0, battery: 100, shake: 0, flash: 0,
+  ps: 4, px: 0, ph: 0, pv: 0, wet: false,     // position along track, offset across, heading, speed
+  stats: {ok: 0, bad: 0, miss: 0}, hi: 0, report: null, tutShown: false, jetT: -1
+};
+try { G.hi = +localStorage.getItem('dd3_hi') || 0; } catch (e) {}
+
+export const keys = {}, touch = {left: false, right: false, boost: false};

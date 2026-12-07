@@ -1,0 +1,33 @@
+# CLAUDE.md
+
+Debris Duster: three.js arcade game, Vite build, shipped as ONE html file to a Claude artifact.
+Read README.md for the layout. This file is the working rules for anyone (human or Claude) changing it.
+
+## Commands
+- `npm run dev`: dev server. `npm run build`: single-file `dist/index.html`. `npm run smoke`: build + headless play test. Run `npm run smoke` before every PR.
+- Sandbox notes: jsdelivr and Google Fonts may be blocked; that's fine, three.js is bundled from npm and the font falls back after 2.5 s. Headless Chromium needs `--use-angle=swiftshader` for WebGL (smoke.mjs sets it). Playwright is preinstalled globally, not a dependency; load it with `createRequire`.
+
+## Shipping to the artifact
+- The game Adam plays is the private artifact https://claude.ai/artifact/9eaBaHocRkaaCSJEyVDvuA (slug `460813fe-059c-4f4c-8ce0-8311b4821da5`).
+- After a change merges to main: `npm run build`, then republish `dist/index.html` as `index.html` to that slug (claude-artifacts `publish_files`, `base_version` from `get_artifact`). Only republish from main, so parallel branches don't overwrite each other's work.
+- Keep the build a single file. Everything must be imported (not fetched from a relative path at runtime) so Vite inlines it. Watch the size: `dist/index.html` is ~550 KB today; the artifact cap is 16 MiB, but phones load it, so compress models (glTF-Transform / Draco / meshopt) and keep textures small (power-of-two, 512 px or less unless needed).
+
+## Code structure and conventions
+- Shared mutable state lives on `W` (world: track, current level, piles, hazards, NPCs, meshes) and `G` (game: score, tires, player position) in `src/state.js`. ES module imports are read-only, so never `export let` something other modules reassign.
+- Positions are track-relative: `s` = meters along the street spline, `x` = meters across (+ is right of travel), via `world/track.js` (`at`, `frame`, `place`, `worldAt`). Road half-width is `W.rh`. Forward is -z in local frames.
+- Static scenery is instanced: `frame(s, x)` then `put(geo, colorOrMaterialKey, ...)`, flushed once per level in `buildLevel`. Moving things are real meshes built with `mk()` and added to `W.LG`.
+- Material keys: `'#rrggbb'` = cached flat Lambert; any other string = `SPECIAL[name]` from `render/materials.js`.
+- Levels are data. One file per street in `src/levels/`, listed in play order in `src/levels/index.js` (field reference is in that file). A street that needs custom geometry (e.g. a Street View rebuild) should add an optional hook to the level object (for example a `scenery(api)` function that `buildLevel` calls instead of the default house/oak loops when present) rather than special-casing `world/level.js` by level name. The first thread that needs one adds it.
+- Level generation is seeded per level index (`rng.js`). Use `rng`/`rr`/`pickA`/`pickW` for anything that affects layout so streets are stable run to run; `Math.random` only for pure visual noise. Inserting rng calls shifts everything after them on that street; that's acceptable when you mean to change the street, but don't do it by accident in a refactor.
+- Visual style: low-poly, flat-shaded, rendered at 320-500 px tall into a render target and upscaled through the CRT filter (`render/crt.js`). New models and textures should look right at that resolution. Adam asked for: no TV cabinet border, soft CRT (no screen curve), more realism over time.
+- Assets: put files in `src/assets/models` (glb preferred) and `src/assets/textures`; import with `?url` and load with `render/assets.js` (`loadGLTF`, `loadTexture`). Load before `buildLevel` (boot in `main.js` is async) so level builds stay synchronous.
+
+## Game facts to keep
+- Storm: Hurricane Isaias, landfall Oct 9 2026 (`STORM_NAME`, `STORM_DATE` in config.js). Not Sally.
+- Flags: A = VEG (green), S = C&D (orange), D = APPL (blue), F = CRANE (red). Mixed piles: no flag.
+- Levels: 12th Ave tree tunnel (2 flags) > Gadsden St (+blue) > Bayview Park loop (+red, no labels, hoodie singer ONLY here) > Scenic Hwy (mixed piles, washouts).
+- Title and pause screens have a street picker for testing. `window.__dd` is a test hook (state, startLevel, flagPress, advance, keys, W, G).
+
+## Working in parallel
+- Several threads work at once (12th Ave rebuild, rider/e-bike, houses/debris/NPCs). Stay in your area: a street rebuild touches `src/levels/<street>.js` plus new files; the rider touches `entities/bike.js`; scenery upgrades touch `world/scenery.js`, `world/piles.js`, `entities/npcs.js`. If you must change a shared file (`world/level.js`, `state.js`, `render/*`), keep the diff small and rebase on main before merging.
+- Small PRs, one feature each. Branch from current main.

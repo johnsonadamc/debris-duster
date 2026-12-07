@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Debris Duster</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+</head>
+<body>
+<div id="tv"><div id="bezel"><div id="screen">
+  <canvas id="c" aria-label="Debris Duster game screen"></canvas>
+  <div id="pops"></div>
+  <div id="hud">
+    <div id="prog"><div id="progf"></div></div>
+    <div class="row"><span id="lvl"></span><span id="score">000000</span></div>
+    <div class="row" style="margin-top:8px">
+      <div id="stat"><span id="tires"></span><span id="comp"></span><span id="bat">E<span id="batbar"><span id="batfill"></span></span></span><span id="combo"></span><span id="dia"></span></div>
+      <div><button class="hb" id="snd">SND</button> <button class="hb" id="pau">II</button></div>
+    </div>
+  </div>
+  <div id="banner"></div>
+  <div id="ov"><div class="card"><h1>DEBRIS<br>DUSTER</h1><p class="blink">LOADING...</p></div></div>
+  <div class="glass"></div>
+</div></div></div>
+<div id="pad">
+  <div id="flags">
+    <button class="fb" data-f="0" style="--c:#219334"><b><kbd>A</kbd> VEG</b><small>trees, limbs</small></button>
+    <button class="fb" data-f="1" style="--c:#d9640a"><b><kbd>S</kbd> C&amp;D</b><small id="cdsub">fence, drywall</small></button>
+    <button class="fb" data-f="2" style="--c:#2a6fe0"><b><kbd>D</kbd> APPL</b><small>fridge, washer</small></button>
+    <button class="fb" data-f="3" style="--c:#cf2727"><b><kbd>F</kbd> CRANE</b><small>huge, on line</small></button>
+  </div>
+  <div id="drive">
+    <button class="db" id="left" aria-label="Steer left (left arrow)"><kbd>&larr;</kbd>&nbsp;<svg width="22" height="22" viewBox="0 0 10 10"><path d="M7 1 2 5l5 4z" fill="#fff"/></svg></button>
+    <button class="db" id="boost">BOOST<span style="font-size:7px;opacity:.8">UP / SPACE</span></button>
+    <button class="db" id="right" aria-label="Steer right (right arrow)"><svg width="22" height="22" viewBox="0 0 10 10"><path d="M3 1l5 4-5 4z" fill="#fff"/></svg>&nbsp;<kbd>&rarr;</kbd></button>
+  </div>
+  <div class="hint">Arrows steer · Up or Space = boost · Down = brake · A S D F throw flags · P pause · M sound · Enter = continue</div>
+</div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

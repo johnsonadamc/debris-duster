@@ -1,0 +1,44 @@
+// Smoke test: build, open dist/index.html in headless Chromium, ride each street briefly.
+// Fails on page errors, a missing test hook, or a bike that doesn't move.
+// Playwright is not a project dependency; it must be installed globally (it is in Claude's cloud sandbox).
+import { execSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+import { mkdirSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+if (!process.argv.includes('--no-build')) execSync('npx vite build', { stdio: 'inherit' });
+
+const file = 'file://' + resolve('dist/index.html');
+mkdirSync('test-results', { recursive: true });
+const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const page = await browser.newPage({ viewport: { width: 900, height: 760 } });
+const errors = [];
+page.on('pageerror', e => errors.push(e.message));
+page.on('console', m => { if (m.type() === 'error' && !/fonts\.(googleapis|gstatic)/.test(m.text())) errors.push(m.text()); });
+// Google Fonts may be unreachable in sandboxes; serve an empty stylesheet so the font fallback kicks in quietly.
+await page.route(/fonts\.(googleapis|gstatic)/, r => r.fulfill({ body: '', contentType: 'text/css' }));
+await page.goto(file);
+await page.waitForFunction(() => window.__dd && window.__dd.st === 'title', null, { timeout: 30000 });
+await page.screenshot({ path: 'test-results/title.png' });
+
+let failed = false;
+const levels = await page.evaluate(() => window.__dd.W.level && document.querySelectorAll('#ov [data-lv]').length);
+for (let i = 0; i < levels; i++){
+  await page.evaluate(i => window.__dd.startLevel(i), i);
+  await page.waitForTimeout(600); await page.keyboard.press('Enter'); await page.waitForTimeout(200);
+  const st = await page.evaluate(() => window.__dd.st);
+  const before = await page.evaluate(() => window.__dd.ps);
+  await page.keyboard.down('ArrowUp'); await page.waitForTimeout(2500); await page.keyboard.up('ArrowUp');
+  await page.keyboard.press('a');
+  const after = await page.evaluate(() => ({ ps: window.__dd.ps, st: window.__dd.st, name: window.__dd.W.level.name, piles: window.__dd.piles.length }));
+  await page.screenshot({ path: `test-results/level-${i}.png` });
+  const ok = st === 'play' && after.ps > before + 3 && after.piles > 0;
+  if (!ok) failed = true;
+  console.log(`${ok ? 'ok  ' : 'FAIL'} ${after.name}: state ${st} -> ${after.st}, moved ${(after.ps - before).toFixed(1)} m, ${after.piles} piles`);
+}
+await browser.close();
+if (errors.length){ failed = true; console.log('Page errors:\n  ' + errors.join('\n  ')); }
+console.log(failed ? 'SMOKE FAILED' : 'SMOKE PASSED (screenshots in test-results/)');
+process.exit(failed ? 1 : 0);

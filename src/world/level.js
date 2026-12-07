@@ -18,7 +18,8 @@ let hemi, sun;
 export function initWorld(){
   W.LG = new THREE.Group(); scene.add(W.LG);
   hemi = new THREE.HemisphereLight('#fff', '#444', 1); scene.add(hemi);
-  sun = new THREE.DirectionalLight('#fff', 1); sun.position.set(30, 60, 20); scene.add(sun);
+  sun = new THREE.DirectionalLight('#fff', 1); sun.position.set(30, 60, 20); scene.add(sun); scene.add(sun.target);
+  W.hemi = hemi; W.sun = sun;   // for level tick() hooks
 }
 
 function clearLevel(){
@@ -34,6 +35,10 @@ export function buildLevel(i){
   scene.background = new THREE.Color(L.sky); scene.fog = new THREE.Fog(L.fog[0], L.fog[1], L.fog[2]);
   hemi.color.set(L.hemi[0]); hemi.groundColor.set(L.hemi[1]); hemi.intensity = L.hemi[2]; sun.color.set(L.sun[0]); sun.intensity = L.sun[1];
   W.bike.userData.head.intensity = L.head ? 60 : 0;
+  // Optional level hooks (see levels/index.js): scenery() builds custom streetside geometry in place of
+  // the default road/ground/curbs/houses/oaks/poles; shadows turns on sun shadows (the hook positions the sun).
+  const custom = typeof L.scenery === 'function';
+  sun.position.set(30, 60, 20); sun.target.position.set(0, 0, 0); sun.target.updateMatrixWorld(); sun.castShadow = !!L.shadows;
   let cx = 0, cz = 0; for (const p of T.P){ cx += p.x; cz += p.z; } cx /= T.P.length; cz /= T.P.length;
   const roadMap = L.kind === 'park' ? SPECIAL.path.map : SPECIAL.asph.map;
   const waterPlane = y => { const w = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400, 36, 36), SPECIAL.water); w.rotation.x = -Math.PI / 2; w.position.set(cx, y, cz); w.frustumCulled = false; LG.add(w); W.waterMesh = w; };
@@ -41,8 +46,8 @@ export function buildLevel(i){
   // ground
   if (L.kind === 'street'){
     const base = new THREE.Mesh(new THREE.PlaneGeometry(1600, 1600), M('#355f2f')); base.rotation.x = -Math.PI / 2; base.position.set(cx, -.08, cz); LG.add(base);
-    ribbon(-60, -rh - .4, -.02, -.02, '#3f7a3a'); ribbon(rh + .4, 60, -.02, -.02, '#3f7a3a');
-    ribbon(-rh - 3.8, -rh - 2.4, .03, .03, '#b9b6a8'); ribbon(rh + 2.4, rh + 3.8, .03, .03, '#b9b6a8');
+    if (!custom){ ribbon(-60, -rh - .4, -.02, -.02, '#3f7a3a'); ribbon(rh + .4, 60, -.02, -.02, '#3f7a3a');
+      ribbon(-rh - 3.8, -rh - 2.4, .03, .03, '#b9b6a8'); ribbon(rh + 2.4, rh + 3.8, .03, .03, '#b9b6a8'); }
   } else if (L.kind === 'scenic'){
     waterPlane(-3);
     ribbon(rh + .4, 70, -.02, -.02, '#3f7a3a'); ribbon(rh + 2.4, rh + 3.8, .03, .03, '#b9b6a8');
@@ -64,13 +69,15 @@ export function buildLevel(i){
   }
 
   // road, curbs, center line
-  ribbon(-rh, rh, 0, 0, '#ffffff', roadMap, L.kind === 'park' ? 4 : 8, .02);
+  if (!custom) ribbon(-rh, rh, 0, 0, '#ffffff', roadMap, L.kind === 'park' ? 4 : 8, .02);
   const curbC = L.kind === 'park' ? '#7c8a5a' : '#a3a3ad';
-  ribbon(-rh - .4, -rh, .12, .12, curbC); ribbon(rh, rh + .4, .12, .12, curbC);
+  if (!custom){ ribbon(-rh - .4, -rh, .12, .12, curbC); ribbon(rh, rh + .4, .12, .12, curbC); }
   if (L.kind === 'scenic'){ ribbon(-.18, -.06, .01, .01, '#ffd23a', null, 8, 0); ribbon(.06, .18, .01, .01, '#ffd23a', null, 8, 0); }
 
   // scenery
   const len = T.len;
+  if (custom) L.scenery();
+  else {
   if (L.kind !== 'park') for (const sd of (L.kind === 'scenic' ? [1] : [-1, 1])){ let s = -10; while (s < len + 30){ house(s, sd); s += rr(11, 16); } }
   for (const sd of [-1, 1]){
     let s = -10; const tun = !!L.tunnel;
@@ -83,17 +90,18 @@ export function buildLevel(i){
   }
   if (L.kind === 'scenic') for (let s = 0; s < len; s += 4){ frame(s, -rh - 1.4); put('box', '#8b8f99', 0, .45, 0, .14, .9, .14); put('box', '#c8ccd4', 0, .8, 0, .08, .22, 4.1); }
   if (L.kind === 'park') for (let s = 8; s < len; s += rr(18, 30)){ const sd = rng() < .5 ? -1 : 1; frame(s, sd * (rh + 1.4)); put('box', '#7a5a3a', 0, .45, 0, .5, .08, 1.8); put('box', '#7a5a3a', sd * .22, .75, 0, .06, .5, 1.8); put('box', '#333333', 0, .22, .7, .5, .44, .08); put('box', '#333333', 0, .22, -.7, .5, .44, .08); }
+  }
   if (L.tunnel) for (let s = 0; s < len; s += rr(4, 9)){ frame(s, rr(-rh + 1, rh - 1)); put('box', 'fleck', 0, .02, 0, rr(.4, 1), .01, rr(.4, 1)); }
   for (let s = 0; s < len; s += rr(1.5, 4)){ frame(s, rr(-rh + .3, rh - .3)); put('box', pickA(['#3f7a33', '#6b4a3a', '#8a6a3a', '#c8a165']), 0, .02, 0, rr(.15, .4), .03, rr(.1, .3), 0, rng() * 3, 0); }
-  if (L.kind !== 'park'){ let prev = null; for (let s = 2; s < len; s += 26){ const lean = rng() < .25 ? rr(-.45, .45) : rr(-.05, .05); const top = pole(s, rh + 1.9, lean); if (prev) wire(prev, top, Math.abs(lean) > .3 ? 3.5 : .6); prev = top; } }
+  if (L.kind !== 'park' && !custom){ let prev = null; for (let s = 2; s < len; s += 26){ const lean = rng() < .25 ? rr(-.45, .45) : rr(-.05, .05); const top = pole(s, rh + 1.9, lean); if (prev) wire(prev, top, Math.abs(lean) > .3 ? 3.5 : .6); prev = top; } }
   if (SPECIAL.sign) SPECIAL.sign.map.dispose();
   texMat('sign', ctex(128, 32, g => { g.fillStyle = '#1d7a3a'; g.fillRect(0, 0, 128, 32); g.strokeStyle = '#fff'; g.lineWidth = 2; g.strokeRect(2, 2, 124, 28); g.fillStyle = '#fff'; g.font = '9px "Press Start 2P", monospace'; g.textAlign = 'center'; g.fillText(L.name, 64, 20); }));
-  frame(6, -(rh + 1.4)); put('cyl', '#9a9aa2', 0, 1.6, 0, .06, 3.2, .06); put('box', 'sign', 0, 3.1, 0, .06, .5, 2);
+  if (!custom){ frame(6, -(rh + 1.4)); put('cyl', '#9a9aa2', 0, 1.6, 0, .06, 3.2, .06); put('box', 'sign', 0, 3.1, 0, .06, .5, 2); }
   if (L.pups.includes('waffle')){ frame(rr(60, 120), -(rh + 5)); put('cyl', '#777777', 0, 2.5, 0, .1, 5, .1); put('box', 'waffle', 0, 5.3, 0, .2, 1.2, 2.4); }
 
   // gameplay objects
   let s = 22; const sidesP = L.kind === 'scenic' ? [1] : [-1, 1];
-  while (s < len - 18){ const p = {t:pickW(L.piles), s, side:pickA(sidesP), tg:false, done:false}; piles.push(p); buildPile(p); s += rr(L.pg[0], L.pg[1]); }
+  while (s < len - 18){ const p = {t:pickW(L.piles), s, side:pickA(sidesP), tg:false, done:false}; if (!L.pileOk || L.pileOk(p)){ piles.push(p); buildPile(p); } s += rr(L.pg[0], L.pg[1]); }
   s = 45;
   while (s < len - 20){
     const t = pickW(L.haz), h = {t, s, w:1, d:1};
@@ -112,5 +120,7 @@ export function buildLevel(i){
   while (s < len - 25){ for (const h of haz) if (Math.abs(h.s - s) < 6){ s += 8; break; } const x = rr(-rh + 1, rh - 1), t = pickA(L.pups), m = makePup(t); LG.add(m); pups.push({t, s, x, m, got:false}); s += rr(40, 70); }
   for (const sp of sparks){ const m = mk('ico', 'spark', .18, .18, .18); m.position.copy(sp.pos); LG.add(m); sp.m = m; }
   flush(LG);
+  const sh = !!L.shadows; if (sh) LG.traverse(o => { if (o.isMesh && !o.userData.noShadow){ o.castShadow = o.receiveShadow = true; } });
+  W.bike.traverse(o => { if (o.isMesh) o.castShadow = sh; });
   if (W.label){ scene.remove(W.label); W.label = null; }
 }

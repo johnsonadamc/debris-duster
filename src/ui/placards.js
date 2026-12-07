@@ -68,7 +68,7 @@ export function tickPlacards(tg){
       const isT = p === tg, dist = worldAt(p.s, p.side * (W.rh + 1.8), 0, _p).distanceTo(cam.position);
       const h = Math.max(.8, Math.min(1.6, dist / 13));
       sp.scale.set(h * sp.material.userData.aspect, h, 1);
-      sp.position.copy(_p); sp.position.y += (isT ? 3.7 : 2.9 + n * h * 1.05) + h * .5;   // later cards step up so a row of piles on one curb doesn't stack them
+      sp.position.copy(_p); sp.position.y += (isT ? 4.3 : 2.9 + n * h * 1.05) + h * .5;   // later cards step up so a row of piles on one curb doesn't stack them
       sp.material.opacity = .88 * Math.min(1, (NEAR - d) / 3);
       sp.visible = true; sp.renderOrder = 22 - n; n++;
     }

@@ -12,7 +12,7 @@ import { tickSky, HORIZON } from './12th-avenue/sky.js';
 // Midday sun from the south-southeast, high: storefronts on both sides of the road catch light, as in the photos.
 const SUN = new THREE.Vector3(.34, .78, .52).normalize(), _t = new THREE.Vector3();
 export default {
-  name:'SCENIC HIGHWAY', hood:'CERVANTES TO US 90, ON THE BLUFFS', kind:'scenic', seed:3, rh:5, speed:12, flags:[0,1,2], labels:false, shadows:true,
+  name:'SCENIC HIGHWAY', hood:'CERVANTES TO US 90, ON THE BLUFFS', kind:'scenic', seed:3, rh:5, speed:12, flags:[0,1,2], labels:true, shadows:true,
   pts:trackPoints(),
   sky:'#9cc0e0', fog:[HORIZON, 90, 400], hemi:['#dce8f2', '#6a7650', 1.1], sun:['#fff0d8', 2.1],
   piles:{limbs:3,fronds:2,logs:2,fence:1,drywall:1,awning:1,roofing:1,furniture:1,fridge:1,trunk:3,linetree:2,mixed:2}, haz:{limb:2,line:2,truck:1,puddle:1,washout:3,nails:1,crew:2,flagger:1},

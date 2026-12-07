@@ -357,5 +357,15 @@ export function endCap(){
 }
 // Message-board trailer where Cervantes bends into Scenic (photo 15), now showing the curfew.
 export function messageBoard(s, x){ fr(s, x, 0, -.25); P('box', '#e8641a', 0, .6, 0, 1.6, .3, 3); for (const z of [-1, 1]) P('cyl', '#1a1a1a', .9, .35, z, .35, .25, .35, 0, 0, Math.PI / 2); P('cyl', '#e8641a', 0, 1.6, 0, .1, 2, .1); P('box', '#16140e', 0, 3.2, 0, .2, 1.8, 3.4); P('box', 'msg', -.11, 3.2, 0, .02, 1.7, 3.3, 0, 0, 0); P('box', '#2a2a2c', 0, 4.25, 0, 1, .06, 1.6, 0, 0, .2); for (const z of [-2.6, 2.8]) barrel(.3, z); }
+// Roadside boiled peanut stand: pop-up tent, table with the pot, hand-painted sign facing the rider.
+export function peanutStand(s, x){
+  fr(s, x, 0, 0);
+  for (const [a, b] of [[-1.4, -1.4], [1.4, -1.4], [-1.4, 1.4], [1.4, 1.4]]) P('cyl', '#d8d8d4', a, 1.15, b, .04, 2.3, .04);
+  P('box', '#c8282c', 0, 2.36, 0, 3.1, .12, 3.1); P('cone4', '#f4f2ec', 0, 2.8, 0, 2.2, .8, 2.2);
+  P('box', '#8a6a42', 0, .8, 0, 1, .08, 2.2); for (const [a, b] of [[-.4, -1], [.4, -1], [-.4, 1], [.4, 1]]) P('box', '#6e5434', a, .4, b, .07, .8, .07);
+  P('cyl', '#3a3c40', 0, 1.1, -.4, .32, .5, .32); P('cyl', '#b89058', 0, 1.36, -.4, .29, .04, .29); P('box', '#2a5ac8', 0, 1.02, .6, .5, .36, .7); P('box', '#f4f2ec', 0, 1.22, .6, .52, .06, .72);
+  fr(s - 3.4, x - 1.2, 0, Math.PI / 2);
+  for (const k of [-1, 1]) P('box', sign('BOILED P-NUTS', '#f6efd8', '#b02a1a', 'bold 20px Arial, Helvetica, sans-serif'), k * .32, .75, 0, .05, 1, 2.2, 0, 0, k * .3);
+}
 // Chevron boards on the outside of a bend.
 export function chevrons(s0, s1, x){ for (let s = s0; s < s1; s += 9){ fr(s, x, 0, -.5 * Math.sign(x)); P('cyl', '#9ea2a6', 0, .9, 0, .035, 1.8, .035, 0, 0, C.dmg && rng() < .3 ? rr(-.5, .5) : 0); P('box', 'chev', 0, 1.7, 0, .6, .75, .03); } }

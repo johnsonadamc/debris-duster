@@ -10,7 +10,7 @@ import { crash, jolt, land, target, gameOver, finishLevel } from './flow.js';
 import { tickEvents } from './events.js';
 import { tickTrucks } from './trucks.js';
 import { launchJets } from '../entities/jets.js';
-import { TREATS } from '../entities/treats.js';
+import { TREATS, BONUS } from '../entities/treats.js';
 
 let singT = 0, singI = 0;
 export function update(dt){
@@ -83,11 +83,8 @@ export function update(dt){
     const ps = G.ps, px = G.px;
     if (u.got || Math.abs(u.s - ps) > 1.2 || Math.abs(u.x - px) > 1.1) continue; u.got = true; u.m.visible = false;
     const f = TREATS[u.t];
-    if (f){   // food and drink: a drink patches a tire (or +100 with a full set), food is points
-      if (f.drink){ if (G.tires < 3){ G.tires++; pop(f.name + '! +1 TIRE', f.col, ps, px, 2); } else { G.score += 100; pop(f.name + ' +100', f.col, ps, px, 2); } }
-      else { G.score += f.pts; pop(`${f.name} +${f.pts}`, f.col, ps, px, 2); }
-      jingle(f.notes, .07);
-    }
+    if (f){ const pts = f.pts || BONUS; G.score += pts; pop(`${f.name} +${pts}`, f.col, ps, px, 2.4); jingle(f.notes, .07); }   // landmark food and drink: bonus points
+    else if (u.t === 'tire' || u.t === 'tea'){ if (G.tires < 3){ G.tires++; pop('SPARE TIRE!', '#ffd23a', ps, px, 2); } else { G.score += 100; pop('SPARE TIRE +100', '#ffd23a', ps, px, 2); } jingle([784, 988, 1175], .07); }
     else if (u.t === 'battery'){ G.battery = Math.min(100, G.battery + 45); pop('CHARGED!', '#7dff8a', ps, px, 2); jingle([523, 784, 1047], .06); }
     else if (u.t === 'jet'){ G.diamond = 6; const show = launchJets(); pop('BLUE ANGELS! X2', '#6fb6ff', ps, px, 2); showBanner(['BLUE ANGELS', show], '#ffd23a', 2.6); noise(2.4, .1, 3000); jingle([523, 784, 1047, 1568], .08); }
   }

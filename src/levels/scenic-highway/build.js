@@ -10,7 +10,7 @@ import { makeSky } from '../12th-avenue/sky.js';
 import { initRoute, sAt, landR } from './route.js';
 import { initTerrain, buildTerrain, buildRoad, groundY, edge, R, onBayou, onI10, poles, sideRoad, guardrail } from './terrain.js';
 import { ZONES, warn, slash } from './zones.js';
-import { landmarkTextures, bayouBridge, runningWild, appleMarket, bayBluffs, chimneyPark, redBluff, gasStation, interchange, tajMahal, startCap, endCap, messageBoard, chevrons, signals } from './landmarks.js';
+import { landmarkTextures, bayouBridge, runningWild, appleMarket, bayBluffs, chimneyPark, redBluff, gasStation, interchange, tajMahal, startCap, endCap, messageBoard, peanutStand, chevrons, signals } from './landmarks.js';
 
 export const DMG = 1;                          // storm damage level (0 = Street View as-is, for comparing with the photos)
 // [from mile, to mile, left side, right side]: zone names from zones.js ('' = a featured place builds here)
@@ -28,6 +28,7 @@ const TABLE = [
 const SIDE = [[.57, -1, 'BAYOU BLVD'], [2.12, -1, 'HYDE PARK RD'], [2.69, -1, 'LOGAN DR'], [6.07, -1, 'CREIGHTON RD'], [5.15, -1, 'LANGLEY AVE']];
 export let NOPILE = [];                        // [s0, s1, side (0 = both)] where curb piles can't sit
 
+export const PEANUTS = 3.95;   // route mile of the boiled peanut stand (the overlook on the bluff, right side)
 export function buildScenic(){
   const rh = W.rh, len = W.T.len, E = edge(rh);
   buildKitTextures(); buildingTextures(); landmarkTextures();
@@ -50,6 +51,7 @@ export function buildScenic(){
   tajMahal(sAt(9.72), 1);
   endCap();
   // gravel pull-off on the bluff (photo 42), curve warnings (photos 38, 40)
+  peanutStand(sAt(PEANUTS) + 4, E.walk1 + 3.2); NOPILE.push([sAt(PEANUTS) - 8, sAt(PEANUTS) + 14, 1]);
   { const s = sAt(4.21); for (let k = -9; k <= 9; k += 3){ fr(s + k, E.walk1 + 3.6); P('disc', pickA(['#bdb6a4', '#c8c0ac', '#b0aa9a']), 0, .05, 0, 3.4, 1, 3.4); } }
   warn(sAt(3.62), E.walk1 + 1, 'curve'); chevrons(sAt(4.04), sAt(4.1), E.walk1 + 2.6); warn(sAt(6.97), E.walk1 + 1, 'signal');
   // power lines: both sides on Cervantes, the inland side along Scenic (the bay side from Apple Market to Hyde Park)

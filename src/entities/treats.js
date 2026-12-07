@@ -1,26 +1,21 @@
-// Food and drink pickups: local things to grab on each street (Adam, Dec 2026), in place of the old
-// sweet tea and mullet. TREATS is the rule table (game/update.js reads it); makeTreat() builds the model.
-//   drink: patches a tire if one is gone, otherwise +100 (the old sweet tea rule)
-//   pts:   points (the old mullet / waffle rule)
-// Generic labels only, no real brands. Models are about 0.8 m tall so they read at the game's low resolution.
+// Food and drink pickups. Adam (Dec 2026) found a street full of them "way too much": they are rare
+// landmark bonuses now, ONE item right as you pass the place it comes from (level.treats), worth
+// BONUS points. They are never in a street's random pool. makeTreat() builds the model.
+// Generic labels only, no real brands. Models are about 1.2 m tall so they read at the game's low resolution.
 import * as THREE from 'three';
 import { mk, matOf, ctex, texMat, SPECIAL } from '../render/materials.js';
 
+export const BONUS = 500;
 export const TREATS = {
-  ipa:        { name:'IPA',             drink:true, col:'#ffd23a', notes:[784, 988, 1175] },
-  ale:        { name:'AMBER ALE',       drink:true, col:'#ffb066', notes:[698, 880, 1047] },
-  slush:      { name:'SLUSH',           drink:true, col:'#8fd0ff', notes:[784, 1047, 1319] },
-  bushwacker: { name:'BUSHWACKER',      drink:true, col:'#f2dcb8', notes:[659, 880, 1175] },
-  beer:       { name:'BEACH BEER',      drink:true, col:'#7fe0d8', notes:[784, 988, 1175] },
-  tea:        { name:'SWEET TEA',       drink:true, col:'#ffd23a', notes:[784, 988, 1175] },
-  chips:      { name:'GAS STATION CHIPS', pts:150,  col:'#ffd23a', notes:[659, 784, 659] },
-  taco:       { name:'TACO',            pts:250,    col:'#ffd23a', notes:[659, 523, 880] },
-  peanuts:    { name:'BOILED PEANUTS',  pts:200,    col:'#e8c89a', notes:[523, 659, 880] },
-  softserve:  { name:'SOFT SERVE',      pts:250,    col:'#fff4e0', notes:[880, 1047, 1319] },
-  snapper:    { name:'BLACKENED SNAPPER', pts:300,  col:'#ff8a7a', notes:[659, 523, 880] },
-  grouper:    { name:'GROUPER SANDWICH', pts:300,   col:'#ffd23a', notes:[587, 784, 988] },
-  mullet:     { name:'MULLET',          pts:250,    col:'#cfe9ef', notes:[659, 523, 880] },
-  waffle:     { name:'WAFFLES',         pts:200,    col:'#ffd23a', notes:[659, 784, 659] }
+  ipa:        { name:'COLD IPA',        col:'#ffd23a', notes:[784, 988, 1175] },
+  ale:        { name:'AMBER ALE',       col:'#ffb066', notes:[698, 880, 1047] },
+  taco:       { name:'TACO',            col:'#ffd23a', notes:[659, 523, 880] },
+  peanuts:    { name:'BOILED PEANUTS',  col:'#e8c89a', notes:[523, 659, 880] },
+  softserve:  { name:'SOFT SERVE',      col:'#fff4e0', notes:[880, 1047, 1319] },
+  bushwacker: { name:'BUSHWACKER',      col:'#f2dcb8', notes:[659, 880, 1175] },
+  snapper:    { name:'BLACKENED SNAPPER', col:'#ff8a7a', notes:[659, 523, 880] },
+  mullet:     { name:'MULLET',          col:'#cfe9ef', notes:[659, 523, 880], pts:250 },   // shelved streets
+  waffle:     { name:'WAFFLES',         col:'#ffd23a', notes:[659, 784, 659], pts:200 }
 };
 
 // Extra shapes the shared primitives don't have: open tube (labels), tapered cup, half sphere, half disc.
@@ -59,12 +54,6 @@ const BUILD = {
     add('round', '#e8b020', .085, .05, .085, 0, .43, 0, g); add('tube', label('ale', '#f2e6c4', '#8a2a1a', 'ALE', stripes('#8a2a1a', [1, 28])), .195, .26, .195, 0, -.14, 0, g);
     add('tube', '#e8b020', .075, .06, .075, 0, .33, 0, g);
   },
-  // crinkled snack bag from the food mart
-  chips(g){
-    mk('box', '#e02a2a', .5, .56, .2, 0, 0, 0, g); mk('box', '#f2c21a', .52, .06, .05, 0, .31, 0, g); mk('box', '#f2c21a', .52, .06, .05, 0, -.31, 0, g);
-    const k = label('chips', '#f2c21a', '#b01a1a', 'CHIPS', null, true); for (const s of [-1, 1]) mk('box', k, .46, .2, .02, 0, .05, s * .105, g).rotation.y = s < 0 ? Math.PI : 0;
-    for (const s of [-1, 1]) for (const x of [-.12, 0, .13]) mk('cyl', '#f0d070', .06, .015, .045, x, -.15, s * .108, g).rotation.x = Math.PI / 2;
-  },
   // hard shell, meat, lettuce, tomato, cheese
   taco(g){
     const t = new THREE.Group(); t.rotation.z = .12; g.add(t);
@@ -88,12 +77,6 @@ const BUILD = {
     let y = .1; for (const [r, h] of [[.24, .1], [.2, .09], [.155, .085], [.11, .08]]){ add('round', '#fff8ea', r, h, r, 0, y, 0, g).rotation.y = y * 9; add('round', '#e9dfc8', r * .8, .02, r * .8, 0, y + h / 2, 0, g); y += h + .012; }
     mk('cone', '#fff8ea', .07, .16, .07, .02, y + .04, 0, g).rotation.z = -.35;
   },
-  // gas station frozen drink: blue and red in a clear cup, dome lid, straw
-  slush(g){
-    add('cup', '#2f8cf0', .22, .26, .22, 0, .06, 0, g); add('cup', '#e8343c', .16, .26, .16, 0, -.2, 0, g).scale.set(.16, .26, .16);
-    add('tube', '#f4f6fa', .225, .04, .225, 0, .19, 0, g); add('dome', '#dff0ff', .21, .16, .21, 0, .2, 0, g);
-    add('round', '#e8343c', .028, .5, .028, .05, .42, 0, g).rotation.z = -.14; add('tube', label('slush', '#ffffff', '#1a4ac0', 'SLUSH'), .2, .13, .2, 0, -.03, 0, g);
-  },
   // frozen bushwacker: creamy, dark rum floater, whipped top, cherry, straw
   bushwacker(g){
     add('cup', '#d9b98c', .22, .5, .22, 0, -.1, 0, g); add('tube', '#5a2e14', .222, .08, .222, 0, .1, 0, g); add('tube', '#f6ead2', .2, .05, .2, 0, -.2, 0, g).scale.set(.185, .05, .185);
@@ -115,22 +98,7 @@ const BUILD = {
       for (const [x, z] of [[-.3, -.2], [-.36, .16]]) mk('ico', '#3f9a3a', .05, .03, .05, x, .03, z, p);
     }
   },
-  // fried grouper sandwich: the fillet hangs out of the bun
-  grouper(g){
-    add('round', '#d9a252', .3, .1, .3, 0, -.2, 0, g); add('round', '#58b040', .35, .035, .35, 0, -.13, 0, g); for (let i = 0; i < 6; i++) mk('ico', '#6cc84a', .08, .04, .08, Math.cos(i * 1.05) * .33, -.13, Math.sin(i * 1.05) * .33, g);
-    mk('box', '#d08a2a', .84, .1, .36, 0, -.05, 0, g).rotation.y = .3; mk('box', '#e2a544', .78, .04, .3, 0, .0, 0, g).rotation.y = .3; mk('box', '#f6efe0', .08, .09, .3, .4, -.05, -.12, g).rotation.y = .3;
-    add('round', '#e0342a', .27, .04, .27, 0, .04, 0, g); add('round', '#f8f4e6', .25, .025, .25, 0, .075, 0, g);
-    add('dome', '#d9a252', .31, .22, .31, 0, .09, 0, g); add('round', '#c48c40', .31, .03, .31, 0, .09, 0, g);
-    for (const [x, z] of [[0, 0], [.12, .08], [-.1, .1], [-.08, -.12], [.13, -.09]]) mk('box', '#fff4d0', .03, .015, .05, x, .3 - (x * x + z * z) * 2.2, z, g).rotation.y = x * 20;
-  },
-  // can in a beach koozie
-  beer(g){
-    add('round', '#c9ccd2', .2, .62, .2, 0, 0, 0, g); add('round', '#e4e6ea', .165, .05, .165, 0, .33, 0, g); add('round', '#9a9da4', .145, .02, .145, 0, .365, 0, g); mk('box', '#c9ccd2', .07, .02, .11, 0, .38, .03, g);
-    add('tube', label('beer', '#18a8a0', '#ffffff', 'BEER', (c, w, h) => { c.fillStyle = '#ffd23a'; for (const x of [4, 68]){ c.beginPath(); c.arc(x + 60, 4, 7, 0, 7); c.fill(); } c.fillStyle = '#f2e2b0'; c.fillRect(0, h - 5, w, 5); }), .225, .44, .225, 0, -.08, 0, g);
-    add('round', '#18a8a0', .225, .03, .225, 0, -.31, 0, g); mk('prism', '#8fd040', .1, .09, .05, .1, .4, -.02, g).rotation.z = .5;
-  },
   // kept for the shelved streets (Gadsden, Bayview)
-  tea(g){ mk('cyl', '#eef6f6', .22, .5, .22, 0, 0, 0, g); mk('cyl', '#a8642a', .19, .36, .19, 0, -.05, 0, g); mk('cyl', '#ff3b3b', .03, .5, .03, .08, .4, 0, g); },
   mullet(g){ mk('ico', '#8c96a0', .5, .16, .16, 0, 0, 0, g); mk('cone', '#6f7983', .14, .25, .05, .55, 0, 0, g).rotation.z = Math.PI / 2; },
   waffle(g){ mk('cyl', '#e0a83a', .32, .08, .32, 0, 0, 0, g).rotation.x = Math.PI / 2; mk('box', '#b07820', .5, .04, .04, 0, .1, .06, g); mk('box', '#b07820', .5, .04, .04, 0, -.1, .06, g); }
 };

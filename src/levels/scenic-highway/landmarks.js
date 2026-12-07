@@ -9,7 +9,7 @@ import { P, seg, fr, strip, TX, tex, defMat, signMat, withOffset } from '../12th
 import { C, lotFrame, car, sign, shopBlock, lot, roof, win, fenceRun } from '../12th-avenue/buildings.js';
 import { liveOak, uprooted, crape, sabal, shrub, backdrop } from '../12th-avenue/flora.js';
 import { sAt } from './route.js';
-import { R, SH, groundY, patch, sideRoad, guardrail, roadFence } from './terrain.js';
+import { R, SH, groundY, patch, sideRoad, guardrail, roadFence, band } from './terrain.js';
 import { F, sea, slash, scrub, reeds, datePalm, warn, billboard, veg } from './zones.js';
 
 const W1 = () => C.E.walk1;
@@ -259,26 +259,29 @@ export function interchange(){
   const drop = -groundY(o, 0);
   // the overpass deck: slab, tan parapets with green rails, lamp posts, piers in the median and at the shoulders
   strip(R.ov0 - 2, R.ov1 + 2, -(rh + SH), -rh, .1, '#d8d6cc'); strip(R.ov0 - 2, R.ov1 + 2, rh, rh + SH, .1, '#d8d6cc');
-  for (let s = R.ov0 - 2; s < R.ov1 + 2; s += 3){ const p = pitch(s), dy = Math.tan(p) * 1.5; deck(s, 0); P('box', '#b8b4a4', 0, -.7 + dy, -1.5, 2 * (rh + SH) + .8, 1.3, 3.04, p); for (const sd of [-1, 1]){ P('box', '#cdbd8c', sd * (rh + SH + .1), .5 + dy, -1.5, .45, 1, 3.04, p); P('box', 'railg', sd * (rh + SH + .1), 1.32 + dy, -1.5, .05, .64, 3.04, p); } }
-  // the approach fills carry the same parapet down to grade
-  for (const [s0, s1] of [[R.ramp0 + 30, R.ov0 - 2], [R.ov1 + 2, R.ramp1 - 40]]) for (let s = s0; s < s1; s += 3){ const p = pitch(s), dy = Math.tan(p) * 1.5; fr(s, 0); for (const sd of [-1, 1]) P('box', '#cdbd8c', sd * (rh + SH - .2), .45 + dy, -1.5, .4, .9, 3.04, p); }
+  for (let s = R.ov0 - 2; s < R.ov1 + 2; s += 3){ const p = pitch(s), dy = Math.tan(p) * 1.5; deck(s, 0); P('box', '#b8b4a4', 0, -.7 + dy, -1.5, 2 * (rh + SH) + .8, 1.3, 3.04, p); for (const sd of [-1, 1]){ P('box', '#cdbd8c', sd * (rh + SH + .1), .32 + dy, -1.5, .45, .64, 3.04, p); P('box', 'railg', sd * (rh + SH + .1), .96 + dy, -1.5, .05, .64, 3.04, p); } }
+  // the approach fills: plain guardrail, low enough to see the interstate and ramps from the saddle
+  for (const [s0, s1] of [[R.ramp0 + 26, R.ov0 - 2], [R.ov1 + 2, R.ramp1 - 36]]) for (const sd of [-1, 1]) guardrail(s0, s1, sd * (rh + SH - .1), 0);
   for (const v of [-22, 0, 22]){ deck(o + v, 0); for (const x of [-5, 0, 5]) P('cyl', '#b8b4a4', x, -1.3 - (drop - 1.3) / 2, 0, .55, drop - 1.3, .55); P('box', '#a8a494', 0, -1.7, 0, 2 * rh + 3, .8, 1.3); }
   for (const [v, sd] of [[-24, 1], [0, -1], [24, 1]]){ deck(o + v, sd * (rh + SH + .1)); const bent = dmg && v === 0 ? .35 : 0; P('cyl', '#9ea2a6', 0, 5, 0, .11, 9, .11, 0, 0, sd * bent); P('box', '#9ea2a6', -sd * (1.1 + bent * 3), 9.4 - bent * 2, 0, 2.4, .1, .14, 0, 0, sd * bent); P('box', '#c8ccd0', -sd * (2.2 + bent * 3), 9.3 - bent * 2.6, 0, .7, .14, .3); }
   // the interstate: two carriageways with a grass median, striped, running west under the deck and east to the bay
   for (const [v0, v1] of lanes){ patch(o, -1, rh, LW, v0, v1, 'asph', .06); patch(o, 1, rh, RW, v0, v1, 'asph', .06); patch(o, 1, -rh, rh, v0, v1, 'asph', .06);
     for (const [v, c] of [[v0 + .5, '#d8b23a'], [v1 - .5, '#e2e2da']]){ fr(o + (v0 < 0 ? v : v0 + v1 - v), 0); P('box', c, (RW - LW) / 2, .1, 0, LW + RW, .01, .14); }
     for (let x = -LW + 4; x < RW; x += 10){ fr(o + (v0 + v1) / 2, x); P('box', '#e2e2da', 0, .1, 0, 3.2, .01, .13); } }
-  // ramps: curving bands of asphalt from the two signals down to the lanes
-  const ramp = (s0, v1, sd) => { for (let t = 0; t <= 1; t += .035){ const x = rh + 2 + t * t * 74, s = s0 + (o + v1 - s0) * (1 - (1 - t) * (1 - t)); fr(s, sd * x); P('disc', '#5a5c63', 0, .07, 0, 4.2, 1, 4.2); } };
+  // ramps: one continuous band of asphalt each, with white edge lines, curving from the two signals down to the lanes
+  const ramp = (s0, v1, sd) => { const pts = []; for (let i = 0; i <= 26; i++){ const u = i / 26; pts.push([s0 + (o + v1 - s0) * (1 - (1 - u) * (1 - u)), sd * (rh - .6 + u * u * 76)]); } band(pts, -3.6, 3.6, .05); const far = pts.slice(7); band(far, -3.4, -3.25, .07, '#e2e2da'); band(far, 3.25, 3.4, .07, '#e2e2da'); };
   const sS = sAt(7.122), sN = sAt(7.362);
   for (const sd of [-1, 1]){ ramp(sS + 4, -11.5, sd); ramp(sN - 4, 11.5, sd); }
   signals(sS, 5, 'SCENIC HWY'); signals(sN, 5, 'SCENIC HWY');
   for (const [s, sd] of [[sS - 9, 1], [sN + 9, -1]]){ fr(s, sd * (rh + SH + 1.2)); P('cyl', '#9ea2a6', 0, 1.3, 0, .04, 2.6, .04); P('box', 'i10', 0, 2.4, 0, .8, .8, .03); P('box', sign(sd > 0 ? 'EAST  >' : '<  WEST', '#f2f2ee', '#111111', 'bold 28px Arial, sans-serif'), 0, 1.7, 0, .8, .32, .03); }
   fr(sS - 30, rh + SH + 1.4); for (const k of [-1.3, 1.3]) P('cyl', '#7a7e82', k, 1.8, 0, .07, 3.6, .07); P('box', 'guide', 0, 3.2, 0, 3.6, 1.5, .06, 0, 0, dmg ? .06 : 0);
+  // concrete median barrier down the middle, and tall high-mast lights in the four quadrants (they stand well above the deck)
+  for (let x = -LW + 2; x < RW; x += 3){ if (Math.abs(x) < rh + 1) continue; fr(o, x); P('box', '#b8b4a8', 0, .45, 0, 3.04, .9, .5); }
+  for (const [v, x] of [[-34, -52], [34, -58], [-34, 50], [36, 56]]){ fr(o + v, x); P('cyl', '#8f9396', 0, 12, 0, .28, 24, .28); P('cyl', '#6a6e72', 0, 24.2, 0, 1.5, .25, 1.5); for (let k = 0; k < 6; k++){ const a2 = k / 6 * 6.283; P('box', '#e8e8e2', Math.cos(a2) * 1.5, 24, Math.sin(a2) * 1.5, .5, .25, .5); } }
+  for (const [v, x, ry, tk] of [[-14, -62, 0, false], [-8, -78, .1, true], [-15, 24, 0, false], [8, -24, Math.PI, false], [14, -70, Math.PI, true], [9, 38, Math.PI + .3, false], [15, 70, Math.PI, false]]){ fr(o + v, x); car(0, 0, Math.PI / 2 + ry, undefined, tk); }
   // I-10 east is shut: barricades and barrels across the lanes, a jackknifed semi, a few abandoned cars
   fr(o - 11.5, 62); barricade(0, -2.6, 0, 'closed'); barricade(0, 2.6, 0); for (const z of [-6.4, 6.4]) barrel(0, z); barrel(-3, 5, 1);
   fr(o + 11.5, -46, 0, .5); P('box', '#e8e8e6', 0, 2.2, 0, 2.6, 2.9, 12); P('box', '#2a2a2c', 0, .9, 0, 2.4, .4, 12); P('box', '#8a1e22', 1.6, 1.7, -8, 2.5, 2.8, 3, 0, .9, 0); for (const z of [-4, 4, 5]) for (const x of [-1.2, 1.2]) P('cyl', '#1a1a1a', x, .5, z, .5, .35, .5, 0, 0, Math.PI / 2);
-  fr(o - 11.5, -30); car(0, 0, Math.PI / 2, '#6a6e74'); fr(o - 9, 30); car(0, 0, Math.PI / 2 + .4, '#e8e8e6', true);
   // the bay bridge: low trestle spans out over the water; the surge knocked a run of eastbound spans off their caps
   const y0 = (x, v) => -groundY(o + v, x) - drop;                 // lifts a frame back up to interstate grade
   for (const [v0, v1] of lanes){ const v = (v0 + v1) / 2, eb = v < 0;

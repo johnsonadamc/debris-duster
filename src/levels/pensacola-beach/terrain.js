@@ -46,7 +46,7 @@ export function terrainTextures(){
   };
   return PT;
 }
-const SANDC = new THREE.Color('#f6f3e9'), GRASS = [new THREE.Color('#8d9a55'), new THREE.Color('#a39a62'), new THREE.Color('#7c9150')], SHLD = new THREE.Color('#ece7d8'), BEACH = new THREE.Color('#fbfaf4'), WET = new THREE.Color('#d2cab2'), BED = new THREE.Color('#58b8ae'), BED2 = new THREE.Color('#3f7f9a');
+const SANDC = new THREE.Color('#f6f3e9'), GRASS = [new THREE.Color('#84a04e'), new THREE.Color('#a09c5c'), new THREE.Color('#739848')], SHLD = new THREE.Color('#ece7d8'), BEACH = new THREE.Color('#fbfaf4'), WET = new THREE.Color('#d2cab2'), BED = new THREE.Color('#58b8ae'), BED2 = new THREE.Color('#3f7f9a');
 const _c = new THREE.Color();
 export function buildTerrain(){
   const T = W.T, step = 2, LG = W.LG; terrainTextures();
@@ -64,8 +64,10 @@ export function buildTerrain(){
       }
       // shallows and the surf line, just above the water
       const q = sh.length / 3; for (const o of [_o[7] - 1.5, _o[7] + 46]) sh.push(tp.x + tr.x * sd * o, .06, tp.z + tr.z * sd * o);
-      const sw = Math.sin(s * .19 + sd) * 1.2; for (const o of [_o[7] - 2.4 + sw, _o[7] - .4 + sw]) fo.push(tp.x + tr.x * sd * o, .1, tp.z + tr.z * sd * o);
-      if (i + step <= T.N){ const t = sd > 0 ? [q, q + 1, q + 2, q + 1, q + 3, q + 2] : [q, q + 2, q + 1, q + 1, q + 2, q + 3]; shI.push(...t); foI.push(...t); }
+      // foam: the swash line, and on the Gulf side two lines of breakers further out
+      const sw = Math.sin(s * .19 + sd) * 1.2, lines = sd < 0 ? [[-2.4 + sw, -.4 + sw], [7 + Math.sin(s * .07) * 2.5, 8.3 + Math.sin(s * .07) * 2.5], [17 + Math.cos(s * .05) * 3, 17.9 + Math.cos(s * .05) * 3]] : [[-1.6 + sw * .4, -.6 + sw * .4]];
+      const fq = fo.length / 3; for (const [o0, o1] of lines) for (const o of [_o[7] + o0, _o[7] + o1]) fo.push(tp.x + tr.x * sd * o, .1, tp.z + tr.z * sd * o);
+      if (i + step <= T.N){ const quad = (q, n) => sd > 0 ? [q, q + 1, q + n, q + 1, q + n + 1, q + n] : [q, q + n, q + 1, q + 1, q + n, q + n + 1]; shI.push(...quad(q, 2)); lines.forEach((_, k) => { if (k === 0 || Math.sin(s * .045 + k * 2) > -.2) foI.push(...quad(fq + k * 2, lines.length * 2)); }); }
     }
     for (let r = 0; r < rows.length - 1; r++) for (let k = 0; k < NP - 1; k++){
       const a = rows[r] + k, b = rows[r + 1] + k;
@@ -91,6 +93,10 @@ export function buildRoad(){
   strip(a, b, -rh + .3, -rh + .42, .013, '#e2e2da'); strip(a, b, rh - .42, rh - .3, .013, '#e2e2da');
   for (const sd of [-1, 1]) strip(a, b, sd * rh, sd * (rh + SH), .02, '#f4f1e6', PT.wsand, 1, 4);
   strip(sAt(.16), sAt(2.44), rh + 4.4, rh + 7, -.1, '#ffffff', TX.walk, 1, 4);
+  // zebra crosswalks where the photos show them (resort, towers, gas station, Park West), worn thin
+  for (const m of [.47, 1.2, 1.345, 1.8, 2.395]){ const s = sAt(m); for (let x = -rh + .9; x < rh - .4; x += 1.25){ fr(s, x); P('box', pickA(['#e2e2da', '#d4d4cc', '#c8c8c2']), 0, .014, 0, .62, .012, 3); } for (const sd of [-1, 1]){ fr(s - 4, sd * (rh + 1.2)); P('cyl', '#9ea2a6', 0, 1.2, 0, .035, 2.4, .035); P('box', '#c6e03a', 0, 2.2, 0, .62, .62, .03, 0, 0, Math.PI / 4); } }
+  // the divided start by the Casino Beach lot: a short raised median strip (photo 6), left of the lanes
+  strip(-30, sAt(.05), -rh - 2.2, -rh - .9, .1, '#b9b6a8');
 }
 const MAT = {};
 // A flat patch of ground in the lot frame on side sd: from offset xa to xb, v0..v1 along the road (forward +).

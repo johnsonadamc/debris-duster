@@ -28,6 +28,7 @@ export default {
     for (const d of [0, 7, 14]) out.push(['softserve', sAt(7.085) + 32 + d, x]);
     return out;
   },
+  brag:'The bluffs are clear.',
   learn:'LIMBS AND JUNK IN ONE PILE? NO FLAG, RIDE PAST IT. KEEP RIGHT FOR TRUCKS.',
   scenery: buildScenic,
   pileOk: p => !NOPILE.some(([a, b, sd]) => p.s > a && p.s < b && (!sd || sd === p.side)),

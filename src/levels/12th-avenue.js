@@ -23,6 +23,7 @@ export default {
     return out;
   },
   how:true, examples:['LIMBS, PALM FRONDS', 'FENCE, DRYWALL, AWNINGS'],
+  brag:'East Hill is looking better.',
   learn:'STEER AROUND EVERYTHING ELSE IN THE ROAD.',
   scenery: buildTwelfth,
   pileOk: p => !inX(XS, p.s, 3),

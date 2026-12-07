@@ -29,6 +29,7 @@ export default {
     out.push(['beer', sAt(7.4), -x], ['beer', sAt(8.1), x]);
     return out;
   },
+  brag:'Rode the island all the way to Fort Pickens.',
   learn:'RIDE TO THE FORT. SAND AND WATER ON THE ROAD. KEEP RIGHT.',
   scenery: buildBeach,
   pileOk: p => !NOPILE.some(([a, b, sd]) => p.s > a && p.s < b && (!sd || sd === p.side)),

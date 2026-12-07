@@ -86,7 +86,7 @@ for (let i = 0; i < levels; i++){
   const said = await page.evaluate(() => document.querySelector('#ov .shout').textContent), still = await page.evaluate(() => window.__dd.st);
   await page.screenshot({ path: 'test-results/cleared.png' });
   const un = await page.evaluate(() => [window.__dd.G.unlocked, +localStorage.getItem('dd3_unlock')]);
-  const ok = sh.buttons === 2 && un[0] === 4 && un[1] === 4 && /Pensacola Pickup/.test(sh.text) && /\d points/.test(sh.text) && sh.card.length > 20000 && /COPIED|SELECT AND COPY/.test(said) && still === 'clear';
+  const ok = sh.buttons === 2 && un[0] === 4 && un[1] === 4 && /Pensacola Pickup/.test(sh.text) && /\d points/.test(sh.text) && /debris pile/.test(sh.text) && !/tires/i.test(sh.text) && sh.card.length > 20000 && /COPIED|SELECT AND COPY/.test(said) && still === 'clear';
   if (!ok) failed = true;
   console.log(`${ok ? 'ok  ' : 'FAIL'} score sharing: ${sh.buttons} buttons, card ${Math.round(sh.card.length * .75 / 1024)} KB, copy says "${said}", text "${sh.text.replace(/\n/g, ' ')}"`);
 }

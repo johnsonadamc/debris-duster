@@ -65,9 +65,11 @@ for (let i = 0; i < levels; i++){
   // Debris trucks: a street that lists a parked truck must have built it, with no pile hidden on the curb behind it.
   const trucks = await page.evaluate(() => { const { W } = window.__dd, want = (W.level.trucks || []).filter(d => d.t === 'load').length, got = W.haz.filter(h => h.t === 'grapple');
     return { want, got: got.length, hidden: W.piles.filter(p => got.some(h => Math.abs(p.s - h.s) < h.d / 2 && Math.sign(h.x) === p.side)).length }; });
-  const ok = st === 'play' && after.ps > before + 3 && after.piles > 0 && trucks.got === trucks.want && !trucks.hidden;
+  // Food and drink: every pickup on the street has a model, and every hand-placed one (level.treats) was built.
+  const food = await page.evaluate(() => { const { W } = window.__dd; return { n: W.pups.length, empty: W.pups.filter(u => !u.m || !u.m.children.length).length, want: W.level.treats ? W.level.treats().length : 0, got: W.pups.filter(u => u.fixed).length }; });
+  const ok = st === 'play' && after.ps > before + 3 && after.piles > 0 && trucks.got === trucks.want && !trucks.hidden && food.n > 0 && !food.empty && food.got === food.want;
   if (!ok) failed = true;
-  console.log(`${ok ? 'ok  ' : 'FAIL'} ${after.name}: state ${st} -> ${after.st}, moved ${(after.ps - before).toFixed(1)} m, ${after.piles} piles`);
+  console.log(`${ok ? 'ok  ' : 'FAIL'} ${after.name}: state ${st} -> ${after.st}, moved ${(after.ps - before).toFixed(1)} m, ${after.piles} piles, ${food.n} pickups (${food.got} of ${food.want} placed by a landmark)`);
 }
 // Score sharing: finish the last street for real, then check the buttons, the text, the picture and COPY.
 {

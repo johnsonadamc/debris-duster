@@ -16,7 +16,7 @@
 //   sky, fog, hemi, sun lighting: fog [color, near, far]; hemi [sky, ground, intensity]; sun [color, intensity]
 //   piles, haz          weighted tables of pile / hazard types
 //   pg, hg              [min, max] gap between piles / hazards along the track
-//   singers, joggers    NPC counts; pups: power-up pool
+//   singers, joggers    NPC counts; pups: pickup pool placed at random (battery, jet, and food and drink from entities/treats.js)
 //   how                 true = the intro card starts with the how-to line (white arrow over the next pile); street 1 only
 //   examples            per flag in `flags` order, a few pile names shown under the flag on the intro card (street 1)
 //   brag                one short local line that opens the shared score text when this street is cleared (ui/share.js)
@@ -26,6 +26,7 @@
 //   scenery()           builds the streetside world itself; replaces the default road surface, ground, curbs, houses, oaks, poles and street sign
 //   tick(dt)            called every frame (all states) while this level is loaded
 //   pileOk(p)           return false to drop a generated debris pile (e.g. one landing in an intersection)
+//   treats()            food and drink placed by hand, [[type, s, x], ...] (types in entities/treats.js); called after scenery(), put them by the matching landmark
 //   shadows             sun casts shadows (the level positions W.sun around the rider in tick)
 import twelfthAvenue from './12th-avenue.js';
 import scenicHighway from './scenic-highway.js';

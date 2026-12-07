@@ -8,6 +8,7 @@ import { W, G } from '../state.js';
 import { at, tp, tf } from '../world/track.js';
 import { trackPoints } from './pensacola-beach/route.js';
 import { buildBeach, NOPILE, showChunks } from './pensacola-beach/build.js';
+import { sAt } from './pensacola-beach/route.js';
 import { tickSky, HORIZON } from './12th-avenue/sky.js';
 
 // Late-morning sun from the south (the Gulf side), high: the towers on the sound side face it, as in the photos.
@@ -18,7 +19,16 @@ export default {
   sky:'#9cc0e0', fog:[HORIZON, 120, 520], hemi:['#eef4f8', '#e8e2cc', 1.6], sun:['#fffaf0', 2.5],
   piles:{fronds:3,limbs:2,shrubs:1,logs:1,fence:3,drywall:2,roofing:2,furniture:2,fridge:1,washer:1,awning:1,trunk:2,mixed:2}, haz:{limb:1,puddle:2,flood:2,washout:3,nails:1,crew:1,flagger:1,truck:1},
   events:[{t:'squall', at:.55}], trucks:[{t:'load', at:.3, side:1}, {t:'oncoming', at:.5}, {t:'oncoming', at:.82}], pg:[26,40], hg:[38,58], singers:0, joggers:0,
-  pups:['tea','battery','jet','mullet','mullet'],
+  pups:['beer','battery','jet','snapper','grouper'],
+  // chips at the food mart, bushwackers and fish at PEG LEG'S OYSTER BAR (both on the right), a beach beer at Langdon Beach and the campground
+  treats(){
+    const x = W.rh - 1.5, out = [];
+    for (const d of [-5, 2]) out.push(['chips', sAt(1.36) + d, x]);
+    for (const d of [-10, -3, 4]) out.push(['bushwacker', sAt(1.42) + 2 + d, x]);
+    out.push(['snapper', sAt(1.42) + 14, x], ['grouper', sAt(1.42) + 21, x]);
+    out.push(['beer', sAt(7.4), -x], ['beer', sAt(8.1), x]);
+    return out;
+  },
   brag:'Rode the island all the way to Fort Pickens.',
   learn:'RIDE TO THE FORT. SAND AND WATER ON THE ROAD. KEEP RIGHT.',
   scenery: buildBeach,

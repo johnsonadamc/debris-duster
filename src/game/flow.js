@@ -16,9 +16,10 @@ import { resetEvents, flagLanded } from './events.js';
 export function setSt(s){ G.st = s; G.stTime = 0; overlay(); }
 export const mult = () => Math.min(5, 1 + Math.floor(G.combo / 3));
 // A run starts on street `i` (0 from the title; the street picker can start later). G.run records it for the share card.
-export function startGame(i = 0){ G.score = 0; G.tires = 3; G.best = 0; G.run = {from:i, streets:[]}; startLevel(i); }
+export function startGame(i = 0){ G.score = 0; G.tires = 3; G.best = 0; G.run = {from:i, streets:[], explored:G.explore}; startLevel(i); }
 export function startLevel(i){ buildLevel(i); G.ps = 4; G.px = 0; G.ph = 0; G.pv = W.level.speed * .5; G.comp = 0; G.combo = 0; G.inv = 0; G.diamond = 0; G.battery = 100; G.stats = {ok:0, bad:0, miss:0}; G.tutShown = false; G.jetT = -1; resetEvents(); setButtons(); hud(); setSt('intro'); snapCam(); jingle([523, 659, 784, 1047], .12); }
-export function saveHi(){ if (G.score > G.hi){ G.hi = G.score; try { localStorage.setItem('dd3_hi', G.hi); } catch (e) {} } }
+// Explore mode has no crashes or complaints, so a run that used it at any point never sets the high score (Adam).
+export function saveHi(){ if (G.explore || G.run.explored) return; if (G.score > G.hi){ G.hi = G.score; try { localStorage.setItem('dd3_hi', G.hi); } catch (e) {} } }
 export function gameOver(why){ G.report = {why}; saveHi(); setSt('over'); jingle([392, 330, 262, 196], .18); }
 // The pile currently marked for flagging: nearest unflagged pile from 1 m behind to 24 m ahead.
 export function target(){ let b = null, bd = 1e9; for (const p of W.piles){ if (p.tg || p.done) continue; const d = p.s - G.ps; if (d < -1 || d > 24) continue; if (d < bd){ bd = d; b = p; } } return b; }

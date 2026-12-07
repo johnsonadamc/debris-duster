@@ -67,7 +67,7 @@ export function scoreCard(){
 function toBlob(dataUrl){ const [h, b] = dataUrl.split(','), s = atob(b), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return new Blob([a], {type:h.match(/:(.*?);/)[1]}); }
 
 // ----- the buttons -----
-export const shareRow = () => G.explore ? '' : `<div class="sh"><button class="mb" data-share>SHARE</button><button class="mb" data-copy>COPY</button></div><div class="shout" data-keep></div>`;
+export const shareRow = () => G.explore || G.run.explored ? '<p class="dim">EXPLORE MODE: SCORE NOT COUNTED</p>' : `<div class="sh"><button class="mb" data-share>SHARE</button><button class="mb" data-copy>COPY</button></div><div class="shout" data-keep></div>`;
 const out = () => document.querySelector('#ov .shout');
 function say(html){ const o = out(); if (o) o.innerHTML = html; }
 // Fallback when there is no share sheet: put the picture on the card.

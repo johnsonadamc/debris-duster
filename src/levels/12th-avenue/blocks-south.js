@@ -3,7 +3,7 @@
 import { rng, rr, pickA } from '../../rng.js';
 import { P, seg, fr } from './kit.js';
 import { quad, texMat } from './street.js';
-import { C, lotFrame, house, roof, win, winsFront, shopBlock, lot, car, sign, resLot, fenceRun, monument, STYLE, drive } from './buildings.js';
+import { C, lotFrame, house, roof, win, winsFront, shopBlock, lot, car, sign, resLot, fenceRun, monument, STYLE, drive, schoolBus } from './buildings.js';
 import { liveOak, crape, sabal, magnolia, pine, cedar, shrub, hedge } from './flora.js';
 
 const mid = (a, b) => (a + b) / 2;
@@ -139,7 +139,7 @@ export const SOUTH = {
     win(x0 - 3, 7.2, 0, -1, 0, '#f2efe4', 2.4, 2.4); P('cyl', '#f2efe4', x0 - 3.05, 8.4, 0, 1.25, .06, 1.25, 0, 0, Math.PI / 2); P('box', 'glass', x0 - 3.05, 1.6, 0, .05, 2.6, 4);
     P('box', sign('N.B. COOK ELEMENTARY', tan, '#1f3d6e', 'bold 16px Arial, sans-serif'), x0 - 3.06, 4.2, 0, .03, .7, 7);
     lotFrame(s, sd, W1() + 7); P('cyl', '#c8ccd0', 0, 5, -9, .07, 10, .07); P('box', '#2a4a8a', 0, 9.3, -9.7, .02, .9, 1.4);
-    lotFrame(s, sd, W1() + 20); for (let k = 0; k < 4; k++){ const z = -w * .35 + k * 11.5; P('box', '#e8b020', 0, 1.6, z, 2.5, 2.6, 10.5); P('box', 'glass', -1.27, 2.1, z, .04, .8, 9); P('box', 'glass', 1.27, 2.1, z, .04, .8, 9); P('box', '#1a1a1a', 0, .4, z, 2.52, .3, 10.6); P('box', sign('SCHOOL BUS', '#e8b020', '#1a1a1a', 'bold 20px Arial, sans-serif'), -1.28, 2.75, z, .02, .3, 3); for (const zz of [-3.4, 3.4]) for (const xx of [-1.1, 1.1]) P('cyl', '#1a1a1a', xx, .5, z + zz, .5, .3, .5, 0, 0, Math.PI / 2); }
+    lotFrame(s, sd, W1() + 20); for (let k = 0; k < 4; k++) schoolBus(0, -w * .35 + k * 11.5);
     lotFrame(s, sd, W1() + 1); hedge(0, -w / 2 + 6, w / 2 - 2, 1, 1.2); for (let z = -w / 2 + 10; z < w / 2; z += 16){ lotFrame(s + z, sd, W1() + 2.4); P('cyl', '#9ea2a6', 0, 2.4, 0, .06, 4.8, .06); P('cyl', '#e8e8e4', 0, 4.9, 0, .45, .14, .45); }
     // curved bus loop at the Lloyd corner
     quad(a + 5, sd * C.rh, sd * (W1() + 4), -3, 3, .086, texMat('asph'), 6); lotFrame(a + 5, sd, W1() + 6); P('box', '#9ea2a6', 0, 1.2, 0, .08, 2.4, .08); P('box', sign('BUS ENTRANCE', '#f2f2f2', '#1a1a1a', 'bold 18px Arial, sans-serif'), 0, 2.3, 0, .04, .45, 1.8);

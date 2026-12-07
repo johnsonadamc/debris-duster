@@ -10,6 +10,7 @@ const site = { name: 'site-url', transformIndexHtml: html => html.replaceAll('%S
 
 export default defineConfig({
   base: './',
+  define: { __SITE__: JSON.stringify(host ? host.replace(/\/?$/, '/') : '') },   // the link in shared scores (ui/share.js)
   plugins: [site, viteSingleFile()],
   build: { target: 'es2020', assetsInlineLimit: () => true, chunkSizeWarningLimit: 5000 }
 });

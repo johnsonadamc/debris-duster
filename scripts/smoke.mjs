@@ -3,7 +3,7 @@
 // Playwright is not a project dependency; it must be installed globally (it is in Claude's cloud sandbox).
 import { execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const require = createRequire(import.meta.url);
@@ -38,6 +38,14 @@ const rules = await page.evaluate(() => {
   Object.assign(G, saved); return bad;
 });
 if (rules.length){ failed = true; console.log('FAIL flag rules:\n  ' + rules.join('\n  ')); } else console.log('ok   flag rules: every pile accepts only its own flag');
+// Street unlocks: a fresh visitor can start only street 1; tapping a locked street does nothing.
+{
+  const locked = await page.evaluate(() => document.querySelectorAll('#ov [data-locked]').length), all = await page.evaluate(() => window.__dd.LEVELS.length);
+  await page.dispatchEvent('#ov [data-locked]', 'pointerdown'); await page.waitForTimeout(300);
+  const st = await page.evaluate(() => window.__dd.st), ok = locked === all - 1 && st === 'title';
+  if (!ok) failed = true;
+  console.log(`${ok ? 'ok  ' : 'FAIL'} street unlocks: ${locked} of ${all} locked at first, tapping one leaves state ${st}`);
+}
 const levels = await page.evaluate(() => window.__dd.W.level && document.querySelectorAll('#ov [data-lv]').length);
 for (let i = 0; i < levels; i++){
   await page.evaluate(i => window.__dd.startLevel(i), i);
@@ -60,6 +68,34 @@ for (let i = 0; i < levels; i++){
   const ok = st === 'play' && after.ps > before + 3 && after.piles > 0 && trucks.got === trucks.want && !trucks.hidden;
   if (!ok) failed = true;
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${after.name}: state ${st} -> ${after.st}, moved ${(after.ps - before).toFixed(1)} m, ${after.piles} piles`);
+}
+// Score sharing: finish the last street for real, then check the buttons, the text, the picture and COPY.
+{
+  await page.evaluate(() => { const d = window.__dd; d.G.explore = false; d.G.run = {from:0, streets:[]}; d.startLevel(d.LEVELS.length - 1); });
+  await page.waitForFunction(() => window.__dd.st === 'intro' && window.__dd.G.stTime > .5, null, { timeout: 20000 });
+  await page.keyboard.press('Enter');
+  await page.evaluate(() => { const d = window.__dd; d.G.inv = 99; d.piles.forEach(p => { p.done = true; }); d.G.stats.ok = 9; d.G.stats.miss = 1; d.ps = d.W.T.len - 11; });   // skipped piles would end the shift on complaints
+  await page.waitForFunction(() => window.__dd.st === 'clear', null, { timeout: 30000 });
+  await page.waitForFunction(() => window.__dd.G.stTime > 1.5, null, { timeout: 30000 });   // let the camera catch up with the jump to the finish
+  const sh = await page.evaluate(() => { const s = window.__dd.share; return { buttons: document.querySelectorAll('#ov [data-share], #ov [data-copy]').length, text: s.shareText(), card: s.scoreCard().toDataURL('image/jpeg', .9) }; });
+  writeFileSync('test-results/score-card.jpg', Buffer.from(sh.card.split(',')[1], 'base64'));
+  await page.click('#ov [data-copy]');
+  await page.waitForFunction(() => /COPIED|SELECT AND COPY/.test(document.querySelector('#ov .shout').textContent), null, { timeout: 5000 }).catch(() => {});
+  const said = await page.evaluate(() => document.querySelector('#ov .shout').textContent), still = await page.evaluate(() => window.__dd.st);
+  await page.screenshot({ path: 'test-results/cleared.png' });
+  const un = await page.evaluate(() => [window.__dd.G.unlocked, +localStorage.getItem('dd3_unlock')]);
+  const ok = sh.buttons === 2 && un[0] === 4 && un[1] === 4 && /Pensacola Pickup/.test(sh.text) && /\d points/.test(sh.text) && sh.card.length > 20000 && /COPIED|SELECT AND COPY/.test(said) && still === 'clear';
+  if (!ok) failed = true;
+  console.log(`${ok ? 'ok  ' : 'FAIL'} score sharing: ${sh.buttons} buttons, card ${Math.round(sh.card.length * .75 / 1024)} KB, copy says "${said}", text "${sh.text.replace(/\n/g, ' ')}"`);
+}
+// Explore mode must never count: a run that used it sets no high score and gets no share buttons.
+{
+  const ex = await page.evaluate(() => { const d = window.__dd, G = d.G; G.run = {from:0, streets:[], explored:true}; const hi = G.hi; G.score = hi + 99999; d.advance(); d.G.stTime = 1; return { hi }; });
+  await page.waitForFunction(() => window.__dd.st === 'win', null, { timeout: 5000 }).catch(() => {});
+  const r = await page.evaluate(() => ({ st: window.__dd.st, hi: window.__dd.G.hi, buttons: document.querySelectorAll('#ov [data-share]').length, saved: +localStorage.getItem('dd3_hi') || 0 }));
+  const ok = r.st === 'win' && r.hi === ex.hi && r.saved <= ex.hi && r.buttons === 0;
+  if (!ok) failed = true;
+  console.log(`${ok ? 'ok  ' : 'FAIL'} explore mode: state ${r.st}, high score ${ex.hi} -> ${r.hi}, share buttons ${r.buttons}`);
 }
 await browser.close();
 if (errors.length){ failed = true; console.log('Page errors:\n  ' + errors.join('\n  ')); }

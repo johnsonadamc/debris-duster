@@ -3,13 +3,14 @@
 import { W, G, keys, touch } from './state.js';
 import { au, isMuted, setMuted } from './audio.js';
 import { ov, flagBtns, overlay, hud, crawlBtn } from './ui/hud.js';
-import { throwFlag, advance, setSt, startLevel } from './game/flow.js';
+import { throwFlag, advance, setSt, startGame } from './game/flow.js';
+import { doShare, doCopy } from './ui/share.js';
 
 const $ = id => document.getElementById(id);
 export function flagPress(f){ au(); if (G.st === 'play') throwFlag(f); else advance(); }
 export function cycleCrawl(){ if (!G.explore) return; G.crawl = (G.crawl + 1) % 3; hud(); }
 export function resetLook(){ Object.assign(G.look, {yaw:0, pitch:0, dist:5.4}); }
-export function toggleExplore(){ G.explore = !G.explore; G.crawl = 0; resetLook(); try { localStorage.setItem('dd3_explore', G.explore ? '1' : '0'); } catch (e) {} if (G.st === 'title' || G.st === 'paused') overlay(); hud(); }
+export function toggleExplore(){ G.explore = !G.explore; if (G.explore) G.run.explored = true; G.crawl = 0; resetLook(); try { localStorage.setItem('dd3_explore', G.explore ? '1' : '0'); } catch (e) {} if (G.st !== 'play' && G.st !== 'intro') overlay(); hud(); }
 export function togglePause(){ if (G.st === 'play'){ for (const k in keys) keys[k] = false; touch.left = touch.right = touch.boost = false; setSt('paused'); } else if (G.st === 'paused'){ G.stTime = 1; advance(); } }
 const KF = {a:0, s:1, d:2, '1':0, '2':1, '3':2};
 
@@ -22,7 +23,10 @@ export function initInput(){
     b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('lostpointercapture', off);
   }
   // overlay: street-picker buttons jump to a level, anywhere else advances
-  ov.addEventListener('pointerdown', e => { e.preventDefault(); au(); if (e.target.closest('[data-explore]')){ toggleExplore(); return; } const b = e.target.closest('[data-lv]'); if (b){ G.score = 0; G.tires = 3; G.best = 0; startLevel(+b.dataset.lv); return; } advance(); });
+  ov.addEventListener('pointerdown', e => { if (e.target.closest('.sh,[data-keep]')) return;   // share buttons act on click (the share sheet needs a real click)
+    e.preventDefault(); au(); if (e.target.closest('[data-explore]')){ toggleExplore(); return; } const b = e.target.closest('[data-lv]'); if (b && 'locked' in b.dataset) return;   // locked street: finish the one before it first
+    if (b){ startGame(+b.dataset.lv); return; } advance(); });
+  ov.addEventListener('click', e => { if (e.target.closest('[data-share]')) doShare(); else if (e.target.closest('[data-copy]')) doCopy(); });
   crawlBtn.addEventListener('pointerdown', e => { e.preventDefault(); au(); if (G.st === 'play') cycleCrawl(); else advance(); });
   // explore mode: drag the game screen to look around, wheel to zoom, double-tap to reset
   const scr = $('screen'); let drag = null, lastTap = 0;

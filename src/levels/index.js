@@ -13,6 +13,11 @@
 //   pg, hg              [min, max] gap between piles / hazards along the track
 //   singers, joggers    NPC counts; pups: power-up pool
 //   lines, learn        intro card copy
+// Optional hooks (for streets rebuilt from real imagery, e.g. 12th-avenue.js):
+//   scenery()           builds the streetside world itself; replaces the default road surface, ground, curbs, houses, oaks, poles and street sign
+//   tick(dt)            called every frame (all states) while this level is loaded
+//   pileOk(p)           return false to drop a generated debris pile (e.g. one landing in an intersection)
+//   shadows             sun casts shadows (the level positions W.sun around the rider in tick)
 import twelfthAvenue from './12th-avenue.js';
 import gadsdenStreet from './gadsden-street.js';
 import bayviewPark from './bayview-park.js';

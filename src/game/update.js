@@ -13,6 +13,7 @@ export function update(dt){
   tickBanner(dt);
   G.shake = Math.max(0, G.shake - dt); G.flash = Math.max(0, G.flash - dt * 2.5);
   if (W.waterMesh){ const a = W.waterMesh.geometry.attributes.position; for (let i = 0; i < a.count; i++) a.setZ(i, Math.sin(a.getX(i) * .05 + time * 1.2) * .25 + Math.cos(a.getY(i) * .07 + time) * .25); a.needsUpdate = true; W.waterMesh.geometry.computeVertexNormals(); }
+  if (W.level.tick) W.level.tick(dt);
   for (const sp of W.sparks){ sp.m.visible = Math.random() < .7; sp.m.scale.setScalar(.1 + Math.random() * .25); }
   SPECIAL.amber.emissive.set((time * 4 | 0) % 2 ? '#ff8800' : '#000000');
   for (const u of W.pups) if (!u.got){ place(u.m, u.s, u.x, 1 + Math.sin(time * 3 + u.s) * .2); u.m.rotation.y += time * 2; }

@@ -1,7 +1,7 @@
 // CRT / analog post filter (v2.3: no screen curve; light scanlines, grain, slight color fringe).
 import * as THREE from 'three';
 
-export const rt = new THREE.WebGLRenderTarget(320, 240, {minFilter:THREE.NearestFilter, magFilter:THREE.NearestFilter});
+export const rt = new THREE.WebGLRenderTarget(320, 240, {minFilter:THREE.NearestFilter, magFilter:THREE.NearestFilter, samples:4});
 const FRAG = `
 uniform sampler2D tDiffuse;uniform float uTime;uniform vec2 uLow;uniform vec2 uRes;uniform float uFlash;varying vec2 vUv;
 vec2 curve(vec2 uv){uv=uv*2.-1.;vec2 o=abs(uv.yx)/vec2(5.5,4.5);uv=uv+uv*o*o;return uv*.5+.5;}

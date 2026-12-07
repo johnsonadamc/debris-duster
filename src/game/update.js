@@ -90,7 +90,7 @@ export function update(dt){
     o.fg.position.lerpVectors(o.from, o.to, t); o.fg.position.y += Math.sin(Math.PI * t) * 2.2; o.fg.rotation.y = t < 1 ? time * 14 : 0;
     if (t >= 1){ o.done = true; land(o); }
   }
-  if (!G.tutShown && W.li === 0 && target()){ G.tutShown = true; showBanner(['PILE MARKED! THROW A FLAG:', 'GREEN IF IT GREW, ORANGE IF NOT.'], '#ffd23a', 3.5); }
+  if (!G.tutShown && W.li === 0 && target()){ G.tutShown = true; showBanner(['WHITE ARROW = NEXT PILE. THROW A FLAG:', 'GREEN IF IT GREW, ORANGE IF NOT.'], '#ffd23a', 3.5); }
   for (const p of W.piles){
     if (p.done || p.tg || p.s - G.ps > -7) continue; p.done = true;
     if (p.t === 'mixed'){ G.score += 50; G.stats.ok++; pop('GOOD EYE +50', '#ffd23a', G.ps, G.px, 2); tone(880, .1, 'triangle', 1320, .05); }

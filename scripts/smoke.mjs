@@ -97,6 +97,15 @@ for (let i = 0; i < levels; i++){
   if (!ok) failed = true;
   console.log(`${ok ? 'ok  ' : 'FAIL'} explore mode: state ${r.st}, high score ${ex.hi} -> ${r.hi}, share buttons ${r.buttons}`);
 }
+// Tester shortcut: ?unlock=all opens every street. Reuses the one page (a second page starves software WebGL on CI).
+{
+  await page.evaluate(() => localStorage.removeItem('dd3_unlock'));   // the sharing check above finished a street and saved progress
+  await page.goto(file + '?unlock=all');
+  await page.waitForFunction(() => window.__dd && window.__dd.st === 'title', null, { timeout: 60000 });
+  const n = await page.evaluate(() => document.querySelectorAll('#ov [data-locked]').length);
+  if (n) failed = true;
+  console.log(`${n ? 'FAIL' : 'ok  '} street unlocks: ?unlock=all leaves ${n} locked`);
+}
 await browser.close();
 if (errors.length){ failed = true; console.log('Page errors:\n  ' + errors.join('\n  ')); }
 console.log(failed ? 'SMOKE FAILED' : 'SMOKE PASSED (screenshots in test-results/)');

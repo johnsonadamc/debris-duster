@@ -42,10 +42,13 @@ export let chunks = [];
 
 // Set the frame at track (s, x); face rotates the local frame about y.
 export function fr(s, x, yo = 0, face = 0){
+  if (LIFT) yo += LIFT(s, x);
   frame(s, x, yo, OFF ? 0 : face);
   if (OFF){ FR.multiply(_t4.makeTranslation(OFF[0], 0, OFF[1])); if (face) FR.multiply(_t4.makeRotationY(face)); }
   curChunk = Math.max(0, Math.floor(s / CH));
 }
+// Streets with terrain (Scenic Hwy) set a ground-height function so everything placed with fr() sits on the slope.
+let LIFT = null; export function setLift(f){ LIFT = f; }
 // Run fn with every frame shifted by (x, z) in the track frame (for things past the end of the track).
 let OFF = null; const _t4 = new THREE.Matrix4();
 export function withOffset(x, z, fn){ const o = OFF; OFF = [x, z]; fn(); OFF = o; }

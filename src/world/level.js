@@ -50,10 +50,10 @@ export function buildLevel(i){
     const base = new THREE.Mesh(new THREE.PlaneGeometry(1600, 1600), M('#355f2f')); base.rotation.x = -Math.PI / 2; base.position.set(cx, -.08, cz); LG.add(base);
     if (!custom){ ribbon(-60, -rh - .4, -.02, -.02, '#3f7a3a'); ribbon(rh + .4, 60, -.02, -.02, '#3f7a3a');
       ribbon(-rh - 3.8, -rh - 2.4, .03, .03, '#b9b6a8'); ribbon(rh + 2.4, rh + 3.8, .03, .03, '#b9b6a8'); }
-  } else if (L.kind === 'scenic'){
+  } else if (L.kind === 'scenic'){ if (!custom){
     waterPlane(-3);
     ribbon(rh + .4, 70, -.02, -.02, '#3f7a3a'); ribbon(rh + 2.4, rh + 3.8, .03, .03, '#b9b6a8');
-    ribbon(-rh - 7, -rh - .4, -.02, -.02, '#4a7d3a'); ribbon(-rh - 14, -rh - 7, p => -3.4 - p.y, -.02, '#b49a66');
+    ribbon(-rh - 7, -rh - .4, -.02, -.02, '#4a7d3a'); ribbon(-rh - 14, -rh - 7, p => -3.4 - p.y, -.02, '#b49a66'); }
   } else {
     waterPlane(-1.8);
     at(0); const inner = (tr.x * (cx - tp.x) + tr.z * (cz - tp.z)) > 0 ? 1 : -1;
@@ -74,7 +74,7 @@ export function buildLevel(i){
   if (!custom) ribbon(-rh, rh, 0, 0, '#ffffff', roadMap, L.kind === 'park' ? 4 : 8, .02);
   const curbC = L.kind === 'park' ? '#7c8a5a' : '#a3a3ad';
   if (!custom){ ribbon(-rh - .4, -rh, .12, .12, curbC); ribbon(rh, rh + .4, .12, .12, curbC); }
-  if (L.kind === 'scenic'){ ribbon(-.18, -.06, .01, .01, '#ffd23a', null, 8, 0); ribbon(.06, .18, .01, .01, '#ffd23a', null, 8, 0); }
+  if (L.kind === 'scenic' && !custom){ ribbon(-.18, -.06, .01, .01, '#ffd23a', null, 8, 0); ribbon(.06, .18, .01, .01, '#ffd23a', null, 8, 0); }
 
   // scenery
   const len = T.len;
@@ -103,7 +103,7 @@ export function buildLevel(i){
 
   // gameplay objects
   setupTrucks();   // debris trucks from level.trucks: parked ones reserve their stretch of curb and lane
-  let s = 22; const sidesP = L.kind === 'scenic' ? [1] : [-1, 1];
+  let s = 22; const sidesP = L.kind === 'scenic' && !custom ? [1] : [-1, 1];
   while (s < len - 18){ const p = {t:pickW(L.piles), s, side:pickA(sidesP), tg:false, done:false}; if ((!L.pileOk || L.pileOk(p)) && !truckBlocks(p.s, p.side)){ piles.push(p); buildPile(p); } s += rr(L.pg[0], L.pg[1]); }
   s = 45; const laneEdge = truckLaneEdge();
   while (s < len - 20){

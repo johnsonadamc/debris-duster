@@ -38,7 +38,7 @@ export function buildingTextures(){
 }
 const SIGNS = {};
 export function sign(text, bg = '#f4f1e8', fg = '#1b2a44', font = 'bold 22px Arial, Helvetica, sans-serif'){
-  return SIGNS[text + bg] ||= signMat('sg:' + text + bg, 256, 48, (g, w, h) => { g.fillStyle = bg; g.fillRect(0, 0, w, h); g.fillStyle = fg; g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, w / 2, h / 2 + 1); });
+  return SIGNS[text + bg] ||= signMat('sg:' + text + bg.replace('#', '_'), 256, 48, (g, w, h) => { g.fillStyle = bg; g.fillRect(0, 0, w, h); g.fillStyle = fg; g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, w / 2, h / 2 + 1); });
 }
 
 // ---------- pieces ----------

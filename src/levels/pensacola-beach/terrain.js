@@ -10,6 +10,7 @@ import { FR } from '../../render/batch.js';
 import { P, fr, strip, ground, TX, flat, tex } from '../12th-avenue/kit.js';
 import { miAt, tab, sAt } from './route.js';
 
+export const INL = 1.7;                         // height above the water of the flat ground inside the fort bend
 export const SH = 2.2;                         // sand shoulder beside the road
 export const edge = rh => ({curb:rh + .2, walk0:rh + .4, walk1:rh + SH});
 export const F = sd => sd > 0 ? -1 : 1;        // local z per meter forward along the road, in a lot frame
@@ -27,6 +28,10 @@ export function prof(s, sd){
   _o[6] = b + span; _y[6] = -h + 1;
   _o[7] = _o[6] + 20; _y[7] = -h - .1;
   _o[8] = _o[7] + 240; _y[8] = -h - 8;
+  // inside the bend around the fort there is no shore on the right: the land runs level to a fixed
+  // edge (rh + land) and settles to INL above the water, where a flat fill takes over (buildTerrain)
+  const w = sd > 0 ? tab('inR', m) : 0;
+  if (w > 0) for (let k = 3; k < NP; k++){ const t = (k - 2) / 6, o = b + span * t, y = -.3 + (INL - h + .3) * t * t + dh * (k === 4 ? .6 : k === 5 ? .3 : 0); _o[k] += (o - _o[k]) * w; _y[k] += (y - _y[k]) * w; }
   return h;
 }
 // Ground height relative to the road at track (s, x): everything placed with fr() is lifted by this.
@@ -52,14 +57,17 @@ export function buildTerrain(){
   const T = W.T, step = 2, LG = W.LG; terrainTextures();
   const mat = new THREE.MeshLambertMaterial({map:PT.wsand, vertexColors:true, flatShading:true});
   for (const sd of [-1, 1]){
-    const pos = [], col = [], uv = [], idx = [], rows = [], sh = [], shI = [], fo = [], foI = [];
+    const pos = [], col = [], uv = [], idx = [], rows = [], sh = [], shI = [], fo = [], foI = []; const rim = [];
     for (let i = 0; i <= T.N; i += step){
       const s = i * T.len / T.N; prof(s, sd); const base = pos.length / 3; rows.push(base);
-      const veg = tab(sd < 0 ? 'vegL' : 'vegR', miAt(s));
+      const mi = miAt(s), veg0 = tab(sd < 0 ? 'vegL' : 'vegR', mi), far = sd < 0 ? tab('farL', mi) : -1, inl = sd > 0 ? tab('inR', mi) : 0;
+      if (inl > .99){ if (!rim.length) rim.push(tp.x + tr.x * (_o[NP - 1] + 170), tp.z + tr.z * (_o[NP - 1] + 170)); rim.push(tp.x + tr.x * _o[NP - 1], tp.z + tr.z * _o[NP - 1]); if (i + step > T.N) rim.push(tp.x + tr.x * (_o[NP - 1] + 170), tp.z + tr.z * (_o[NP - 1] + 170)); }
       for (let k = 0; k < NP; k++){
+        const veg = k >= 4 && far >= 0 ? far : veg0;
         pos.push(tp.x + tr.x * sd * _o[k], tp.y + _y[k], tp.z + tr.z * sd * _o[k]);
-        if (k < 2) _c.copy(SHLD); else if (k === 6) _c.copy(BEACH); else if (k === 7) _c.copy(WET); else if (k === 8) _c.copy(sd < 0 ? BED : BED2);
-        else { const n = .5 + .5 * Math.sin(s * .37 + k * 2.1 + sd) * Math.cos(s * .13 + k), v = Math.min(1, Math.max(0, veg * (k === 2 ? .7 : k === 4 ? .75 : 1.15) + (n - .5) * .5)); _c.copy(SANDC).lerp(GRASS[(i / step + k) % 3 | 0], v); }
+        if (k < 2) _c.copy(SHLD);
+        else { const n = .5 + .5 * Math.sin(s * .37 + k * 2.1 + sd) * Math.cos(s * .13 + k), v = Math.min(1, Math.max(0, veg * (k === 2 ? .7 : k === 4 ? .75 : 1.15) + (n - .5) * .5)); _c.copy(SANDC).lerp(GRASS[(i / step + k) % 3 | 0], v);
+          if (k >= 6) _c.lerpColors(k === 6 ? BEACH : k === 7 ? WET : sd < 0 ? BED : BED2, _c, inl); }
         col.push(_c.r, _c.g, _c.b); uv.push(_o[k] / 7, s / 7);
       }
       // shallows and the surf line, just above the water
@@ -67,7 +75,7 @@ export function buildTerrain(){
       // foam: the swash line, and on the Gulf side two lines of breakers further out
       const sw = Math.sin(s * .19 + sd) * 1.2, lines = sd < 0 ? [[-2.4 + sw, -.4 + sw], [7 + Math.sin(s * .07) * 2.5, 8.3 + Math.sin(s * .07) * 2.5], [17 + Math.cos(s * .05) * 3, 17.9 + Math.cos(s * .05) * 3]] : [[-1.6 + sw * .4, -.6 + sw * .4]];
       const fq = fo.length / 3; for (const [o0, o1] of lines) for (const o of [_o[7] + o0, _o[7] + o1]) fo.push(tp.x + tr.x * sd * o, .1, tp.z + tr.z * sd * o);
-      if (i + step <= T.N){ const quad = (q, n) => sd > 0 ? [q, q + 1, q + n, q + 1, q + n + 1, q + n] : [q, q + n, q + 1, q + 1, q + n, q + n + 1]; shI.push(...quad(q, 2)); lines.forEach((_, k) => { if (k === 0 || Math.sin(s * .045 + k * 2) > -.2) foI.push(...quad(fq + k * 2, lines.length * 2)); }); }
+      if (i + step <= T.N && inl < .5){ const quad = (q, n) => sd > 0 ? [q, q + 1, q + n, q + 1, q + n + 1, q + n] : [q, q + n, q + 1, q + 1, q + n, q + n + 1]; shI.push(...quad(q, 2)); lines.forEach((_, k) => { if (k === 0 || Math.sin(s * .045 + k * 2) > -.2) foI.push(...quad(fq + k * 2, lines.length * 2)); }); }
     }
     for (let r = 0; r < rows.length - 1; r++) for (let k = 0; k < NP - 1; k++){
       const a = rows[r] + k, b = rows[r + 1] + k;
@@ -75,6 +83,13 @@ export function buildTerrain(){
     }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
     const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.receiveShadow = true; m.userData.noShadow = true; LG.add(m);
+    if (rim.length > 4){   // the flat fill inside the bend: a fan from the middle of the chord that closes the rim
+      const n = rim.length / 2, mx = (rim[0] + rim[2 * n - 2]) / 2, mz = (rim[1] + rim[2 * n - 1]) / 2, fp = [mx, INL - .04, mz], fc = [], fi = [], fu = [mx / 7, mz / 7];
+      _c.copy(SANDC).lerp(GRASS[0], .8); fc.push(_c.r, _c.g, _c.b);
+      for (let k = 0; k < n; k++){ fp.push(rim[2 * k], INL - .04, rim[2 * k + 1]); _c.copy(SANDC).lerp(GRASS[k % 3], .7 + .25 * Math.sin(k * .7)); fc.push(_c.r, _c.g, _c.b); fu.push(rim[2 * k] / 7, rim[2 * k + 1] / 7); if (k) fi.push(0, k + 1, k); }
+      const fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.Float32BufferAttribute(fp, 3)); fg.setAttribute('color', new THREE.Float32BufferAttribute(fc, 3)); fg.setAttribute('uv', new THREE.Float32BufferAttribute(fu, 2)); fg.setIndex(fi); fg.computeVertexNormals();
+      const fm = new THREE.Mesh(fg, new THREE.MeshLambertMaterial({map:PT.wsand, vertexColors:true, side:THREE.DoubleSide})); fm.frustumCulled = false; fm.receiveShadow = true; fm.userData.noShadow = true; LG.add(fm);
+    }
     for (const [p, ix, c, op] of [[sh, shI, sd < 0 ? '#9fe6d6' : '#7fc0c8', .55], [fo, foI, '#ffffff', .9]]){
       const g2 = new THREE.BufferGeometry(); g2.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g2.setIndex(ix); g2.computeVertexNormals();
       const m2 = new THREE.Mesh(g2, new THREE.MeshBasicMaterial({color:c, transparent:true, opacity:op, side:THREE.DoubleSide, depthWrite:false})); m2.frustumCulled = false; m2.userData.noShadow = true; m2.renderOrder = 1; LG.add(m2);
@@ -82,7 +97,7 @@ export function buildTerrain(){
   }
   // the Gulf and the sound (one sheet of water; the shallows above tint the Gulf side emerald)
   let cx = 0, cz = 0; for (const p of T.P){ cx += p.x; cz += p.z; } cx /= T.P.length; cz /= T.P.length;
-  const w = new THREE.Mesh(new THREE.PlaneGeometry(6400, 5200, 1, 1), new THREE.MeshLambertMaterial({color:'#2f86a4', emissive:'#0f3a4c'})); w.rotation.x = -Math.PI / 2; w.position.set(cx, 0, cz); w.frustumCulled = false; w.userData.noShadow = true; LG.add(w);
+  const w = new THREE.Mesh(new THREE.PlaneGeometry(6400, 5200, 1, 1), new THREE.MeshLambertMaterial({color:'#2f86a4', emissive:'#0f3a4c'})); w.rotation.x = -Math.PI / 2; w.position.set(cx, 0, cz); w.frustumCulled = false; w.userData.noShadow = true; LG.add(w); W.pbWater = w;
 }
 
 // The road with its markings and white-sand shoulders; the concrete multi-use path on the sound side through town.

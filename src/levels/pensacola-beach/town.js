@@ -12,12 +12,15 @@ import { lotLight } from './extras.js';
 
 const X0 = () => W.rh + SH;
 export function townTextures(){
-  signMat('pbball', 512, 256, (g, w, h) => {
-    g.fillStyle = '#1f66c0'; g.fillRect(0, 0, w, h);
-    const top = ['#f4c81e', '#ffffff', '#ef7a1a', '#ffffff']; for (let i = 0; i < 8; i++){ g.fillStyle = top[i % 4]; g.fillRect(i * w / 8, 0, w / 8 + 1, h * .4); }
-    g.fillStyle = '#ffffff'; g.fillRect(0, h * .4, w, h * .22);
-    g.font = 'bold 30px Arial, Helvetica, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    for (const u of [.25, .75]){ g.fillStyle = '#d0282c'; g.fillText('PENSACOLA', w * u, h * .465); g.fillStyle = '#1f66c0'; g.fillText('BEACH', w * u, h * .565); }
+  // the beach ball water tank (Adam's reference photo): red cap, a white band with the name in fat orange letters, blue below
+  signMat('pbball', 1024, 512, (g, w, h) => {
+    const top = g.createLinearGradient(0, 0, 0, h * .4); top.addColorStop(0, '#c9382a'); top.addColorStop(1, '#e2472f'); g.fillStyle = top; g.fillRect(0, 0, w, h * .4);
+    g.fillStyle = '#f7f4ec'; g.fillRect(0, h * .385, w, h * .34); g.fillStyle = '#2a56a4'; g.fillRect(0, h * .715, w, h * .3); g.fillStyle = '#234a90'; g.fillRect(0, h * .86, w, h * .14);
+    g.fillStyle = 'rgba(40,60,90,.07)'; for (let i = 0; i < 16; i++) g.fillRect(i * w / 16, 0, 2, h);                     // the tank's welded panels
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+    for (const u of [.25, .75]) for (const [txt, dx, y, px] of [['Pensacola', -14, .475, 74], ['Beach', 22, .632, 78]]){
+      g.save(); g.translate(w * u + dx, h * y); g.rotate(-.09); g.font = `900 ${px}px "Cooper Black", "Rockwell Extra Bold", Georgia, "Times New Roman", serif`;
+      g.lineWidth = 9; g.strokeStyle = '#a8401c'; g.strokeText(txt, 0, 0); g.fillStyle = '#f2811e'; g.fillText(txt, 0, 0); g.restore(); }
   });
   defMat('pbglass', new THREE.MeshLambertMaterial({color:'#5f9cc0', emissive:'#143848', flatShading:true}));
   signMat('jolly', 64, 48, (g, w, h) => { g.fillStyle = '#121212'; g.fillRect(0, 0, w, h); g.fillStyle = '#f2f2ee'; g.beginPath(); g.arc(32, 20, 9, 0, 7); g.fill(); g.fillRect(27, 26, 10, 6); g.strokeStyle = '#f2f2ee'; g.lineWidth = 3; g.beginPath(); g.moveTo(16, 30); g.lineTo(48, 42); g.moveTo(48, 30); g.lineTo(16, 42); g.stroke(); g.fillStyle = '#121212'; g.fillRect(27, 17, 4, 4); g.fillRect(34, 17, 4, 4); });
@@ -33,11 +36,14 @@ export function carRow(x, z0, z1, p = .7, trucks = .3){ for (let z = Math.min(z0
 
 // The Pensacola Beach water tower, painted as a beach ball.
 export function beachBall(s, sd, X){
-  lotFrame(s, sd, X);
-  P('taper', '#f4f4f0', 0, 12.5, 0, 2.3, 25, 2.3); P('oct', '#f4f4f0', 0, 25.6, 0, 4, 3.4, 4, Math.PI); P('cyl', '#d8d8d4', 0, 24.2, 0, 2.3, .25, 2.3);
-  P('ball', 'pbball', 0, 31.5, 0, 6.6, 6.6, 6.6, 0, sd > 0 ? 2.2 : -.9, 0); P('cyl', '#d0282c', 0, 38.3, 0, .12, .8, .12);
-  P('box', '#e8e4d8', 3.5, 1.3, 2, 3, 2.6, 4); P('box', '#8f8c86', 3.5, 2.65, 2, 3.3, .12, 4.3);
-  for (let a = 0; a < 8; a++){ const an = a / 8 * 6.283, an2 = (a + 1) / 8 * 6.283; P('box', 'chain', (Math.cos(an) + Math.cos(an2)) * 4, .9, (Math.sin(an) + Math.sin(an2)) * 4, .04, 1.8, 6.1, 0, -((an + an2) / 2), 0); }
+  const f = F(sd), wh = '#f6f5f0'; lotFrame(s, sd, X);
+  P('cyl', '#c9c6bd', 0, .12, 0, 5.4, .24, 5.4); P('cyl', '#e9e5d6', 0, .2, 0, 5, .2, 5);                                  // the planter island it stands in
+  P('taper', wh, 0, 3, 0, 3.7, 6, 3.7); P('cyl', wh, 0, 15, 0, 2.05, 19, 2.05); P('cyl', '#dcdad2', 0, 6.05, 0, 2.34, .16, 2.34);   // flared foot, plain column
+  P('taper', wh, 0, 26, 0, 3.3, 4, 3.3, Math.PI, 0, 0); P('ball', 'pbball', 0, 32.2, 0, 6.7, 6.7, 6.7, 0, sd > 0 ? 2.2 : .5, .08);  // the flare under the tank, then the ball
+  P('cyl', '#b8b8b4', 0, 38.95, 0, .9, .14, .9); for (let a = 0; a < 6; a++) P('cyl', '#c8c8c4', Math.cos(a) * .85, 39.4, Math.sin(a) * .85, .03, .8, .03); P('cyl', '#8a8e92', 0, 40.1, 0, .05, 2.4, .05); P('ico', '#d0282c', 0, 41.4, 0, .16, .2, .16);
+  P('box', '#3a3e42', -2.1, 1.1, 0, .1, 2, .9);                                                                              // the access door in the foot
+  for (const k of [-1, 1]){ const z = f * k * 6.4; P('box', '#3d7a4a', 1.5, .9, z, 4.4, 1.8, 2.6); P('box', '#2f6a3e', 1.5, 1.84, z, 4.6, .1, 2.8); P('box', '#2a2e32', 1.5, 1.5, z, 3.6, 1, 1.9); }   // green dumpster pens
+  for (const [x, z] of [[-3.6, 3], [3.4, -3.4], [-3, -3.6]]) palm(x, f * z, rr(3.4, 5));
 }
 // A balconied tower at local (x, z): w along the road, d deep, fl floors. Stacked slabs with solid rail
 // bands in front of a recessed glass line, piers between bays, solid end walls with a window column.

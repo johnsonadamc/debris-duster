@@ -9,6 +9,7 @@ export const W = {
   li: 0,            // current level index
   rh: 4,            // road half-width
   piles: [], haz: [], pups: [], npcs: [], flagsOut: [], sparks: [],
+  trucks: [], truckZones: [],   // debris trucks (game/trucks.js)
   waterMesh: null,
   bike: null, jets: null, marker: null, label: null
 };

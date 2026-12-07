@@ -6,6 +6,7 @@ import { LEVELS } from '../levels/index.js';
 import { cam } from '../render/renderer.js';
 import { worldAt } from '../world/track.js';
 import { mult } from '../game/flow.js';
+import { shareRow } from './share.js';
 
 const $ = id => document.getElementById(id);
 export const ov = $('ov');
@@ -38,9 +39,9 @@ export function overlay(){
   if (st === 'title') showOv(`<h1>PENSACOLA<br>PICKUP</h1><p><span class="beta">BETA</span></p><p>HURRICANE ${STORM_NAME} HIT ${STORM_DATE}.<br>FLAG THE DEBRIS PILES. DODGE THE REST.</p><p class="blink">TAP TO START</p>${streetPicker()}<p class="dim">HI ${hi}</p>`);
   else if (st === 'intro'){ const L = W.level, prev = li ? LEVELS[li - 1].flags : []; showOv(`<p class="dim">STREET ${li + 1} OF ${LEVELS.length}</p><h2>${L.name}</h2><p class="dim">${L.hood}</p>${L.flags.map(f => flagRow(f, li > 0 && !prev.includes(f))).join('')}<p style="color:#ffc21a">${L.learn}</p><p class="blink">TAP TO RIDE</p>`); }
   else if (st === 'paused') showOv(`<h2>PAUSED</h2><p class="blink">TAP TO RESUME</p>${streetPicker()}`);
-  else if (st === 'clear'){ const r = report; showOv(`<h2>STREET CLEARED!</h2><p>${W.level.name}</p><div class="stats"><span>RIGHT CALLS</span><span>${stats.ok}</span><span>WRONG FLAGS</span><span>${stats.bad}</span><span>MISSED PILES</span><span>${stats.miss}</span><span>BEST COMBO</span><span>${G.best}</span><span>BONUS</span><span>+${r.bonus}</span><span>ACCURACY</span><span>${r.acc}%</span></div><h1 class="${r.grade[0] === 'A' ? 'grn' : r.grade === 'F' ? 'red' : ''}" style="font-size:30px">${r.grade}</h1><p>SCORE ${score}</p><p class="blink">${li + 1 < LEVELS.length ? 'TAP FOR NEXT STREET' : 'TAP TO FINISH'}</p>`); }
-  else if (st === 'over') showOv(`<h2 class="red">SHIFT OVER</h2><p>${report.why.join('<br>')}</p><p style="color:#ffc21a">SCORE ${score}</p><p class="dim">HI ${hi}</p><p class="blink">TAP TO TRY AGAIN</p>`);
-  else if (st === 'win') showOv(`<h1>PENSACOLA<br>THANKS YOU</h1><p>ALL STREETS FLAGGED.<br>THE CLAW TRUCKS ARE ROLLING.</p><p style="color:#ffc21a">FINAL ${score}</p><p class="dim">HI ${hi}</p><p class="blink">TAP TO PLAY AGAIN</p>`);
+  else if (st === 'clear'){ const r = report; showOv(`<h2>STREET CLEARED!</h2><p>${W.level.name}</p><div class="stats"><span>RIGHT CALLS</span><span>${stats.ok}</span><span>WRONG FLAGS</span><span>${stats.bad}</span><span>MISSED PILES</span><span>${stats.miss}</span><span>BEST COMBO</span><span>${G.best}</span><span>BONUS</span><span>+${r.bonus}</span><span>ACCURACY</span><span>${r.acc}%</span></div><h1 class="${r.grade[0] === 'A' ? 'grn' : r.grade === 'F' ? 'red' : ''}" style="font-size:30px">${r.grade}</h1><p>SCORE ${score}</p>${shareRow()}<p class="blink">${li + 1 < LEVELS.length ? 'TAP FOR NEXT STREET' : 'TAP TO FINISH'}</p>`); }
+  else if (st === 'over') showOv(`<h2 class="red">SHIFT OVER</h2><p>${report.why.join('<br>')}</p><p style="color:#ffc21a">SCORE ${score}</p><p class="dim">HI ${hi}</p>${shareRow()}<p class="blink">TAP TO TRY AGAIN</p>`);
+  else if (st === 'win') showOv(`<h1>PENSACOLA<br>THANKS YOU</h1><p>ALL STREETS FLAGGED.<br>THE CLAW TRUCKS ARE ROLLING.</p><p style="color:#ffc21a">FINAL ${score}</p><p class="dim">HI ${hi}</p>${shareRow()}<p class="blink">TAP TO PLAY AGAIN</p>`);
   else ov.classList.add('off');
   hudEl.classList.toggle('on', st !== 'title');
 }

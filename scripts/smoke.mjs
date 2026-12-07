@@ -3,7 +3,7 @@
 // Playwright is not a project dependency; it must be installed globally (it is in Claude's cloud sandbox).
 import { execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const require = createRequire(import.meta.url);
@@ -60,6 +60,24 @@ for (let i = 0; i < levels; i++){
   const ok = st === 'play' && after.ps > before + 3 && after.piles > 0 && trucks.got === trucks.want && !trucks.hidden;
   if (!ok) failed = true;
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${after.name}: state ${st} -> ${after.st}, moved ${(after.ps - before).toFixed(1)} m, ${after.piles} piles`);
+}
+// Score sharing: finish the last street for real, then check the buttons, the text, the picture and COPY.
+{
+  await page.evaluate(() => { const d = window.__dd; d.G.explore = false; d.G.run = {from:0, streets:[]}; d.startLevel(d.LEVELS.length - 1); });
+  await page.waitForFunction(() => window.__dd.st === 'intro' && window.__dd.G.stTime > .5, null, { timeout: 20000 });
+  await page.keyboard.press('Enter');
+  await page.evaluate(() => { const d = window.__dd; d.G.inv = 99; d.piles.forEach(p => { p.done = true; }); d.G.stats.ok = 9; d.G.stats.miss = 1; d.ps = d.W.T.len - 11; });   // skipped piles would end the shift on complaints
+  await page.waitForFunction(() => window.__dd.st === 'clear', null, { timeout: 30000 });
+  await page.waitForFunction(() => window.__dd.G.stTime > 1.5, null, { timeout: 30000 });   // let the camera catch up with the jump to the finish
+  const sh = await page.evaluate(() => { const s = window.__dd.share; return { buttons: document.querySelectorAll('#ov [data-share], #ov [data-copy]').length, text: s.shareText(), card: s.scoreCard().toDataURL('image/jpeg', .9) }; });
+  writeFileSync('test-results/score-card.jpg', Buffer.from(sh.card.split(',')[1], 'base64'));
+  await page.click('#ov [data-copy]');
+  await page.waitForFunction(() => /COPIED|SELECT AND COPY/.test(document.querySelector('#ov .shout').textContent), null, { timeout: 5000 }).catch(() => {});
+  const said = await page.evaluate(() => document.querySelector('#ov .shout').textContent), still = await page.evaluate(() => window.__dd.st);
+  await page.screenshot({ path: 'test-results/cleared.png' });
+  const ok = sh.buttons === 2 && /Pensacola Pickup/.test(sh.text) && /\d points/.test(sh.text) && sh.card.length > 20000 && /COPIED|SELECT AND COPY/.test(said) && still === 'clear';
+  if (!ok) failed = true;
+  console.log(`${ok ? 'ok  ' : 'FAIL'} score sharing: ${sh.buttons} buttons, card ${Math.round(sh.card.length * .75 / 1024)} KB, copy says "${said}", text "${sh.text.replace(/\n/g, ' ')}"`);
 }
 await browser.close();
 if (errors.length){ failed = true; console.log('Page errors:\n  ' + errors.join('\n  ')); }

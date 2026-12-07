@@ -1,0 +1,95 @@
+// Score sharing: the SHARE and COPY buttons on the cleared / shift-over / win cards.
+// SHARE hands a generated score-card picture to the phone's share sheet (Web Share API). Where that is missing
+// or blocked (desktop browsers, sandboxed iframes such as the Claude artifact) the picture is shown on the card
+// to save or screenshot. COPY puts one line of text plus the link on the clipboard, with the same kind of fallbacks.
+// Everything up to navigator.share() is synchronous on purpose: Safari drops the tap's permission after an await.
+import { W, G } from '../state.js';
+import { STORM_NAME } from '../config.js';
+import { LEVELS } from '../levels/index.js';
+import { canvas } from '../render/renderer.js';
+import { render } from '../render/camera.js';
+
+const NAME = 'Pensacola Pickup';
+const title = s => s.toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase()).replace(/(\d)Th\b/, '$1th');
+const num = n => Number(n).toLocaleString('en-US');
+// Where the game lives. The build bakes in SITE_URL (see vite.config.js); otherwise use the page's own address,
+// unless we are inside someone else's frame (the artifact), whose address is not a link people can open.
+export function siteUrl(){
+  if (__SITE__) return __SITE__;
+  try { if (window.top === window && /^https?:$/.test(location.protocol) && !/^(localhost|127\.|\[::1\])/.test(location.host)) return location.origin + location.pathname; } catch (e) {}
+  return '';
+}
+// What this screen is reporting, in one object: used by both the text and the picture.
+export function result(){
+  const st = G.st, run = G.run, all = st === 'win' && run.from === 0 && run.streets.length === LEVELS.length;
+  const r = G.report || {};
+  return {st, all, score:G.score, street:title(W.level.name), grade:r.grade, acc:r.acc, combo:G.best, streets:run.streets};
+}
+export function shareText(){
+  const r = result(), u = siteUrl(); let t;
+  if (r.all) t = `I cleared all ${LEVELS.length} streets in ${NAME} with ${num(r.score)} points (${r.streets.map(s => title(s.name) + ' ' + s.grade).join(', ')}).`;
+  else if (r.st === 'over') t = `I scored ${num(r.score)} in ${NAME} before my e-bike ran out of tires on ${r.street}.`;
+  else if (r.st === 'win') t = `I finished ${NAME} with ${num(r.score)} points.`;
+  else t = `I cleared ${r.street} in ${NAME}: ${num(r.score)} points, grade ${r.grade} (${r.acc}% of piles flagged right).`;
+  return t + ' Can you beat it?' + (u ? '\n' + u : '');
+}
+
+// ----- the score-card picture (1080 x 1080, a frame of the game on top, the numbers below) -----
+const F = '"Press Start 2P", monospace', Y = '#ffc21a';
+function fit(g, text, px, maxW){ do { g.font = px + 'px ' + F; } while (g.measureText(text).width > maxW && (px -= 2) > 10); return px; }
+function line(g, text, x, y, px, color, maxW = 960, shadow){ fit(g, text, px, maxW); if (shadow){ g.fillStyle = shadow; g.fillText(text, x + 5, y + 5); } g.fillStyle = color; g.fillText(text, x, y); }
+export function scoreCard(){
+  const r = result(), S = 1080, c = document.createElement('canvas'); c.width = c.height = S;
+  const g = c.getContext('2d'); g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = '#0b0e1c'; g.fillRect(0, 0, S, S);
+  // a fresh frame of the street behind the card (WebGL canvases can only be copied right after a render)
+  const H = 600;
+  try { render(0); const k = Math.max(S / canvas.width, H / canvas.height), w = canvas.width * k, h = canvas.height * k; g.save(); g.beginPath(); g.rect(0, 0, S, H); g.clip(); g.drawImage(canvas, (S - w) / 2, (H - h) / 2, w, h); g.restore(); } catch (e) {}
+  let gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#0b0e1ce0'); gr.addColorStop(.38, '#0b0e1c30'); gr.addColorStop(.75, '#0b0e1c00'); gr.addColorStop(1, '#0b0e1cff'); g.fillStyle = gr; g.fillRect(0, 0, S, H);
+  line(g, 'PENSACOLA PICKUP', S / 2, 92, 62, Y, 980, '#b34a00');
+  line(g, `AFTER HURRICANE ${STORM_NAME}`, S / 2, 160, 22, '#f4efe0');
+  // panel
+  g.fillStyle = '#0c0f22'; g.fillRect(40, H - 40, S - 80, S - H); g.strokeStyle = Y; g.lineWidth = 8; g.strokeRect(40, H - 40, S - 80, S - H);
+  const head = r.all ? `ALL ${LEVELS.length} STREETS CLEARED` : r.st === 'over' ? 'SHIFT OVER ON' : r.st === 'win' ? 'SHIFT FINISHED' : 'STREET CLEARED';
+  line(g, head, S / 2, H + 26, 34, r.st === 'over' ? '#ff6060' : '#5be26a', 920);
+  if (!r.all && r.st !== 'win') line(g, r.street.toUpperCase(), S / 2, H + 84, 30, '#f4efe0', 920);
+  line(g, num(r.score), S / 2, H + 196, 120, '#fff', 900, '#b34a00');
+  line(g, 'POINTS', S / 2, H + 284, 24, '#9fb0e8');
+  let foot;
+  if (r.all) foot = r.streets.map(s => s.grade).join('  ') + '   BEST COMBO ' + r.combo;
+  else if (r.st === 'clear') foot = `GRADE ${r.grade}   ${r.acc}% RIGHT   COMBO ${r.combo}`;
+  else foot = 'BEST COMBO ' + r.combo;
+  line(g, foot, S / 2, H + 346, 28, Y, 920);
+  const u = siteUrl().replace(/^https?:\/\//, '').replace(/\/$/, '');
+  line(g, u ? 'PLAY FREE: ' + u.toUpperCase() : 'CAN YOU BEAT IT?', S / 2, H + 400, 22, '#f4efe0', 920);
+  return c;
+}
+function toBlob(dataUrl){ const [h, b] = dataUrl.split(','), s = atob(b), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return new Blob([a], {type:h.match(/:(.*?);/)[1]}); }
+
+// ----- the buttons -----
+export const shareRow = () => G.explore ? '' : `<div class="sh"><button class="mb" data-share>SHARE</button><button class="mb" data-copy>COPY</button></div><div class="shout" data-keep></div>`;
+const out = () => document.querySelector('#ov .shout');
+function say(html){ const o = out(); if (o) o.innerHTML = html; }
+// Fallback when there is no share sheet: put the picture on the card.
+function showPicture(url){ say(`<img class="shot" src="${url}" alt="Score card"><a class="mb" download="pensacola-pickup-score.jpg" href="${url}">SAVE PICTURE</a><p class="dim">OR HOLD THE PICTURE TO SAVE IT</p>`); }
+export async function doShare(){
+  const text = shareText(); let url;
+  try { url = scoreCard().toDataURL('image/jpeg', .9); } catch (e) {}
+  try {
+    const file = url && new File([toBlob(url)], 'pensacola-pickup-score.jpg', {type:'image/jpeg'});
+    if (file && navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], text}); return 'shared'; }
+    if (navigator.share){ await navigator.share({text}); return 'shared'; }
+  } catch (e) { if (e && e.name === 'AbortError') return 'cancelled'; }
+  if (url){ showPicture(url); return 'picture'; }
+  return doCopy();
+}
+export async function doCopy(){
+  const text = shareText();
+  try { await navigator.clipboard.writeText(text); say('<p class="grn">COPIED!</p>'); return 'copied'; } catch (e) {}
+  // older browsers and frames without clipboard permission
+  const ta = document.createElement('textarea'); ta.value = text; ta.readOnly = true; ta.className = 'shtext'; ta.rows = 4;
+  say('<p class="dim">SELECT AND COPY:</p>'); const o = out(); if (!o) return 'none'; o.appendChild(ta); ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
+  let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+  if (ok){ say('<p class="grn">COPIED!</p>'); return 'copied'; }
+  return 'text';
+}

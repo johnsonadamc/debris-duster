@@ -23,7 +23,8 @@ export const G = {
   crawl: 0,         // explore mode speed: 0 ride, 1 slow, 2 stopped (C key / CRAWL button)
   look: {yaw: 0, pitch: 0, dist: 5.4},   // explore look-around camera offset (drag the screen, Q/E, wheel; R resets)
   ps: 4, px: 0, ph: 0, pv: 0, wet: false,     // position along track, offset across, heading, speed
-  stats: {ok: 0, bad: 0, miss: 0}, hi: 0, report: null, tutShown: false, jetT: -1
+  stats: {ok: 0, bad: 0, miss: 0}, hi: 0, report: null, run: {from: 0, streets: []},   // run: start street and each cleared street's grade (ui/share.js)
+  tutShown: false, jetT: -1
 };
 try { G.hi = +localStorage.getItem('dd3_hi') || 0; G.explore = localStorage.getItem('dd3_explore') === '1'; } catch (e) {}
 

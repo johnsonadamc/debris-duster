@@ -33,7 +33,10 @@ for (let i = 0; i < levels; i++){
   await page.waitForFunction(() => window.__dd.st === 'play', null, { timeout: 5000 }).catch(() => {});
   const st = await page.evaluate(() => window.__dd.st);
   const before = await page.evaluate(() => window.__dd.ps);
-  await page.keyboard.down('ArrowUp'); await page.waitForTimeout(2500); await page.keyboard.up('ArrowUp');
+  // Ride until the bike has covered 4 m (up to 20 s): software WebGL on CI runs at a few fps, so wall time alone isn't enough.
+  await page.keyboard.down('ArrowUp');
+  await page.waitForFunction(b => window.__dd.ps > b + 4 || window.__dd.st !== 'play', before, { timeout: 20000, polling: 250 }).catch(() => {});
+  await page.keyboard.up('ArrowUp');
   await page.keyboard.press('a');
   const after = await page.evaluate(() => ({ ps: window.__dd.ps, st: window.__dd.st, name: window.__dd.W.level.name, piles: window.__dd.piles.length }));
   await page.screenshot({ path: `test-results/level-${i}.png` });

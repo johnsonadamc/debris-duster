@@ -1,7 +1,7 @@
 // Keyboard, on-screen buttons and overlay taps.
-// Keys: arrows steer, Up/Space boost, Down brake, A S D (or 1-3) flags, P/Esc pause, M mute, X explore mode, Enter continue.
+// Keys: arrows steer, Up/Space boost, Down brake, A S D (or 1-3) flags, P/Esc pause, M sound (all > no music > mute), X explore mode, Enter continue.
 import { W, G, keys, touch } from './state.js';
-import { au, isMuted, setMuted } from './audio.js';
+import { au, cycleSound, soundLabel } from './audio.js';
 import { ov, flagBtns, overlay, hud, crawlBtn } from './ui/hud.js';
 import { throwFlag, advance, setSt, startGame } from './game/flow.js';
 import { doShare, doCopy } from './ui/share.js';
@@ -36,9 +36,9 @@ export function initInput(){
   const endDrag = () => { drag = null; G.look.drag = false; };
   scr.addEventListener('pointerup', endDrag); scr.addEventListener('pointercancel', endDrag);
   scr.addEventListener('wheel', e => { if (G.st !== 'play' || !G.explore) return; e.preventDefault(); G.look.dist = Math.max(2.5, Math.min(16, G.look.dist * (e.deltaY > 0 ? 1.12 : .89))); }, {passive:false});
-  const sndB = $('snd'), setSnd = () => { sndB.textContent = isMuted() ? 'MUTE' : 'SND'; };
+  const sndB = $('snd'), setSnd = () => { sndB.textContent = soundLabel(); };
   setSnd();
-  sndB.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); au(); setMuted(!isMuted(), true); setSnd(); });
+  sndB.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); au(); cycleSound(true); setSnd(); });
   $('pau').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); togglePause(); });
   addEventListener('keydown', e => {
     const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
@@ -49,7 +49,7 @@ export function initInput(){
     if (k === 'c'){ cycleCrawl(); return; }
     if (k === 'r'){ resetLook(); return; }
     if (k === 'q' || k === 'e'){ keys[k] = true; return; }
-    if (k === 'm'){ setMuted(!isMuted(), false); setSnd(); return; }
+    if (k === 'm'){ cycleSound(false); setSnd(); return; }
     if (k === ' '){ e.preventDefault(); if (G.st === 'play') keys.Space = true; else advance(); return; }
     if (k === 'Enter'){ e.preventDefault(); if (G.st !== 'play') advance(); }
   });

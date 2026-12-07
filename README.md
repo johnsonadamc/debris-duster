@@ -41,6 +41,7 @@ src/
   state.js            shared mutable state: W (world) and G (game)
   rng.js              seeded random used for level generation
   audio.js            WebAudio synth sounds
+  music.js            the soundtrack: chiptune loops per street, wind and surf, all WebAudio
   input.js            keyboard, touch buttons, overlay taps
   styles.css          page styles
   levels/             one file per street + index.js (play order and field reference)
@@ -52,6 +53,7 @@ src/
   assets/models/      GLTF/GLB models (imported with ?url)
   assets/textures/    image textures
 scripts/smoke.mjs     headless smoke test
+scripts/musicshots.mjs renders the soundtrack to mp3s
 ```
 
 See [CLAUDE.md](CLAUDE.md) for conventions.

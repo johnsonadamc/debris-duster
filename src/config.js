@@ -3,6 +3,10 @@ export const STORM_NAME = 'ISAIAS';        // Hurricane Isaias, landfall near De
 export const STORM_DATE = 'OCT 9, 2026';
 export const BOOST_DRAIN = 16;             // battery percent per second while BOOST is held: a full charge is about 6 s. A battery pickup gives back 45.
 
+// Time (Adam: fast and accurate runs should score highest, so boost pays off). Each street has a par time:
+// the ride at cruising speed with no boost, times PAR_SLACK. Every second under par is worth TIME_BONUS points.
+export const TIME_BONUS = 20, PAR_SLACK = 1.1;
+export const fmtTime = t => { t = Math.max(0, Math.round(t)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
 export const MAX_COMPLAINTS = 10;        // missed piles allowed per street before the shift ends (Adam raised it from 5; same on every street)
 
 // The flags. Index = flag id used everywhere (A S D keys, PILES[].f, level.flags).

@@ -53,6 +53,7 @@ export function update(dt){
   // title screen: the bike rides itself as an attract mode
   if (G.st === 'title'){ G.ps += 6 * dt; if (G.ps > T.len - 30) G.ps = 4; G.px = Math.sin(time * .4) * 1.5; G.ph = 0; G.pv = 6; return; }
   if (G.st !== 'play') return;
+  G.lt += dt;
   const L = W.level;
   const steer = (keys.ArrowLeft || touch.left ? -1 : 0) + (keys.ArrowRight || touch.right ? 1 : 0);
   if (steer && G.pv > .3) G.ph += steer * 2.1 * dt; else G.ph -= G.ph * Math.min(1, 2.6 * dt);

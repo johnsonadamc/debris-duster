@@ -4,7 +4,7 @@
 // to save or screenshot. COPY puts one line of text plus the link on the clipboard, with the same kind of fallbacks.
 // Everything up to navigator.share() is synchronous on purpose: Safari drops the tap's permission after an await.
 import { W, G } from '../state.js';
-import { STORM_NAME } from '../config.js';
+import { STORM_NAME, fmtTime } from '../config.js';
 import { LEVELS } from '../levels/index.js';
 import { canvas } from '../render/renderer.js';
 import { render } from '../render/camera.js';
@@ -23,17 +23,17 @@ export function siteUrl(){
 export function result(){
   const st = G.st, run = G.run, all = st === 'win' && run.from === 0 && run.streets.length === LEVELS.length;
   const r = G.report || {};
-  return {st, all, ok:G.stats.ok, score:G.score, street:title(W.level.name), grade:r.grade, acc:r.acc, combo:G.best, streets:run.streets};
+  return {st, all, ok:G.stats.ok, score:G.score, street:title(W.level.name), grade:r.grade, acc:r.acc, combo:G.best, streets:run.streets, time:r.time, total:run.time};
 }
 // The line people post. Adam: keep it local and about the cleanup ("my e-bike ran out of tires" read as nonsense).
 // No real business names. Each outcome has its own wording; the street's `brag` opens a cleared street.
 const piles = n => n + (n === 1 ? ' debris pile' : ' debris piles');
 export function shareText(){
   const r = result(), u = siteUrl(), storm = 'Hurricane ' + title(STORM_NAME), pts = num(r.score) + ' points'; let t;
-  if (r.all) t = `Pensacola is picked up. I flagged the storm debris on ${r.streets.map(s => title(s.name)).join(', ').replace(/, ([^,]*)$/, ' and $1')} after ${storm}: ${pts} in ${NAME}. Beat that.`;
+  if (r.all) t = `Pensacola is picked up. I flagged the storm debris on ${r.streets.map(s => title(s.name)).join(', ').replace(/, ([^,]*)$/, ' and $1')} after ${storm} in ${fmtTime(r.total)}: ${pts} in ${NAME}. Beat that.`;
   else if (r.st === 'over') t = `${storm} won this round. I flagged ${piles(r.ok)} on ${r.street} in ${NAME} before my shift ended: ${pts}. Think you can clean up better?`;
   else if (r.st === 'win') t = `Shift done. ${pts} flagging storm debris after ${storm} in ${NAME}. Beat that.`;
-  else t = `${W.level.brag || 'Street cleared.'} I flagged ${piles(r.ok)} on ${r.street} after ${storm}: ${pts}, grade ${r.grade} in ${NAME}. Can you beat it?`;
+  else t = `${W.level.brag || 'Street cleared.'} I flagged ${piles(r.ok)} on ${r.street} after ${storm} in ${fmtTime(r.time)}: ${pts}, grade ${r.grade} in ${NAME}. Can you beat it?`;
   return t + (u ? '\n' + u : '');
 }
 
@@ -59,8 +59,8 @@ export function scoreCard(){
   line(g, num(r.score), S / 2, H + 196, 120, '#fff', 900, '#b34a00');
   line(g, 'POINTS', S / 2, H + 284, 24, '#9fb0e8');
   let foot;
-  if (r.all) foot = r.streets.map(s => s.grade).join('  ') + '   BEST COMBO ' + r.combo;
-  else if (r.st === 'clear') foot = `GRADE ${r.grade}   ${r.acc}% RIGHT   COMBO ${r.combo}`;
+  if (r.all) foot = r.streets.map(s => s.grade).join('  ') + '   TIME ' + fmtTime(r.total);
+  else if (r.st === 'clear') foot = `GRADE ${r.grade}   ${r.acc}% RIGHT   TIME ${fmtTime(r.time)}`;
   else foot = 'BEST COMBO ' + r.combo;
   line(g, foot, S / 2, H + 346, 28, Y, 920);
   const u = siteUrl().replace(/^https?:\/\//, '').replace(/\/$/, '');

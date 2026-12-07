@@ -2,7 +2,7 @@
 // flag throwing and scoring, crashes, level completion.
 import * as THREE from 'three';
 import { W, G } from '../state.js';
-import { FL, PILES } from '../config.js';
+import { FL, PILES, TIME_BONUS, PAR_SLACK } from '../config.js';
 import { LEVELS } from '../levels/index.js';
 import { M } from '../render/materials.js';
 import { worldAt } from '../world/track.js';
@@ -16,8 +16,8 @@ import { resetEvents, flagLanded } from './events.js';
 export function setSt(s){ G.st = s; G.stTime = 0; overlay(); }
 export const mult = () => Math.min(5, 1 + Math.floor(G.combo / 3));
 // A run starts on street `i` (0 from the title; the street picker can start later). G.run records it for the share card.
-export function startGame(i = 0){ G.score = 0; G.tires = 3; G.best = 0; G.run = {from:i, streets:[], explored:G.explore}; startLevel(i); }
-export function startLevel(i){ buildLevel(i); G.ps = 4; G.px = 0; G.ph = 0; G.pv = W.level.speed * .5; G.comp = 0; G.combo = 0; G.inv = 0; G.diamond = 0; G.battery = 100; G.stats = {ok:0, bad:0, miss:0}; G.tutShown = false; G.jetT = -1; resetEvents(); setButtons(); hud(); setSt('intro'); snapCam(); jingle([523, 659, 784, 1047], .12); }
+export function startGame(i = 0){ G.score = 0; G.tires = 3; G.best = 0; G.run = {from:i, streets:[], explored:G.explore, time:0}; startLevel(i); }
+export function startLevel(i){ buildLevel(i); G.ps = 4; G.px = 0; G.ph = 0; G.pv = W.level.speed * .5; G.comp = 0; G.lt = 0; G.combo = 0; G.inv = 0; G.diamond = 0; G.battery = 100; G.stats = {ok:0, bad:0, miss:0}; G.tutShown = false; G.jetT = -1; resetEvents(); setButtons(); hud(); setSt('intro'); snapCam(); jingle([523, 659, 784, 1047], .12); }
 // Explore mode has no crashes or complaints, so a run that used it at any point never sets the high score (Adam).
 export function saveHi(){ if (G.explore || G.run.explored) return; if (G.score > G.hi){ G.hi = G.score; try { localStorage.setItem('dd3_hi', G.hi); } catch (e) {} } }
 export function gameOver(why){ G.report = {why}; saveHi(); setSt('over'); jingle([392, 330, 262, 196], .18); }
@@ -63,13 +63,18 @@ export function crash(h){
   pop('OUCH!', '#ff5050', G.ps, G.px, 2);
   if (G.tires <= 0) gameOver(['OUT OF TIRES.', 'THE E-BIKE IS TOAST.']);
 }
+// Par time for the current street: the ride at cruising speed with no boost, plus a little slack.
+export const parTime = () => Math.round(W.T.len / W.level.speed * PAR_SLACK);
 export function finishLevel(){
   const stats = G.stats;
   for (const p of W.piles) if (!p.done && !p.tg){ p.done = true; if (p.t === 'mixed') stats.ok++; else stats.miss++; }
   const tot = stats.ok + stats.bad + stats.miss, acc = tot ? Math.round(stats.ok / tot * 100) : 100, bonus = G.tires * 150 + (acc >= 90 ? 500 : 0);
-  G.score += bonus; G.report = {acc, bonus, grade:acc >= 95 ? 'A+' : acc >= 90 ? 'A' : acc >= 80 ? 'B' : acc >= 70 ? 'C' : acc >= 60 ? 'D' : 'F'};
+  // time bonus: every second under par pays. None in explore mode, where you can stop and nothing counts anyway.
+  const time = G.lt, par = parTime(), tbonus = G.explore || G.run.explored ? 0 : Math.max(0, Math.round(par - time)) * TIME_BONUS;
+  G.run.time = (G.run.time || 0) + time;
+  G.score += bonus + tbonus; G.report = {acc, bonus, time, par, tbonus, grade:acc >= 95 ? 'A+' : acc >= 90 ? 'A' : acc >= 80 ? 'B' : acc >= 70 ? 'C' : acc >= 60 ? 'D' : 'F'};
   if (W.li + 2 > G.unlocked){ G.unlocked = W.li + 2; try { localStorage.setItem('dd3_unlock', G.unlocked); } catch (e) {} }   // opens the next street in the picker
-  G.run.streets.push({name:W.level.name, grade:G.report.grade, acc});
+  G.run.streets.push({name:W.level.name, grade:G.report.grade, acc, time});
   saveHi(); setSt('clear'); jingle([523, 659, 784, 659, 784, 1047], .1);
 }
 // Tap / Enter / any flag outside of play: move to the next screen.

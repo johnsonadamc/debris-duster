@@ -31,6 +31,7 @@ export const PILES = {
 
 // Road hazards, for reference (built in world/level.js + world/hazards.js, handled in game/update.js):
 //   limb, line, truck, washout, crew     crash (lose a tire)
+//   grapple                              debris truck + trailer, parked and loading or driving (game/trucks.js); crash
 //   nails                                roofing nails: flat tire (lose a tire)
 //   pothole                              jolt: speed drops, combo resets
 //   puddle, flood                        slow you down (flood is wide and drains boost)

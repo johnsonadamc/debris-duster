@@ -54,7 +54,10 @@ for (let i = 0; i < levels; i++){
   await page.keyboard.press('a');
   const after = await page.evaluate(() => ({ ps: window.__dd.ps, st: window.__dd.st, name: window.__dd.W.level.name, piles: window.__dd.piles.length }));
   await page.screenshot({ path: `test-results/level-${i}.png` });
-  const ok = st === 'play' && after.ps > before + 3 && after.piles > 0;
+  // Debris trucks: a street that lists a parked truck must have built it, with no pile hidden on the curb behind it.
+  const trucks = await page.evaluate(() => { const { W } = window.__dd, want = (W.level.trucks || []).filter(d => d.t === 'load').length, got = W.haz.filter(h => h.t === 'grapple');
+    return { want, got: got.length, hidden: W.piles.filter(p => got.some(h => Math.abs(p.s - h.s) < h.d / 2 && Math.sign(h.x) === p.side)).length }; });
+  const ok = st === 'play' && after.ps > before + 3 && after.piles > 0 && trucks.got === trucks.want && !trucks.hidden;
   if (!ok) failed = true;
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${after.name}: state ${st} -> ${after.st}, moved ${(after.ps - before).toFixed(1)} m, ${after.piles} piles`);
 }

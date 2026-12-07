@@ -54,6 +54,8 @@ export function crash(h){
   else if (h.t === 'nails') showBanner(['ROOFING NAILS!', 'FLAT TIRE.'], '#ffd23a', 2.4);
   else if (h.t === 'dog') showBanner(['LOOSE DOG!', 'HE IS FINE. YOUR TIRE IS NOT.'], '#ffd23a', 2.4);
   else if (h.t === 'dragger') showBanner(['NEIGHBOR DRAGGING A LIMB.', 'GIVE HIM ROOM.'], '#ffd23a', 2.4);
+  else if (h.t === 'grapple') showBanner(['DEBRIS TRUCK!', 'GIVE THE CLAW ROOM.'], '#ffd23a', 2.4);
+  else if (h.t === 'truck') showBanner(['LINE CREW WORKING.', 'GO AROUND THE CONES.'], '#ffd23a', 2.4);
   else if (h.t === 'crew') showBanner(['TREE CREW WORKING.', 'GO AROUND THE CONES.'], '#ffd23a', 2.4);
   else if (h.t === 'flagger') showBanner(['THE FLAGGER SAID STOP.', 'BRAKE (DOWN) AND WAIT.'], '#ffd23a', 2.6);
   pop('OUCH!', '#ff5050', G.ps, G.px, 2);

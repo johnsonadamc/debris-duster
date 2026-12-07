@@ -1,5 +1,6 @@
 // Timed events: things that happen once per street at a set point along it (level.events).
-//   {t:'claw', at:.3}    claw truck right behind you: flag the next 4 piles right within 25 s for +500
+//   {t:'claw', at:.3}    claw truck pulls in right behind you (game/trucks.js): flag the next 4 piles right within 25 s
+//                        for +500. Either way it then passes you on the left, so keep right.
 //   {t:'squall', at:.5}  a rain band: fog closes in, rain, everything slows a little for ~14 s
 // The flagger (STOP / SLOW paddle) is a road hazard instead: see world/level.js and game/update.js.
 import * as THREE from 'three';
@@ -8,20 +9,21 @@ import { scene } from '../render/renderer.js';
 import { at, tp } from '../world/track.js';
 import { showBanner } from '../ui/hud.js';
 import { jingle, noise, tone } from '../audio.js';
+import { spawnChaser } from './trucks.js';
 
 let fired = new Set(), rain = null, fog0 = null;
 const GREY = new THREE.Color('#7c8590'), _c = new THREE.Color();
 export function resetEvents(){ fired = new Set(); G.ev = null; G.rain = 0; rain = null; fog0 = null; }
 
 function start(e){
-  if (e.t === 'claw'){ G.ev = {t:'claw', need:4, got:0, time:25}; showBanner(['CLAW TRUCK RIGHT BEHIND YOU!', 'FLAG THE NEXT 4 PILES RIGHT: +500'], '#ffd23a', 3.2); jingle([392, 523, 392, 523], .09); }
+  if (e.t === 'claw'){ G.ev = {t:'claw', need:4, got:0, time:25}; showBanner(['CLAW TRUCK RIGHT BEHIND YOU!', 'FLAG THE NEXT 4 PILES RIGHT: +500'], '#ffd23a', 3.2); jingle([392, 523, 392, 523], .09); spawnChaser(); }
   else if (e.t === 'squall'){ G.rain = 14; fog0 = [scene.fog.near, scene.fog.far, scene.fog.color.clone(), scene.background && scene.background.isColor ? scene.background.clone() : null]; showBanner(['RAIN SQUALL!', 'HARD TO SEE. EASY DOES IT.'], '#6fb6ff', 2.8); noise(1.5, .08, 3000); }
 }
 
 // Called from land() with whether the flag was right.
 export function flagLanded(ok){
   const e = G.ev; if (!e || e.t !== 'claw') return;
-  if (!ok){ G.ev = null; showBanner(['WRONG FLAG.', 'THE CLAW TRUCK DRIVES ON.'], '#ff5050', 2.4); return; }
+  if (!ok){ G.ev = null; showBanner(['WRONG FLAG.', 'THE CLAW TRUCK DRIVES ON.'], '#ff5050', 1.6); return; }
   if (++e.got >= e.need){ G.ev = null; if (!G.explore) G.score += 500; showBanner(['CLAW TRUCK LOADED!', '+500'], '#7dff8a', 2.4); jingle([523, 659, 784, 1047, 1319], .08); }
 }
 

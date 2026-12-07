@@ -14,6 +14,7 @@ import { buildHaz } from './hazards.js';
 import { makeSinger, makeJogger } from '../entities/npcs.js';
 import { makeCan, makePup, makeDog, makeDragger, makeFlagger } from '../entities/props.js';
 import { textSprite } from '../render/materials.js';
+import { setupTrucks, truckBlocks, truckLaneEdge } from '../game/trucks.js';
 
 let hemi, sun;
 export function initWorld(){
@@ -101,9 +102,10 @@ export function buildLevel(i){
   if (L.pups.includes('waffle')){ frame(rr(60, 120), -(rh + 5)); put('cyl', '#777777', 0, 2.5, 0, .1, 5, .1); put('box', 'waffle', 0, 5.3, 0, .2, 1.2, 2.4); }
 
   // gameplay objects
+  setupTrucks();   // debris trucks from level.trucks: parked ones reserve their stretch of curb and lane
   let s = 22; const sidesP = L.kind === 'scenic' && !custom ? [1] : [-1, 1];
-  while (s < len - 18){ const p = {t:pickW(L.piles), s, side:pickA(sidesP), tg:false, done:false}; if (!L.pileOk || L.pileOk(p)){ piles.push(p); buildPile(p); } s += rr(L.pg[0], L.pg[1]); }
-  s = 45;
+  while (s < len - 18){ const p = {t:pickW(L.piles), s, side:pickA(sidesP), tg:false, done:false}; if ((!L.pileOk || L.pileOk(p)) && !truckBlocks(p.s, p.side)){ piles.push(p); buildPile(p); } s += rr(L.pg[0], L.pg[1]); }
+  s = 45; const laneEdge = truckLaneEdge();
   while (s < len - 20){
     const t = pickW(L.haz), h = {t, s, w:1, d:1};
     if (t === 'limb'){ h.w = rr(3, 4.6); h.d = .9; h.x = rr(-rh + h.w / 2, rh - h.w / 2); }
@@ -119,13 +121,16 @@ export function buildLevel(i){
     else if (t === 'dog'){ h.w = .8; h.d = .9; h.x = rr(-rh + 1, rh - 1); h.vx = (rng() < .5 ? -1 : 1) * rr(3.5, 4.5); h.mesh = makeDog(); LG.add(h.mesh); }
     else if (t === 'dragger'){ h.w = 3; h.d = 1; h.x = rr(-rh + 1, rh - 1); h.vx = (rng() < .5 ? -1 : 1) * rr(.7, 1); h.mesh = makeDragger(makeJogger()); LG.add(h.mesh); }
     else if (t === 'flagger'){ h.w = 2 * rh; h.d = .8; h.x = 0; h.ph = rr(0, 8); h.mesh = makeFlagger(makeJogger(), textSprite('STOP', '#ff4040'), textSprite('SLOW', '#ffb020')); LG.add(h.mesh); place(h.mesh, s, rh - .7); }
+    // streets with moving debris trucks keep solid hazards out of the trucks' (left) lane
+    if (laneEdge != null && !h.mesh){ if (t === 'line'){ h.side = 1; h.x = rh - h.w / 2; } else if (t === 'truck' || t === 'crew') h.x = Math.abs(h.x); else if (t === 'limb' || t === 'washout') h.x = Math.max(h.x, Math.min(rh - h.w / 2, laneEdge + h.w / 2)); }
+    if (truckBlocks(s, 0, h.d / 2)){ if (h.mesh) LG.remove(h.mesh); s += rr(L.hg[0], L.hg[1]); continue; }
     if (!h.mesh || t === 'flagger') buildHaz(h);
     haz.push(h); s += rr(L.hg[0], L.hg[1]);
   }
   for (let k = 0; k < L.singers; k++){ const m = makeSinger(); LG.add(m); npcs.push({t:'singer', s:len * (k + 1) / (L.singers + 1) + rr(-20, 20), x:0, ph:rng() * 6, m}); }
   for (let k = 0; k < L.joggers; k++){ const m = makeJogger(); LG.add(m); npcs.push({t:'jogger', s:60 + k * len / L.joggers, x:(rng() < .5 ? -1 : 1) * rh * .55, ph:rng() * 6, m}); }
   s = 70;
-  while (s < len - 25){ for (const h of haz) if (Math.abs(h.s - s) < 6){ s += 8; break; } const x = rr(-rh + 1, rh - 1), t = pickA(L.pups), m = makePup(t); LG.add(m); pups.push({t, s, x, m, got:false}); s += rr(40, 70); }
+  while (s < len - 25){ for (const h of haz) if (Math.abs(h.s - s) < 6 + (h.t === 'grapple' ? h.d / 2 : 0)){ s += 8 + (h.t === 'grapple' ? h.d : 0); break; } const x = rr(-rh + 1, rh - 1), t = pickA(L.pups), m = makePup(t); LG.add(m); pups.push({t, s, x, m, got:false}); s += rr(40, 70); }
   for (const sp of sparks){ const m = mk('ico', 'spark', .18, .18, .18); m.position.copy(sp.pos); LG.add(m); sp.m = m; }
   flush(LG);
   const sh = !!L.shadows; if (sh) LG.traverse(o => { if (o.isMesh && !o.userData.noShadow){ o.castShadow = o.receiveShadow = true; } });

@@ -8,6 +8,7 @@ import { rng, rr, pickA } from '../../rng.js';
 import { P, seg, fr, signMat, defMat } from '../12th-avenue/kit.js';
 import { C, lotFrame, sign, roof, win, car } from '../12th-avenue/buildings.js';
 import { pad, F, SH, groundY } from './terrain.js';
+import { lotLight } from './extras.js';
 
 const X0 = () => W.rh + SH;
 export function townTextures(){
@@ -54,7 +55,7 @@ export function tower(x, z, w, d, fl, o = {}){
 // The resort hotel (photos 8-11): long white 8-story block with three gabled pavilions, navy awnings, a wall and palms on the road.
 export function resort(s, sd){
   const f = F(sd), X = X0() + 46, white = '#f4f2ec';
-  pad(s, sd, X0() + 12, X0() + 34, -40, 40, 'lot');
+  pad(s, sd, X0() + 12, X0() + 34, -40, 40, 'lot'); pad(s, sd, X0() + .4, X0() + 8.6, -44, 44, 'grass', .05, '#b8d890');
   lotFrame(s, sd, X); const H = tower(0, 0, 66, 18, 8, {body:white, base:5});
   for (const v of [-24, 0, 24]){
     P('box', white, -8, (H + 3) / 2, f * v, 4.5, H + 3, 9.5); P('gable', white, -8, H + 3, f * v, 9.5, 2.8, 4.5, 0, Math.PI / 2, 0); P('box', 'metal#8c9aa8', -8, H + 4.5, f * v, 5, .12, 5.6, 0, 0, 0);
@@ -69,6 +70,7 @@ export function resort(s, sd){
 // Santa Rosa Towers stand-in (photos 17-21): one tan 16-story slab with white balconies, entry drive, monument sign.
 export function sandTower(s, sd){
   const f = F(sd), X = X0() + 52;
+  for (const v of [-19, 19]) pad(s + v, sd, X0() + 9.5, X0() + 19.6, -13, 13, 'grass', .05, '#b8d890');
   pad(s, sd, X0(), X0() + 34, -5, 5, '#c9a890'); pad(s, sd, X0() + 20, X0() + 36, -30, 30, 'lot');
   lotFrame(s, sd, X); tower(0, 0, 32, 24, 16, {body:'#dcc6a4', slab:'#f8f5ec', bay:4});
   P('box', '#dcc6a4', -14, 2.2, 0, 6, .4, 10); for (const z of [-4, 4]) P('box', '#f8f5ec', -16.5, 1.1, z, .5, 2.2, .5);
@@ -170,6 +172,7 @@ export function beachLot(s, sd, len, o = {}){
   pad(s, sd, X0() - .2, X0() + depth, -len / 2, len / 2, tx, .06, o.sand ? '#f0ede2' : '#ffffff');
   lotFrame(s, sd, X0() + depth / 2); const xs = depth > 26 ? [-depth / 2 + 3.6, -3, 3, depth / 2 - 3.6] : [-depth / 2 + 3.4, depth / 2 - 3.4];
   for (const x of xs) carRow(x, -len / 2, len / 2, o.cars ?? .55);
+  if (!o.sand) for (let z = -len / 2 + 8; z < len / 2 - 4; z += 22) lotLight(0, z);
   if (o.pavilion){
     lotFrame(s + len / 2 + 9, sd, X0() + 16); const tin = 'metal#b8c4c8';
     for (const x of [-4, 4]) for (const z of [-5, 0, 5]) P('box', '#f2f0ea', x, 1.5, z, .3, 3, .3); roof('hip', 9.5, 12, 3, 1.8, tin, '#f2f0ea', .8, C.dmg ? 1 : 0);

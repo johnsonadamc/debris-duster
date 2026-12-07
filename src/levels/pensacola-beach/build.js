@@ -11,7 +11,7 @@ import { initRoute, sAt, miAt, END } from './route.js';
 import { buildTerrain, buildRoad, groundY, edge, landAt, SH, railFence, sandFence, lightPole, overwash, terrainTextures, pad } from './terrain.js';
 import { initFlora, scatter, FLORA } from './flora.js';
 import { townTextures, beachBall, resort, sandTower, glassTower, twinTowers, hotel, beachHouse, condoRow, foodMart, oysterBar, beachLot, walkover, shoulderCars, palm } from './town.js';
-import { streetFurniture, gulfPier, lifeguard, umbrellas, parkBoard, nesting, ospreyPole, farShore } from './extras.js';
+import { streetFurniture, gulfPier, lifeguard, umbrellas, parkBoard, nesting, ospreyPole, farShore, brokenRoad, sandFans, golfCart, boatTrailer, gulls, pelicanPost } from './extras.js';
 import { parkSign, feeStation, rangerHouse, batteryLangdon, langdonBeach, campground, batteryWorth, batteryCooper, fortPickens, ferryLanding } from './park.js';
 
 export const DMG = 1;                          // storm damage level (0 = Street View as-is, for comparing with the photos)
@@ -76,7 +76,7 @@ export function buildBeach(){
   for (const [m0, m1, a, b] of Z){ scatter(S(m0), S(m1), L, a); scatter(S(m0), S(m1), R, b); }
   for (const [m0, m1, sd, n] of [[.16, .36, L, .5], [2.45, 3.15, L, .7], [2.5, 3.1, R, .3], [3.3, 4.5, L, .4], [5.3, 6.25, L, .8], [5.3, 6.2, R, .5], [6.8, 7.3, L, 1], [6.85, 7.3, R, .5], [7.5, 8, R, .5]]) scatter(S(m0), S(m1), sd, {dune:n}, {x0:rh + SH + 9, bias:1});
   rangerHouse(S(7), R, rh + 44);
-  batteryLangdon(S(7.41), R, rh + 64); langdonBeach(S(7.4), L); scatter(S(7.32), S(7.5), L, {tuft:6, oats:3, hum:2}, {x0:rh + SH + 54}); scatter(S(7.32), S(7.5), R, {scrub:4, tuft:5, thicket:1}, {x1:rh + 30});
+  batteryLangdon(S(7.41), R, rh + 64); langdonBeach(S(7.4), L); scatter(S(7.32), S(7.5), L, {tuft:6, oats:3, hum:2}, {x0:rh + SH + 54}); scatter(S(7.32), S(7.41) - 11, R, {scrub:4, tuft:5, thicket:1}, {x1:rh + 34}); scatter(S(7.41) + 11, S(7.5), R, {scrub:4, tuft:5, thicket:1}, {x1:rh + 34});
   campground(S(8.12), S(8.34), R); NOPILE.push([(S(8.12) + S(8.34)) / 2 - 5, (S(8.12) + S(8.34)) / 2 + 5, R]);
   batteryWorth(S(8.56), R, rh + SH + 36); batteryCooper(S(8.63), L, rh + 62);
   // ---- Fort Pickens and the ferry landing ----
@@ -89,6 +89,15 @@ export function buildBeach(){
   for (const [m, text, w] of [[3.4, 'SPEED LIMIT 25', 2.4], [5.2, 'SHOREBIRD NESTING AREA', 3.4], [6.15, 'ROAD MAY FLOOD', 2.6], [7.3, 'LANGDON BEACH', 2.4], [8.05, 'CAMPGROUND 1/4 MI', 2.8], [8.45, 'BATTERY COOPER', 2.6], [8.95, 'FORT PICKENS 1/4 MI', 3]]) parkBoard(S(m), rh + SH + 1.6, text, w);
   nesting(S(4.7), S(5.25), L, rh + SH + 5); nesting(S(5.85), S(6.2), R, rh + SH + 4); ospreyPole(S(4.2), rh + 20); ospreyPole(S(7.75), -(rh + 30)); ospreyPole(S(8.8), rh + 40);
   farShore(len);
+  gulls(S(0), S(.1), L, rh + 124, rh + 136, 5); gulls(S(4.6), S(5.3), L, rh + 12, rh + 34, 8); gulls(S(6.25), S(6.82), L, rh + 9, rh + 22, 12); gulls(S(6.3), S(6.8), R, rh + 8, rh + 26, 5); gulls(S(2.45), S(3.1), R, rh + 14, rh + 30, 5); gulls(S(7.38), S(7.44), L, rh + 56, rh + 70, 3);
+  for (const [m, x] of [[2.6, 30], [3.9, 24], [5.05, 19], [6.45, 30], [6.7, -16]]) pelicanPost(S(m), x > 0 ? rh + x : -rh + x);
+  // driveways: golf carts and boats on trailers beside the beach houses
+  for (let s = S(.6); s < S(2.33); s += rr(16, 30)){ if (s > S(1.13) - 10 && s < S(1.45) + 8) continue; const sd = rng() < .5 ? L : R; lotFrame(s, sd, rh + SH + rr(13, 17)); if (rng() < .6) golfCart(0, 0, rr(-.4, .4) + Math.PI / 2); else boatTrailer(0, 0, Math.PI / 2 + rr(-.2, .2)); }
+  if (DMG){
+    brokenRoad(S(4.6), S(5.3), L); brokenRoad(S(6.25), S(6.82), R); brokenRoad(S(6.3), S(6.8), L); brokenRoad(S(2.5), S(3.1), L);
+    for (const [m, sd, X, xw, zw, n] of [[.035, L, 20, 38, 66, 12], [1.36, R, 24, 44, 50, 10], [2.385, L, 15, 28, 34, 8], [.44, L, 23, 20, 76, 8], [1.2, R, 28, 14, 56, 6]]){ lotFrame(S(m), sd, rh + SH + X); sandFans(xw, zw, n); }
+    for (const [m, X] of [[7.4, 13]]){ lotFrame(S(m), L, rh + SH + X); sandFans(24, 46, 10); }
+  }
   W.sv = {sAt, miAt, END};                       // test hook: screenshot scripts place the camera by route mile
   if (DMG) damage(S, len, rh);
   setLift(null); makeSky('#b7d2d8');             // below the horizon is sea haze

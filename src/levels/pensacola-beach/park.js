@@ -10,6 +10,7 @@ import { slash } from '../scenic-highway/zones.js';
 import { pad, F, SH } from './terrain.js';
 import { FLORA } from './flora.js';
 import { palm, carRow } from './town.js';
+import { endGreens, bollards } from './extras.js';
 
 const X0 = () => W.rh + SH, BROWN = '#5a3e2a', CONC = ['#8a8880', '#7c7a72', '#94928a', '#6e6c66'], BRICK = ['brk#845a4a', 'brk#74503f', 'brk#8e6654', 'brk#66483c', 'brk#7c5646', 'brk#8a6a5c'];
 // The park's entrance sign (photos 43-46): two brown routed-wood boards on timber posts, with wayside panels and a rail fence.
@@ -54,12 +55,12 @@ export function rangerHouse(s, sd, X){
 // with scrub oak. A concrete portal shows on the road side; Langdon Beach's pavilion faces it across the road.
 export function batteryLangdon(s, sd, X){
   const f = F(sd); lotFrame(s, sd, X);
-  P('sph', '#e9e5d6', 0, -1, 0, 26, 11, 44); P('sph', '#6a7a44', 2, .5, 0, 23, 10.6, 40); P('sph', '#55683a', 4, 2.2, f * 6, 17, 9.6, 26);
+  P('sph', '#e9e5d6', -1, -1, 0, 26, 7, 44); P('sph', '#5f7340', 1, .2, 0, 24.5, 10.8, 42); P('sph', '#55683a', 4, 2.2, f * 6, 17, 9.6, 26);
   for (let i = 0; i < 46; i++){ const a = rng() * 6.283, d = Math.sqrt(rng()), x = Math.cos(a) * d * 21, z = Math.sin(a) * d * 38, y = 10.4 * Math.sqrt(Math.max(0, 1 - (x / 23) ** 2 - (z / 40) ** 2)), r = rr(2, 4.2); P('blob', pickA(['#3f5a30', '#4a6434', '#39522c', '#52683a', '#5c7040']), x + 2, y + r * .2, z, r, r * .6, r, 0, rng() * 3, 0); }
   // the casemate portal and wing walls, stained concrete
   P('box', CONC[0], -23, 3.2, 0, 3, 6.4, 13); P('box', CONC[2], -24.2, 6.7, 0, 1.4, .7, 14); P('box', '#1a1a1c', -24.55, 2.4, 0, .1, 4.4, 5); P('box', CONC[1], -24.6, 4.9, 0, .2, .7, 6.2);
   for (const sg of [-1, 1]) P('box', CONC[1], -22.5, 2, sg * 10, 4, 4, 8, 0, sg * .5, 0);
-  pad(s, sd, X0() - .2, X - 26, -9, 9, 'asph', .05, '#c0c0c4'); lotFrame(s, sd, X - 34); carRow(0, -9, 9, .4);
+  pad(s, sd, X0() - .2, X - 26, -9, 9, 'asph', .05, '#c0c0c4'); lotFrame(s, sd, X - 34); carRow(0, -9, 9, .4); bollards(-(X - 34 - X0()) + .6, -9, -3.6); bollards(-(X - 34 - X0()) + .6, 3.6, 9);
   lotFrame(s, sd, X0() + 3); P('box', BROWN, 0, .9, f * -11, .12, 1.8, .12); P('box', sign('BATTERY LANGDON', BROWN, '#f2ead0'), 0, 1.5, f * -11, .06, .6, 2.6);
 }
 // Langdon Beach (photo 85): a long open-sided wooden pavilion on the Gulf side with a ramp to the sand, and its parking loop.
@@ -97,7 +98,7 @@ export function campground(a, b, sd){
 }
 // A two-level Endicott battery in weathered concrete (photos 99, 100): Battery Worth beside the road, with its lot.
 export function batteryWorth(s, sd, X){
-  const f = F(sd); pad(s, sd, X0() - .2, X - 12, -12, 12, 'asph', .05, '#c0c0c4'); lotFrame(s, sd, X - 20); carRow(0, -11, 11, .35);
+  const f = F(sd); pad(s, sd, X0() - .2, X - 12, -12, 12, 'asph', .05, '#c0c0c4'); lotFrame(s, sd, X - 20); carRow(0, -11, 11, .35); bollards(-(X - 20 - X0()) + .6, -12, -4); bollards(-(X - 20 - X0()) + .6, 4, 12);
   lotFrame(s, sd, X);
   for (let z = -24; z < 24; z += 6){ const c = pickA(CONC); P('box', c, 0, 2.2, z + 3, 12, 4.4, 6.02); P('box', pickA(CONC), 3, 6, z + 3, 6, 3.2, 6.02); if (((z + 24) / 6) % 2 === 0){ P('box', '#161618', -6.03, 1.5, z + 3, .08, 2.6, 2.2); P('box', '#3a2a22', -6.06, 1.5, z + 3, .04, 2.6, 1.8); } P('box', '#2a2a2c', -6.02, 3.6, z + 3, .05, .5, 5.4); }
   for (const z of [-27, 27]) P('box', CONC[1], 2, 1.6, z, 14, 3.2, 6, 0, z > 0 ? .3 : -.3, 0);
@@ -158,6 +159,10 @@ export function ferryLanding(){
   P('box', 'brk#9a5a48', -16, 1.7, -62, 12, 3.4, 26); P('cone4', 'metal#4f8a62', -16, 5.3, -62, 16 / 1.414 * 1.25, 3.8, 30 / 1.414 * 1.25);
   for (let z = -72; z <= -52; z += 5){ P('box', '#f2f0ea', -8.5, 1.6, z, .3, 3.2, .3); P('box', '#6e5e4c', -7, .5, z + 2.5, .6, .08, 2); }
   P('box', 'metal#4f8a62', -9.5, 3.5, -62, 4, .12, 27, 0, 0, .25);
-  P('cyl', '#e8e8e4', 2, 6, -80, .08, 12, .08); P('box', sign('FERRY LANDING', BROWN, '#f2ead0'), 6, 1.6, -42, 3, .8, .1); for (const x of [4.7, 7.3]) P('box', BROWN, x, .8, -42, .14, 1.6, .14);
+  P('box', 'siding#f2f0ea', 34, 2, -58, 12, 4, 22); P('cone4', 'metal#a8443a', 34, 5.6, -58, 16 / 1.414 * 1.2, 3.2, 26 / 1.414 * 1.2); for (let z = -66; z <= -50; z += 4) P('box', 'glass', 27.96, 2, z, .06, 1.6, 1.6); P('box', sign('VISITOR CENTER', BROWN, '#f2ead0'), 27.9, 3.5, -58, .06, .6, 5);
+  for (const x of [-44, -50, -56]){ P('box', '#b8b4a8', x, .2, -20, 3, .4, 3); P('box', '#3a3a3c', x, .9, -20, 1, 1, 1.8); seg('#141416', x, 1.5, -19, x, 2, -23, .42, .28, 'cyl'); }
+  P('box', '#c9c6bd', -30, .02, -20, 60, .06, 2); P('box', '#c9c6bd', 20, .02, -58, 16, .06, 2);
+  P('cyl', '#e8e8e4', 2, 6, -80, .08, 12, .08); P('box', 'usflag', 3.4, 11.2, -80, 2.6, 1.6, .05);
+  endGreens(240, 150, -98, 30, (x, z) => (Math.abs(x) < 37 && z < -9 && z > -101) || Math.abs(x) < 9 || (x > 26 && x < 42 && z < -44 && z > -72) || (x < -40 && x > -60 && z > -24 && z < -16)); P('box', sign('FERRY LANDING', BROWN, '#f2ead0'), 6, 1.6, -42, 3, .8, .1); for (const x of [4.7, 7.3]) P('box', BROWN, x, .8, -42, .14, 1.6, .14);
   for (const [x, z, ry] of [[-22, -30, 0], [-26, -30, 0], [18, -34, 1.57], [18, -40, 1.57], [22, -70, 0], [-30, -90, 1.57]]) car(x, z, ry);
 }

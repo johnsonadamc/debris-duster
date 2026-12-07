@@ -27,7 +27,10 @@ let failed = false;
 const levels = await page.evaluate(() => window.__dd.W.level && document.querySelectorAll('#ov [data-lv]').length);
 for (let i = 0; i < levels; i++){
   await page.evaluate(i => window.__dd.startLevel(i), i);
-  await page.waitForTimeout(600); await page.keyboard.press('Enter'); await page.waitForTimeout(200);
+  // advance() ignores input for the first 0.4 s of game time on each screen; slow CI frames stretch that.
+  await page.waitForFunction(() => window.__dd.st === 'intro' && window.__dd.G.stTime > .5, null, { timeout: 20000 });
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => window.__dd.st === 'play', null, { timeout: 5000 }).catch(() => {});
   const st = await page.evaluate(() => window.__dd.st);
   const before = await page.evaluate(() => window.__dd.ps);
   await page.keyboard.down('ArrowUp'); await page.waitForTimeout(2500); await page.keyboard.up('ArrowUp');

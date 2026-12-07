@@ -104,7 +104,7 @@ export function buildLevel(i){
   // gameplay objects
   setupTrucks();   // debris trucks from level.trucks: parked ones reserve their stretch of curb and lane
   let s = 22; const sidesP = L.kind === 'scenic' && !custom ? [1] : [-1, 1];
-  while (s < len - 18){ const p = {t:pickW(L.piles), s, side:pickA(sidesP), tg:false, done:false}; if ((!L.pileOk || L.pileOk(p)) && !truckBlocks(p.s, p.side)){ piles.push(p); buildPile(p); } s += rr(L.pg[0], L.pg[1]); }
+  while (s < len - 18){ const p = {t:pickW(L.piles), s, side:pickA(sidesP), tg:false, done:false}; if ((!L.pileOk || L.pileOk(p)) && !truckBlocks(p.s, p.side)){ if (L.pileSwap) L.pileSwap(p); piles.push(p); buildPile(p); } s += rr(L.pg[0], L.pg[1]); }
   s = 45; const laneEdge = truckLaneEdge();
   while (s < len - 20){
     const t = pickW(L.haz), h = {t, s, w:1, d:1};

@@ -26,6 +26,8 @@
 //   scenery()           builds the streetside world itself; replaces the default road surface, ground, curbs, houses, oaks, poles and street sign
 //   tick(dt)            called every frame (all states) while this level is loaded
 //   pileOk(p)           return false to drop a generated debris pile (e.g. one landing in an intersection)
+//   pileSwap(p)         change a kept pile before it is built (the beach swaps in seashore piles past the park sign);
+//                       do not use the rng, and list the extra types in parkPiles so smoke.mjs checks their flags
 //   treats()            landmark food and drink, [[type, s, x], ...] (types in entities/treats.js); called after scenery(). ONE item per place, right where the rider passes it
 //   shadows             sun casts shadows (the level positions W.sun around the rider in tick)
 import twelfthAvenue from './12th-avenue.js';

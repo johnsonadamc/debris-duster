@@ -40,6 +40,30 @@ function fridge(x, z, fx, h = 1.75, lie = 0){
   put('box', '#f2f2ec', x, h / 2, z, .78, h, .78); put('box', skin('fdoor'), x + fx * .4, h / 2, z, .03, h * .98, .74); put('box', '#d8d8d0', x, h + .01, z, .8, .03, .8);
 }
 
+// Seashore pieces. A palm trunk is grey-tan with ring scars and a pale cut end, so it does not read as an oak round.
+function palmSec(x, y, z, r, len, ry = 0){
+  const sx = Math.sin(ry), cz = Math.cos(ry);
+  put('cyl', '#8f8068', x, y, z, r, len, r, 0, Math.PI / 2 + ry, Math.PI / 2);
+  for (let k = -1; k <= 1; k++) put('cyl', '#6a5c46', x + sx * k * len * .3, y, z + cz * k * len * .3, r * 1.06, .07, r * 1.06, 0, Math.PI / 2 + ry, Math.PI / 2);
+  for (const e of [-1, 1]) put('cyl', '#dccba0', x + sx * e * (len / 2 + .01), y, z + cz * e * (len / 2 + .01), r * .93, .03, r * .93, 0, Math.PI / 2 + ry, Math.PI / 2);
+}
+// One uprooted clump of dune grass lying on its side: sandy root ball, long blades, seed heads at the tips.
+function oatClump(x, z, yaw, n = 6){
+  put('ico', '#cdbf98', x, .22, z, .36, .26, .36); for (let i = 0; i < 3; i++) put('cyl', '#5a4a34', x - Math.sin(yaw) * .25 + rr(-.15, .15), .16, z - Math.cos(yaw) * .25 + rr(-.15, .15), .015, .5, .015, rr(-.6, .6), Math.PI / 2 + yaw, Math.PI / 2);
+  for (let i = 0; i < n; i++){ const a = yaw + rr(-.6, .6), L = rr(1.4, 2.1), up = rr(.15, .7), h = Math.cos(up) * L / 2;
+    put('cyl', i % 3 ? '#c9b667' : '#93a557', x + Math.sin(a) * h, .2 + Math.sin(up) * L / 2, z + Math.cos(a) * h, .04, L, .04, up, Math.PI / 2 + a, Math.PI / 2);
+    if (i % 2 === 0) put('ico', '#e0bf62', x + Math.sin(a) * h * 2, .22 + Math.sin(up) * L, z + Math.cos(a) * h * 2, .1, .1, .28, 0, a, 0); }
+}
+// Sun-bleached driftwood: silver-grey, no bark, no leaves.
+function drift(x, y, z, r, len, ry, tilt = 0){
+  put('cyl', '#9d9484', x, y, z, r, len, r * .8, tilt, Math.PI / 2 + ry, Math.PI / 2);
+  put('cyl', '#857c6c', x + Math.sin(ry + .8) * len * .22, y + .12, z + Math.cos(ry + .8) * len * .22, r * .45, len * .45, r * .4, .3, Math.PI / 2 + ry + .8, Math.PI / 2);
+}
+function buoy(x, y, z, col, r = .2){ put('sph', col, x, y, z, r, r * 1.25, r); put('cyl', '#f0f0ea', x, y + r * 1.2, z, .03, .5, .03, rr(-.5, .5), 0, rr(-.5, .5)); put('cyl', '#22262c', x, y, z, r * 1.02, .06, r * 1.02); }
+function crabTrap(x, y, z, ry, tilt = 0){ put('box', skin('trap'), x, y, z, .8, .5, .8, tilt, ry, 0); put('box', '#1c2c20', x, y - .24, z, .82, .03, .82, tilt, ry, 0); put('box', '#d8d2c0', x, y, z, .2, .2, .2, tilt, ry, 0); }
+function rope(x, z){ for (let i = 0; i < 5; i++) put('cyl', '#d9c88e', x + rr(-.25, .25), .05 + i * .02, z + rr(-.3, .3), .028, rr(.7, 1.2), .028, 0, Math.PI / 2 + rr(-1.5, 1.5), Math.PI / 2); }
+const DECK = ['#a39a86', '#b5ac98', '#958d7a', '#aaa692'];
+
 export function buildPile(p){
   const rh = W.rh, side = p.side; frame(p.s, side * (rh + 1.8)); const fx = -side;
   put('cyl', '#3a3a2e', 0, .01, 0, 1.3, .02, 1.9);
@@ -119,7 +143,53 @@ export function buildPile(p){
       put('box', '#ece6d6', fx * .35, .75, .1, .2, 1.4, 1.9, 0, 0, fx * .5); put('box', '#d8cfb8', fx * .44, .75, .1, .02, 1.3, 1.8, 0, 0, fx * .5);
       put('box', '#8a6040', 0, .35, 1.45, .5, .06, .5, .4, .3, 0); for (const [a, b] of [[-.2, -.2], [.2, .2]]) put('box', '#8a6040', a, .2, 1.45 + b, .05, .4, .05);
       break;
+    case 'palmlog': // a cabbage palm the claw crew cut up: ringed grey trunk sections and the crown of fronds
+      palmSec(0, .27, -.75, .27, 1.5, .12); palmSec(fx * .1, .27, .95, .26, 1.3, -.2); palmSec(-fx * .05, .76, -.1, .25, 1.2, .3);
+      put('ico', '#7a6a48', fx * .35, .32, 1.55, .34, .3, .36);
+      for (let i = 0; i < 5; i++) frond(fx * .35 + rr(-.3, .3), .35 + i * .06, 1.5 + rr(-.2, .3), rr(-.9, .9), rr(-.2, .2), i % 2 === 1);
+      for (let i = 0; i < 3; i++) put('cyl', '#9c8a6a', rr(-.4, .4), .08, rr(-1.2, .4), .05, 1.5, .05, 0, Math.PI / 2 + rr(-.5, .5), Math.PI / 2);
+      break;
+    case 'seaoats': // dune plants the surge tore out: sea oats and beach grass with sandy roots, a tangle of vine
+      for (let i = 0; i < 5; i++) oatClump(rr(-.45, .45), -1.25 + i * .6, rr(-.5, .5) + (i % 2) * Math.PI, 8);
+      put('box', skin('leaf'), fx * .2, .5, -.3, 1.2, .02, 1.5, rr(-.1, .1), rr(0, 3), 0); put('box', skin('leaf'), -fx * .2, .62, .7, 1, .02, 1.1, rr(-.1, .1), rr(0, 3), 0);
+      for (const [x, z] of [[.25, -.9], [-.3, .2], [.1, 1.1]]) put('ico', '#5d8a3c', x, .5, z, .38, .3, .42);
+      put('ico', '#e6dcc0', -fx * .35, .1, 0, .7, .14, 1.3);
+      break;
+    case 'driftwood': // bleached trunks and root wads the Gulf threw over the dunes
+      drift(0, .32, -.3, .32, 3.1, .12); drift(fx * .25, .26, .5, .25, 2.6, -.35); drift(-fx * .15, .78, .1, .22, 2.5, .5, .12); drift(fx * .1, 1.05, -.5, .14, 2, -.7, -.2);
+      put('ico', '#8c8474', -fx * .05, .5, -1.9, .62, .6, .4);
+      for (let i = 0; i < 5; i++) put('cyl', '#b8b1a2', rr(-.5, .5), rr(.3, 1), -2.15, .05, .9, .05, rr(-.9, .9), 0, rr(-1, 1));
+      put('ico', '#e6dcc0', fx * .3, .08, 1.2, .5, .1, .6);
+      break;
+    case 'sandfence': // slatted dune fence: one run still half up on its posts, one flat, one rolled by the surf
+      put('box', skin('sandf'), -fx * .4, .62, -.1, .03, 1.2, 2.6, 0, 0, fx * .45);
+      for (const z of [-1.35, -.1, 1.15]) put('cyl', '#6e5a40', -fx * .5, .6, z, .045, 1.5, .045, 0, 0, fx * .45);
+      put('box', skin('sandf'), fx * .15, .1, .3, 1.2, .03, 2.4, rr(-.06, .06), rr(-.2, .2), 0);
+      put('box', skin('sandf'), fx * .3, .2, -.7, 1.2, .03, 1.6, .12, .9, .1);
+      put('cyl', skin('sandf'), fx * .35, .3, 1.1, .3, 1.2, .3, 0, .5, Math.PI / 2); put('cyl', '#5a4630', fx * .35, .3, 1.1, .27, 1.16, .27, 0, .5, Math.PI / 2);
+      put('ico', '#e6dcc0', 0, .1, -.9, .8, .16, .9);
+      break;
+    case 'boardwalk': { // a dune walkover the surge broke up: a run of grey deck planks on stringers, posts and handrail
+      const tl = fx * .22;
+      for (const x of [-.5, .5]) put('box', '#7d7563', x, .2, 0, .08, .2, 3, 0, 0, tl);
+      for (let i = 0; i < 9; i++){ if (i === 3 || i === 6) continue; put('box', DECK[i % 4], 0, .34, -1.28 + i * .32, 1.5, .05, .27, 0, rr(-.06, .06), tl); }
+      for (const z of [-1.2, 1.1]) put('box', '#8a8270', -fx * .7, .8, z, .12, 1.6, .12, 0, 0, fx * .3);
+      put('box', '#b5ac98', -fx * .93, 1.55, -.05, .16, .06, 2.7, 0, 0, fx * .3); put('box', '#958d7a', -fx * .78, 1.05, -.05, .1, .05, 2.5, 0, 0, fx * .3);
+      for (let i = 0; i < 4; i++) board(rr(-.3, .5) * fx, .42 + i * .06, rr(-.6, .6), rr(1.3, 1.6), Math.PI / 2 + rr(-.5, .5), DECK[i]);
+      put('cyl', '#6a6252', fx * .55, .4, 1.45, .13, .8, .13, .3, 0, .2);
+      break; }
+    case 'washup': // gear off the boats and docks: crab traps, floats, a coil of line, a dock box lid
+      crabTrap(-fx * .1, .28, -1, .3); crabTrap(fx * .15, .28, -.1, -.4); crabTrap(0, .78, -.55, .8, .25);
+      buoy(fx * .35, .3, .8, '#ff7a1a', .3); buoy(-fx * .25, .27, 1.15, '#f2f0e8', .26); buoy(fx * .1, .25, 1.55, '#f0c81e', .24); buoy(-fx * .3, .9, -.3, '#ff7a1a', .22);
+      put('cyl', '#e8e4d8', -fx * .4, .2, .45, .19, .9, .19, 0, .4, Math.PI / 2); put('cyl', '#2a64c8', -fx * .4, .2, .45, .195, .25, .195, 0, .4, Math.PI / 2);
+      rope(fx * .35, -.2); put('box', '#3f78b8', fx * .4, .1, -1.35, .7, .12, .5, 0, .5, .1);
+      break;
     case 'mixed':
+      if (p.wild){ // seashore mix: fronds, deck planks, a buoy and a tangle of sand fence in one heap
+        for (let i = 0; i < 4; i++) frond(-fx * .25 + rr(-.3, .3), .12 + i * .07, rr(-1.2, -.2), rr(-.6, .6), rr(-.2, .2), i % 2 === 1);
+        oatClump(-fx * .2, .2, .4, 4); put('box', skin('sandf'), fx * .2, .14, .8, 1.1, .03, 1.6, .08, .5, 0);
+        for (let i = 0; i < 4; i++) board(fx * .2 + rr(-.2, .2), .2 + i * .06, rr(-.6, .2), rr(1.3, 1.6), rr(-.6, .6), DECK[i]);
+        buoy(fx * .1, .5, -.2, '#ff7a1a', .2); crabTrap(-fx * .1, .26, 1.25, .4); break; }
       brush(-fx * .2, 0, 3); sheets(fx * .2, .08, -.6, 3); fridge(fx * .2, .9, fx, 1.1);
       put('box', 'awn', -fx * .1, .3, -.2, .5, .06, .9, 0, 1, 0); bag(-fx * .3, -1.3); board(0, .6, .2, 2, .3);
       break;

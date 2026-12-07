@@ -44,6 +44,10 @@ const PLAIN = {
   // wood privacy fence panel: dog-ear boards with gaps (alpha cutout)
   fen: { w:32, h:32, alpha:true, f(g){ for (let x = 0; x < 32; x += 4){ const v = 175 + nz() * 50 | 0; R(g, `rgb(${v},${v * .82 | 0},${v * .6 | 0})`, x, 2, 3, 30); R(g, `rgb(${v},${v * .82 | 0},${v * .6 | 0})`, x + 1, 1, 1, 1); } R(g, '#8a6a46', 0, 8, 32, 2); R(g, '#8a6a46', 0, 24, 32, 2); } },
   // white picket fence (alpha cutout)
+  // slatted dune fence (thin weathered slats with gaps, held by twisted wire): Gulf Islands sand fence, unlike a yard's board fence
+  sandf: { w:64, h:32, alpha:true, f(g){ for (let x = 0; x < 64; x += 4){ const v = 150 + nz() * 60 | 0; R(g, `rgb(${v},${v * .74 | 0},${v * .56 | 0})`, x, nz() * 3 | 0, 2, 32); } for (const y of [5, 16, 27]) R(g, '#4c4a46', 0, y, 64, 1); } },
+  // crab trap: coated wire mesh
+  trap: { w:32, h:32, alpha:true, f(g){ for (let k = 0; k < 32; k += 6){ R(g, '#27402e', k, 0, 2, 32); R(g, '#27402e', 0, k, 32, 2); } R(g, '#1c2c20', 0, 0, 32, 2); R(g, '#1c2c20', 0, 30, 32, 2); R(g, '#1c2c20', 0, 0, 2, 32); R(g, '#1c2c20', 30, 0, 2, 32); } },
   pick: { w:32, h:16, alpha:true, f(g){ for (let x = 0; x < 32; x += 4){ R(g, '#f2f0e8', x, 3, 2, 13); R(g, '#f2f0e8', x + .5, 2, 1, 1); } R(g, '#e2ded2', 0, 6, 32, 1); R(g, '#e2ded2', 0, 12, 32, 1); } },
   // fan palm frond, the cabbage palms on every Pensacola curb (alpha cutout)
   frond: { w:32, h:32, alpha:true, f(g){ g.translate(16, 31); for (let i = -9; i <= 9; i++){ const a = i * .16; g.strokeStyle = i % 2 ? '#7da33a' : '#93b847'; g.lineWidth = 2.2; g.beginPath(); g.moveTo(0, -6); g.lineTo(Math.sin(a) * 15, -6 - Math.cos(a) * (24 - Math.abs(i) * .5)); g.stroke(); } g.fillStyle = '#b5a060'; g.fillRect(-1, -8, 2, 8); } },

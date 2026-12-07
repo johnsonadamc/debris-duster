@@ -28,6 +28,12 @@ const ICON = {
   trunk(R, C){ C('#4a2e16', 8, 8, 7.6); C(TAN, 8, 8, 6.4); C('#b88c55', 8, 8, 4.8); C(TAN, 8, 8, 3.4); C('#b88c55', 8, 8, 2); C('#6a4a2a', 8, 8, .8); R('#4a2e16', 8, 7.6, 6, .8); },
   linetree(R, C, g){ R('#8a7a62', 2.5, 1, 1.6, 14.5); R('#8a7a62', .8, 2.6, 5, 1.2); g.strokeStyle = '#e8e8e8'; g.lineWidth = .7; g.beginPath(); g.moveTo(3.4, 3); g.quadraticCurveTo(9, 8, 15.5, 5); g.stroke(); C(LEAF2, 11, 10.5, 3.6); C(LEAF, 10, 9.6, 1.8); R(BARK, 6, 12.5, 6, 1.6);
     g.fillStyle = '#ffe23a'; g.beginPath(); g.moveTo(12.5, .5); g.lineTo(9.2, 5.2); g.lineTo(11.4, 5.2); g.lineTo(10, 8.6); g.lineTo(14.4, 3.6); g.lineTo(12, 3.6); g.fill(); },
+  palmlog(R, C){ R('#8f8068', 1, 9, 14, 5); for (const x of [4, 7.5, 11]) R('#6a5c46', x, 9, .8, 5); C('#dccba0', 14, 11.5, 2.4); for (const [x, y] of [[4, 5], [8, 3.5], [12, 5.5]]) R('#93b847', x - 2, y, 4, 1.4); },
+  seaoats(R, C, g){ g.lineCap = 'round'; for (let i = -3; i <= 3; i++){ g.strokeStyle = i % 2 ? '#c9b667' : '#93a557'; g.lineWidth = 1; g.beginPath(); g.moveTo(8, 14); g.lineTo(8 + i * 2, 3 + Math.abs(i)); g.stroke(); C('#e0bf62', 8 + i * 2, 3 + Math.abs(i), 1); } C('#cdbf98', 8, 14, 2.2); },
+  driftwood(R, C){ R('#b8b1a2', 1, 10, 14, 3); R('#a39c8e', 3, 6.5, 9, 2); R('#b8b1a2', 9, 3, 2, 4); R('#a39c8e', 4, 4, 1.6, 3); C('#a8a092', 2.5, 11.5, 2.6); },
+  sandfence(R){ for (let x = 1; x < 15; x += 2.4) R('#a87a55', x, 2, 1.2, 12.5); R('#4c4a46', .5, 5, 15, .7); R('#4c4a46', .5, 11, 15, .7); },
+  boardwalk(R){ for (let i = 0; i < 5; i++) R(i % 2 ? '#b5ac98' : '#958d7a', 1, 4 + i * 2.2, 14, 1.8); R('#7d7563', 2, 2, 1.6, 13); R('#7d7563', 12.4, 2, 1.6, 13); R('#a39a86', 1, 1.5, 14, 1.4); },
+  washup(R, C){ R('#27402e', 1.5, 7, 8, 7); for (let k = 0; k < 3; k++){ R('#0c0d12', 3 + k * 2.4, 8, 1.2, 5); } C('#ff7a1a', 12, 10.5, 3); R('#f0f0ea', 11.6, 4, .8, 4); C('#f0c81e', 5, 4, 2.2); },
   mixed(R, C, g){ C(LEAF2, 4, 11.5, 3); R(WHITE, 8, 9.5, 6.5, 5); R(TAN, 1.5, 13.4, 13, 1.4); g.fillStyle = '#ffe23a'; g.font = 'bold 10px Arial, sans-serif'; g.textAlign = 'center'; g.fillText('?', 8, 8.6); }
 };
 

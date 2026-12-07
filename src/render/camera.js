@@ -7,12 +7,13 @@ import { rt, post, postScene, postCam } from './crt.js';
 import { textSprite } from './materials.js';
 import { at, tp, tf, tr, yawOf, worldAt } from '../world/track.js';
 import { target } from '../game/flow.js';
+import { poseBike } from '../entities/bike.js';
 
 const camPos = new THREE.Vector3(), camLook = new THREE.Vector3(), _f = new THREE.Vector3(), _b = new THREE.Vector3(), _v = new THREE.Vector3();
-function bikeTransform(){
+function bikeTransform(dt = 0){
   const bike = W.bike;
   at(G.ps); const base = yawOf(tf); bike.position.copy(tp).addScaledVector(tr, G.px); bike.rotation.set(0, base - G.ph, 0);
-  bike.userData.body.rotation.z = -G.ph * .5; bike.userData.wheels.forEach(w => w.rotation.x -= G.pv * .05);
+  poseBike(dt);
   bike.visible = !(G.inv > 0 && (G.time * 14 | 0) % 2);
   const cy = base - G.ph * .5; _f.set(-Math.sin(cy), 0, -Math.cos(cy));
 }
@@ -20,7 +21,7 @@ function desiredCam(){ _b.copy(W.bike.position).addScaledVector(_f, -5.4); _b.y 
 export function snapCam(){ bikeTransform(); camPos.copy(desiredCam()); camLook.copy(W.bike.position).addScaledVector(_f, 6); camLook.y += .9; }
 export function render(dt){
   const time = G.time, bike = W.bike, marker = W.marker;
-  bikeTransform();
+  bikeTransform(dt);
   const k = 1 - Math.exp(-6 * dt); camPos.lerp(desiredCam(), k);
   const lookT = _v.copy(bike.position).addScaledVector(_f, 6); lookT.y += .9; camLook.lerp(lookT, k);
   cam.position.copy(camPos); if (G.shake > 0){ cam.position.x += (Math.random() - .5) * G.shake; cam.position.y += (Math.random() - .5) * G.shake; }

@@ -1,5 +1,5 @@
 // Keyboard, on-screen buttons and overlay taps.
-// Keys: arrows steer, Up/Space boost, Down brake, A S D F (or 1-4) flags, P/Esc pause, M mute, X explore mode, Enter continue.
+// Keys: arrows steer, Up/Space boost, Down brake, A S D (or 1-3) flags, P/Esc pause, M mute, X explore mode, Enter continue.
 import { W, G, keys, touch } from './state.js';
 import { au, isMuted, setMuted } from './audio.js';
 import { ov, flagBtns, overlay, hud } from './ui/hud.js';
@@ -9,7 +9,7 @@ const $ = id => document.getElementById(id);
 export function flagPress(f){ au(); if (G.st === 'play') throwFlag(f); else advance(); }
 export function toggleExplore(){ G.explore = !G.explore; try { localStorage.setItem('dd3_explore', G.explore ? '1' : '0'); } catch (e) {} if (G.st === 'title' || G.st === 'paused') overlay(); hud(); }
 export function togglePause(){ if (G.st === 'play'){ for (const k in keys) keys[k] = false; touch.left = touch.right = touch.boost = false; setSt('paused'); } else if (G.st === 'paused'){ G.stTime = 1; advance(); } }
-const KF = {a:0, s:1, d:2, f:3, '1':0, '2':1, '3':2, '4':3};
+const KF = {a:0, s:1, d:2, '1':0, '2':1, '3':2};
 
 export function initInput(){
   flagBtns.forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); flagPress(+b.dataset.f); }));

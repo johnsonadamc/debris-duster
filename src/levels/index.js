@@ -5,6 +5,8 @@
 //   kind                'street' (houses both sides) | 'park' (closed loop, hill, water) | 'scenic' (bluff, water on left)
 //   rh, speed           road half-width (m) and cruise speed
 //   flags               flag ids allowed (see config.js FL); labels: show pile names over targets
+//                       every pile type in piles must have its flag here (or be 'mixed'); smoke.mjs checks it
+//   events              timed events, e.g. [{t:'claw', at:.3}] (see game/events.js)
 //   tunnel, head        oak canopy over the road; bike headlight on
 //   closed              track loops back to the start
 //   pts                 track control points [x, z, y?] (z negative = forward)

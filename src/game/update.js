@@ -5,7 +5,8 @@ import { SPECIAL } from '../render/materials.js';
 import { place } from '../world/track.js';
 import { tone, noise, jingle, MEL } from '../audio.js';
 import { tickBanner, pop, showBanner, hud } from '../ui/hud.js';
-import { crash, land, target, gameOver, finishLevel } from './flow.js';
+import { crash, jolt, land, target, gameOver, finishLevel } from './flow.js';
+import { tickEvents } from './events.js';
 
 let singT = 0, singI = 0;
 export function update(dt){
@@ -29,7 +30,21 @@ export function update(dt){
     }
     if (n.m.userData.anim) n.m.userData.anim(time + n.ph);
   }
-  for (const h of W.haz) if (h.t === 'can'){ if (G.st === 'play' && Math.abs(h.s - G.ps) < 60){ h.x += h.vx * dt; if (Math.abs(h.x) > rh - .5){ h.vx *= -1; h.x = Math.sign(h.x) * (rh - .5); } } place(h.mesh, h.s, h.x); h.mesh.children[0].rotation.x += h.vx * dt * 2; }
+  for (const h of W.haz){
+    if (h.t === 'can' || h.t === 'dog' || h.t === 'dragger'){
+      const lim = h.t === 'dragger' ? rh + 2 : rh - .5;
+      if (G.st === 'play' && Math.abs(h.s - G.ps) < 60){ h.x += h.vx * dt; if (Math.abs(h.x) > lim){ h.vx *= -1; h.x = Math.sign(h.x) * lim; } }
+      const face = h.t === 'dog' ? (h.vx > 0 ? -Math.PI / 2 : Math.PI / 2) : 0;
+      place(h.mesh, h.s, h.x, 0, face);
+      if (h.t === 'can') h.mesh.children[0].rotation.x += h.vx * dt * 2;
+      else if (h.t === 'dog'){ const u = h.mesh.userData; u.legs.forEach((l, i) => { l.rotation.x = Math.sin(time * 16 + i * 1.6) * .7; }); u.b.position.y = Math.abs(Math.sin(time * 16)) * .05; }
+      else { const u = h.mesh.userData, p = u.person, d = h.vx > 0 ? 1 : -1; p.rotation.y = -d * Math.PI / 2; u.br.position.x = -d * 1.5; p.userData.anim(time * .35); p.userData.l1.rotation.x = Math.sin(time * 3) * .4; p.userData.l2.rotation.x = -p.userData.l1.rotation.x; }
+    } else if (h.t === 'flagger'){
+      // flips STOP (4.5 s) / SLOW (4 s); you have to brake for STOP
+      h.stopNow = ((time + h.ph) % 8.5) < 4.5; const u = h.mesh.userData; u.stop.visible = u.red.visible = h.stopNow; u.slow.visible = u.org.visible = !h.stopNow;
+      if (G.st === 'play' && !h.warned && h.s - G.ps < 32 && h.s > G.ps){ h.warned = true; showBanner(['FLAGGER AHEAD.', 'STOP ON STOP. GO ON SLOW.'], '#ffb020', 2.6); }
+    }
+  }
   // title screen: the bike rides itself as an attract mode
   if (G.st === 'title'){ G.ps += 6 * dt; if (G.ps > T.len - 30) G.ps = 4; G.px = Math.sin(time * .4) * 1.5; G.ph = 0; G.pv = 6; return; }
   if (G.st !== 'play') return;
@@ -39,22 +54,26 @@ export function update(dt){
   G.ph = Math.max(-.75, Math.min(.75, G.ph));
   const boosting = (keys.ArrowUp || keys.Space || touch.boost) && G.battery > 0;
   if (boosting && !G.explore) G.battery -= 16 * dt;
-  const tv = L.speed * (boosting ? 1.6 : keys.ArrowDown ? .4 : 1) * (G.wet ? .5 : 1);
+  const tv = L.speed * (boosting ? 1.6 : keys.ArrowDown ? .4 : 1) * (G.wet ? .5 : 1) * (G.rain ? .85 : 1);
   G.pv += (tv - G.pv) * Math.min(1, 2.2 * dt);
   G.ps += G.pv * Math.cos(G.ph) * dt; G.px += G.pv * Math.sin(G.ph) * dt;
   if (Math.abs(G.px) > rh - .45){ G.px = Math.sign(G.px) * (rh - .45); G.ph *= .4; G.pv *= .97; }
   G.inv -= dt; G.diamond -= dt; G.cd -= dt; G.wet = false;
   for (const h of W.haz){
     if (Math.abs(h.s - G.ps) > h.d / 2 + .7 || Math.abs(h.x - G.px) > h.w / 2 + .35) continue;
-    if (h.slow) G.wet = true; else if (G.inv <= 0){ crash(h); if (G.st !== 'play') return; }
+    if (h.slow){ G.wet = true; if (h.drain && !G.explore) G.battery = Math.max(0, G.battery - 10 * dt); }
+    else if (h.t === 'flagger' && !h.stopNow) continue;
+    else if (h.t === 'pothole'){ if (!h.hit){ h.hit = true; jolt(); } }
+    else if (G.inv <= 0){ crash(h); if (G.st !== 'play') return; }
   }
   for (const n of W.npcs) if (G.inv <= 0 && Math.abs(n.s - G.ps) < .9 && Math.abs(n.x - G.px) < .75){ crash(n); if (G.st !== 'play') return; }
+  tickEvents(dt); if (G.st !== 'play') return;
   for (const u of W.pups){
     const ps = G.ps, px = G.px;
     if (u.got || Math.abs(u.s - ps) > 1.2 || Math.abs(u.x - px) > 1.1) continue; u.got = true; u.m.visible = false;
     if (u.t === 'tea'){ if (G.tires < 3){ G.tires++; pop('SWEET TEA!', '#ffd23a', ps, px, 2); } else { G.score += 100; pop('SWEET TEA +100', '#ffd23a', ps, px, 2); } jingle([784, 988, 1175], .07); }
     else if (u.t === 'battery'){ G.battery = Math.min(100, G.battery + 45); pop('CHARGED!', '#7dff8a', ps, px, 2); jingle([523, 784, 1047], .06); }
-    else if (u.t === 'jet'){ G.diamond = 6; G.jetT = 0; pop('BLUE ANGELS!', '#6fb6ff', ps, px, 2); noise(2.4, .1, 3000); jingle([523, 784, 1047, 1568], .08); }
+    else if (u.t === 'jet'){ G.diamond = 6; G.jetT = 0; pop('BLUE ANGELS! X2', '#6fb6ff', ps, px, 2); noise(2.4, .1, 3000); jingle([523, 784, 1047, 1568], .08); }
     else if (u.t === 'mullet'){ G.score += 250; pop('MULLET! +250', '#cfe9ef', ps, px, 2); jingle([659, 523, 880], .07); }
     else { G.score += 200; pop('WAFFLES +200', '#ffd23a', ps, px, 2); jingle([659, 784, 659], .07); }
   }

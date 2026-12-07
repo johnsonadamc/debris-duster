@@ -7,12 +7,13 @@ import { setSeed, rng, rr, pickW, pickA } from '../rng.js';
 import { scene } from '../render/renderer.js';
 import { M, GEOSET, SPECIAL, texMat, ctex, mk } from '../render/materials.js';
 import { put, flush, FR } from '../render/batch.js';
-import { buildTrack, at, tp, tr, frame, ribbon } from './track.js';
+import { buildTrack, at, tp, tr, frame, ribbon, place } from './track.js';
 import { BROWN, OAKS, MOSS, oak, palm, house, pole, wire } from './scenery.js';
 import { buildPile } from './piles.js';
 import { buildHaz } from './hazards.js';
 import { makeSinger, makeJogger } from '../entities/npcs.js';
-import { makeCan, makePup } from '../entities/props.js';
+import { makeCan, makePup, makeDog, makeDragger, makeFlagger } from '../entities/props.js';
+import { textSprite } from '../render/materials.js';
 
 let hemi, sun;
 export function initWorld(){
@@ -111,7 +112,14 @@ export function buildLevel(i){
     else if (t === 'truck'){ h.w = 2.4; h.d = 7.2; h.x = (rng() < .5 ? -1 : 1) * (rh - 1.3); }
     else if (t === 'washout'){ h.w = rr(2.2, 3.4); h.d = 2.4; h.x = rr(-rh + h.w / 2, rh - h.w / 2); }
     else if (t === 'can'){ h.w = .8; h.d = .8; h.x = rr(-rh + 1, rh - 1); h.vx = (rng() < .5 ? -1 : 1) * rr(1.5, 2.5); h.mesh = makeCan(); LG.add(h.mesh); }
-    if (t !== 'can') buildHaz(h);
+    else if (t === 'nails'){ h.w = rr(1.6, 2.6); h.d = 1.6; h.x = rr(-rh + h.w / 2, rh - h.w / 2); }
+    else if (t === 'pothole'){ h.w = rr(1.3, 1.9); h.d = rr(1.1, 1.5); h.x = rr(-rh + h.w / 2 + .3, rh - h.w / 2 - .3); }
+    else if (t === 'flood'){ h.w = Math.min(2 * rh - 1.2, rr(rh * 1.3, rh * 1.7)); h.d = rr(5, 8); h.x = (rng() < .5 ? -1 : 1) * (rh - h.w / 2); h.slow = true; h.drain = true; }
+    else if (t === 'crew'){ h.w = rr(2.6, 3.2); h.d = 5.6; h.x = (rng() < .5 ? -1 : 1) * (rh - h.w / 2); }
+    else if (t === 'dog'){ h.w = .8; h.d = .9; h.x = rr(-rh + 1, rh - 1); h.vx = (rng() < .5 ? -1 : 1) * rr(3.5, 4.5); h.mesh = makeDog(); LG.add(h.mesh); }
+    else if (t === 'dragger'){ h.w = 3; h.d = 1; h.x = rr(-rh + 1, rh - 1); h.vx = (rng() < .5 ? -1 : 1) * rr(.7, 1); h.mesh = makeDragger(makeJogger()); LG.add(h.mesh); }
+    else if (t === 'flagger'){ h.w = 2 * rh; h.d = .8; h.x = 0; h.ph = rr(0, 8); h.mesh = makeFlagger(makeJogger(), textSprite('STOP', '#ff4040'), textSprite('SLOW', '#ffb020')); LG.add(h.mesh); place(h.mesh, s, rh - .7); }
+    if (!h.mesh || t === 'flagger') buildHaz(h);
     haz.push(h); s += rr(L.hg[0], L.hg[1]);
   }
   for (let k = 0; k < L.singers; k++){ const m = makeSinger(); LG.add(m); npcs.push({t:'singer', s:len * (k + 1) / (L.singers + 1) + rr(-20, 20), x:0, ph:rng() * 6, m}); }

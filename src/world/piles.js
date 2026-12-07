@@ -1,9 +1,10 @@
 // Curbside debris pile meshes. Pile types and their correct flags are in config.js PILES.
 // Each type keeps one dominant read at low res so the flag call stays fair:
 //   VEG (green): brown limbs + green leaves, or yellow-green fan fronds
-//   C&D (orange): tan boards and fence panels, white drywall, pink insulation, striped awnings
-//   APPL (blue): big white boxes (fridges, washers, water heater)
-//   CRANE (red): trunks far too thick for the claw, or a tree lying on a power line
+//   VEG also: uprooted shrubs with root balls, cut oak rounds (big, but still green)
+//   OTHER (orange): tan boards and fence panels, white drywall, pink insulation, striped awnings,
+//     shingle bundles + blue tarp, soggy couch + mattress, big white appliances
+//   CRANE (red, street 4): trunks far too thick for the claw, or a tree lying on a power line
 //   MIXED: a bit of everything in one pile
 // Local frame: x across (fx = toward the road), y up, z along the street. Footprint ~1.6 x 3.4 m.
 import { W } from '../state.js';
@@ -95,6 +96,29 @@ export function buildPile(p){
       const dx = -side * 2.7, dy = -4.7, L = Math.hypot(dx, dy); put('cyl', '#111111', side * .45, 2.55, 0, .04, L, .04, 0, 0, Math.atan2(-dx, dy));
       put('cyl', '#111111', side * .3, 2.9, .9, .035, L * .9, .035, .2, 0, Math.atan2(-dx, dy));
       at(p.s); W.sparks.push({pos:tp.clone().addScaledVector(tr, side * (rh + 1.8) - side * 1.6).setY(tp.y + .35)}); break; }
+    case 'shrubs': // uprooted azaleas and hedge: green balls with dirt root balls
+      for (let i = 0; i < 5; i++){ const x = rr(-.5, .5), z = -1.2 + i * .6, r = rr(.45, .7);
+        put('ico', LEAF[i % 3], x, r * .8, z, r, r * .8, r); put('box', skin('leaf'), x, r * .9, z, r * 2, .02, r * 2, 0, rr(0, 3), 0);
+        put('ico', '#5a4630', x + fx * r * .8, .25, z, .3, .25, .3); }
+      for (let i = 0; i < 3; i++) put('cyl', '#4a3020', rr(-.4, .4), .3, rr(-1, 1), .03, .8, .03, rr(-1, 1), 0, Math.PI / 2);
+      break;
+    case 'logs': // oak cut into rounds by a homeowner: big, but the claw can take it
+      for (let i = 0; i < 3; i++) round(rr(-.15, .15), .32, -1.1 + i * 1.05, .32, .8, rr(-.2, .2));
+      for (let i = 0; i < 2; i++) round(rr(-.1, .1), .85, -.55 + i * 1.05, .28, .75, rr(-.2, .2));
+      brush(fx * .3, 0, 2);
+      break;
+    case 'roofing': // shingle bundles, torn tar paper, a blue tarp, a strip of drip edge
+      put('box', '#2a64c8', 0, .12, 0, 1.6, .2, 2.8, rr(-.1, .1), rr(-.2, .2), 0);
+      for (let i = 0; i < 5; i++) put('box', skin('shg', '#5a5550'), rr(-.4, .4), .28 + i * .08, rr(-.9, .9), .9, .06, 1.1, rr(-.15, .15), rr(-.6, .6), rr(-.1, .1));
+      put('box', '#1c1c1c', fx * .2, .55, .8, .9, .04, 1.3, .3, .4, 0); // tar paper
+      put('box', '#c8ccd0', -fx * .3, .5, -.6, .05, .05, 2.2, .1, .2, 0); // drip edge
+      bag(fx * .45, -1.4, .3);
+      break;
+    case 'furniture': // a soaked couch, a mattress leaning on it, a chair
+      put('box', '#6a5a7a', 0, .32, -.2, .9, .45, 2.1); put('box', '#5e4e6c', -fx * .32, .7, -.2, .26, .5, 2.1); for (const z of [-1.2, .8]) put('box', '#5e4e6c', 0, .55, z, .9, .3, .22);
+      put('box', '#ece6d6', fx * .35, .75, .1, .2, 1.4, 1.9, 0, 0, fx * .5); put('box', '#d8cfb8', fx * .44, .75, .1, .02, 1.3, 1.8, 0, 0, fx * .5);
+      put('box', '#8a6040', 0, .35, 1.45, .5, .06, .5, .4, .3, 0); for (const [a, b] of [[-.2, -.2], [.2, .2]]) put('box', '#8a6040', a, .2, 1.45 + b, .05, .4, .05);
+      break;
     case 'mixed':
       brush(-fx * .2, 0, 3); sheets(fx * .2, .08, -.6, 3); fridge(fx * .2, .9, fx, 1.1);
       put('box', 'awn', -fx * .1, .3, -.2, .5, .06, .9, 0, 1, 0); bag(-fx * .3, -1.3); board(0, .6, .2, 2, .3);

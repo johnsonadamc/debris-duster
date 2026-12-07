@@ -24,6 +24,20 @@ await page.waitForFunction(() => window.__dd && window.__dd.st === 'title', null
 await page.screenshot({ path: 'test-results/title.png' });
 
 let failed = false;
+// Flag rules: every pile a street can spawn needs its correct flag on that street (or is 'mixed'),
+// and land() must score the right flag as right and every other flag (or any flag on a mixed pile) as wrong.
+const rules = await page.evaluate(() => {
+  const { LEVELS, PILES, G, W, land } = window.__dd, bad = [];
+  LEVELS.forEach((L, i) => { for (const t in L.piles){ const k = PILES[t]; if (!k) bad.push(`${L.name}: unknown pile ${t}`); else if (k.f >= 0 && !L.flags.includes(k.f)) bad.push(`${L.name}: ${t} needs flag ${k.f}, street has ${L.flags}`); } });
+  const saved = { score:G.score, combo:G.combo, stats:G.stats, diamond:G.diamond, ev:G.ev };
+  for (const dia of [0, 6]) for (const t in PILES) for (const c of [0, 1, 2]){
+    G.stats = {ok:0, bad:0, miss:0}; G.diamond = dia; G.ev = null;
+    land({ p:{t, s:10, side:1, done:false, tg:true}, c, fg:{visible:true} });
+    const want = PILES[t].f === c; if ((G.stats.ok === 1) !== want) bad.push(`land(): ${t} + flag ${c}${dia ? ' (diamond)' : ''} scored ${G.stats.ok ? 'right' : 'wrong'}`);
+  }
+  Object.assign(G, saved); return bad;
+});
+if (rules.length){ failed = true; console.log('FAIL flag rules:\n  ' + rules.join('\n  ')); } else console.log('ok   flag rules: every pile accepts only its own flag');
 const levels = await page.evaluate(() => window.__dd.W.level && document.querySelectorAll('#ov [data-lv]').length);
 for (let i = 0; i < levels; i++){
   await page.evaluate(i => window.__dd.startLevel(i), i);

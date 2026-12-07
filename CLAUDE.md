@@ -25,8 +25,9 @@ Read README.md for the layout. This file is the working rules for anyone (human 
 
 ## Game facts to keep
 - Storm: Hurricane Isaias, landfall Oct 9 2026 (`STORM_NAME`, `STORM_DATE` in config.js). Not Sally.
-- Flags: A = VEG (green), S = C&D (orange), D = APPL (blue), F = CRANE (red). Mixed piles: no flag.
-- Levels: 12th Ave tree tunnel (2 flags) > Gadsden St (+blue) > Bayview Park loop (+red, no labels, hoodie singer ONLY here) > Scenic Hwy (mixed piles, washouts).
+- Flags (Adam: keep it simple): A = VEG (green, anything that grew), S = OTHER (orange, everything else), D = CRANE (red, too big / on a line; street 4 only). Mixed piles: no flag. Difficulty ramps through debris variety, hazards and timed events, not more flags.
+- Levels: 12th Ave (basics, potholes) > Gadsden St (furniture, roofing, appliances, shrubs; roofing nails, neighbors dragging limbs; claw-truck rush) > Bayview Park loop (no labels, mixed piles, cut logs; floods, loose dogs; rain squall; hoodie singer ONLY here) > Scenic Hwy (+red flag; washouts, tree crews, flagger STOP/SLOW).
+- Only real curb piles may sit at the curb: scenery debris that looks flaggable but isn't confuses which pile a flag goes to.
 - Title and pause screens have a street picker for testing. `window.__dd` is a test hook (state, startLevel, flagPress, advance, keys, W, G).
 
 ## Working in parallel

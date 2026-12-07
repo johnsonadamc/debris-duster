@@ -16,7 +16,8 @@ export default {
   piles:{limbs:5, fronds:2, fence:3, drywall:2, awning:1, roofing:1}, haz:{limb:3, puddle:1, truck:1, pothole:1}, pg:[16, 24], hg:[40, 58], singers:0, joggers:0,
   trucks:[{t:'load', at:.47, side:1}],
   pups:['tea', 'battery', 'jet'],
-  learn:'PILE GETS A WHITE MARKER? THROW ITS FLAG. DODGE THE REST.',
+  how:true, examples:['LIMBS, PALM FRONDS', 'FENCE, DRYWALL, AWNINGS'],
+  learn:'STEER AROUND EVERYTHING ELSE IN THE ROAD.',
   scenery: buildTwelfth,
   pileOk: p => !inX(XS, p.s, 3),
   tick(){

@@ -40,6 +40,13 @@ const rules = await page.evaluate(() => {
 if (rules.length){ failed = true; console.log('FAIL flag rules:\n  ' + rules.join('\n  ')); } else console.log('ok   flag rules: every pile accepts only its own flag');
 // Street unlocks: a fresh visitor can start only street 1; tapping a locked street does nothing.
 {
+  const fr = await browser.newPage(); await fr.route(/fonts\.(googleapis|gstatic)/, r => r.fulfill({ body: '', contentType: 'text/css' }));
+  for (const [name, url] of [['?unlock=all', file + '?unlock=all']]){
+    await fr.goto(url); await fr.waitForFunction(() => window.__dd && window.__dd.st === 'title', null, { timeout: 30000 });
+    const n = await fr.evaluate(() => document.querySelectorAll('#ov [data-locked]').length);
+    if (n){ failed = true; console.log(`FAIL street unlocks: ${name} still has ${n} locked`); } else console.log(`ok   street unlocks: ${name} opens every street`);
+  }
+  await fr.close();
   const locked = await page.evaluate(() => document.querySelectorAll('#ov [data-locked]').length), all = await page.evaluate(() => window.__dd.LEVELS.length);
   await page.dispatchEvent('#ov [data-locked]', 'pointerdown'); await page.waitForTimeout(300);
   const st = await page.evaluate(() => window.__dd.st), ok = locked === all - 1 && st === 'title';

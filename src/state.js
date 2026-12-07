@@ -29,4 +29,8 @@ export const G = {
 };
 try { G.unlocked = Math.max(1, +localStorage.getItem('dd3_unlock') || 1); G.hi = +localStorage.getItem('dd3_hi') || 0; G.explore = localStorage.getItem('dd3_explore') === '1'; } catch (e) {}
 
+// Every street open, without saving it, for testing: inside a frame (the Claude artifact Adam tests in) or with ?unlock=all on the URL.
+// The public site, opened directly, keeps the unlock-as-you-go progression.
+try { if (window.top !== window || /[?&]unlock=all\b/.test(location.search)) G.unlocked = 99; } catch (e) { G.unlocked = 99; }   // reading top across origins throws: also a frame
+
 export const keys = {}, touch = {left: false, right: false, boost: false};

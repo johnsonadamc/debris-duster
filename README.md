@@ -1,0 +1,55 @@
+# Debris Duster
+
+A retro arcade game set in Pensacola the week after Hurricane Isaias. Ride an e-bike down
+real neighborhood streets and flag the curbside debris piles so the claw trucks know what to
+grab: green for vegetation, orange for construction debris, blue for appliances, red for the
+crane crew. Mixed piles get no flag. Dodge downed limbs, live lines, washouts and the guy in
+the hoodie who can't hear you.
+
+Built with [three.js](https://threejs.org) and rendered through a soft CRT filter.
+
+## Play
+
+The game is published as a single HTML file to a private Claude artifact. To run it locally:
+
+```sh
+npm install
+npm run dev        # http://localhost:5173 with hot reload
+```
+
+Controls: arrows steer, Up or Space boosts, Down brakes, A S D F throw the four flags
+(1-4 also work), P pauses, M mutes, Enter continues. Touch buttons work on phones.
+
+## Build
+
+```sh
+npm run build      # writes dist/index.html, one self-contained file (three.js, CSS, assets inlined)
+npm run smoke      # builds, then loads dist/index.html in headless Chromium and plays a few seconds
+```
+
+`dist/index.html` is the file that gets republished to the artifact.
+
+## Layout
+
+```
+index.html            page markup (TV screen, HUD, touch controls)
+src/
+  main.js             entry: scene setup order, boot, game loop
+  config.js           storm name/date, the four flags, debris pile types
+  state.js            shared mutable state: W (world) and G (game)
+  rng.js              seeded random used for level generation
+  audio.js            WebAudio synth sounds
+  input.js            keyboard, touch buttons, overlay taps
+  styles.css          page styles
+  levels/             one file per street + index.js (play order and field reference)
+  world/              track spline, level builder, scenery, debris piles, hazards
+  entities/           bike + rider, NPCs, pickups/props, Blue Angels jets
+  render/             renderer, CRT post filter, materials/textures, instancing, camera, asset loaders
+  game/               flow/rules (flow.js) and per-frame update (update.js)
+  ui/                 HUD and overlay cards
+  assets/models/      GLTF/GLB models (imported with ?url)
+  assets/textures/    image textures
+scripts/smoke.mjs     headless smoke test
+```
+
+See [CLAUDE.md](CLAUDE.md) for conventions.

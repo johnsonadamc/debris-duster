@@ -1,0 +1,59 @@
+/* VOICE: late-80s arcade meets storm week; warm, funny, local
+   IDEA: an old CRT television in a Pensacola living room after the power came back
+   PICTURE: the live 3D street itself, crunched through a CRT shader, filling the set
+   COLOUR and TYPE: wood-grain TV cabinet, storm-navy room, hazard yellow; four flag colors; Press Start 2P
+   LAYOUT: TV screen on top, big thumb controls below (flags row, steering row) */
+:root{color-scheme:dark;--y:#ffc21a;--ink:#f4efe0}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#0b0e1c;color:var(--ink);overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+body{display:flex;flex-direction:column;height:100dvh;font:11px/1.5 "Press Start 2P",monospace;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:radial-gradient(ellipse at 50% 30%,#1d2547,#0b0e1c 70%)}
+#tv{flex:1;min-height:0;display:flex}
+#bezel{flex:1;display:flex}
+#screen{position:relative;flex:1;overflow:hidden;background:#000}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.glass{position:absolute;inset:0;pointer-events:none}
+#hud{position:absolute;left:0;right:0;top:0;padding:14px 18px 0;display:none;pointer-events:none;text-shadow:0 0 6px currentColor,2px 2px 0 #000}
+#hud.on{display:block}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#lvl{color:var(--y)}#score{color:#fff}
+#stat{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tire{display:inline-block;width:11px;height:11px;border-radius:50%;border:3px solid #111;background:#888;margin-right:3px;box-shadow:0 0 0 1px #aaa}
+.tire.off{opacity:.25}
+.pip{display:inline-block;width:8px;height:8px;background:#2d3458;margin-right:2px}.pip.on{background:#ff4040;box-shadow:0 0 6px #ff4040}
+#bat{display:inline-flex;align-items:center;gap:4px;color:#7dff8a}#batbar{width:46px;height:9px;border:2px solid #7dff8a;padding:1px}#batfill{display:block;height:100%;background:#7dff8a}
+#combo{color:var(--y)}#dia{color:#6fb6ff}
+#prog{position:absolute;left:18px;right:18px;top:6px;height:3px;background:#0008}#progf{height:100%;background:var(--y);width:0}
+.hb{pointer-events:auto;border:0;background:#0007;color:#fff;font:inherit;font-size:9px;padding:9px 10px;border-radius:6px;cursor:pointer}
+#pops{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.pop{position:absolute;transform:translate(-50%,-50%);font-size:12px;white-space:nowrap;text-shadow:0 0 8px currentColor,2px 2px 0 #000;animation:up 1s ease-out forwards}
+@keyframes up{to{transform:translate(-50%,-180%);opacity:0}}
+#banner{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);width:min(92%,420px);padding:10px 12px;background:#0c0f22e8;border:3px solid #ff5050;text-align:center;display:none;pointer-events:none;line-height:1.8}
+#banner.on{display:block}
+#ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:#0009;cursor:pointer}
+#ov.off{display:none}
+.card{width:min(100%,440px);max-height:100%;overflow:auto;background:#0c0f22f0;border:3px solid var(--y);padding:16px 14px;text-align:center;line-height:1.85;box-shadow:0 0 30px #ffc21a33}
+.card h1{font-size:clamp(22px,7vw,34px);line-height:1.15;margin:4px 0 10px;font-weight:400;color:var(--y);text-shadow:3px 3px 0 #b34a00,0 0 14px #ffc21a88}
+.card h2{font-size:15px;margin:6px 0;font-weight:400;color:var(--y)}
+.card p{margin:8px 0}
+.dim{color:#9fb0e8}.red{color:#ff6060}.grn{color:#5be26a}
+.blink{animation:bl 1s steps(2) infinite;color:var(--y)}@keyframes bl{50%{opacity:0}}
+.fl{display:flex;align-items:center;gap:10px;text-align:left;margin:6px 0;font-size:9px;line-height:1.6}
+.sw{flex:none;width:16px;height:16px;border:2px solid #000;box-shadow:0 0 6px currentColor}
+.new{color:#000;background:var(--y);padding:1px 4px;margin-left:6px}
+.lv{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0}.lv button,.mb{font:inherit;font-size:9px;line-height:1.5;color:#fff;background:#2a3358;border:2px solid #ffc21a66;border-radius:6px;padding:9px 6px;cursor:pointer;min-height:44px}.lv button:hover,.mb:hover{border-color:#ffc21a}
+.stats{display:grid;grid-template-columns:1fr auto;gap:4px 10px;text-align:left;margin:12px 0}
+#pad{padding:4px 10px 10px;display:grid;gap:8px;max-width:620px;width:100%;margin:0 auto}
+#flags{display:flex;gap:6px}
+.fb{flex:1;height:58px;border:0;border-radius:8px;font:inherit;color:#fff;background:var(--c);box-shadow:inset 0 -5px 0 #0006;touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer;text-shadow:1px 1px 0 #0009;padding:2px}
+.fb b{font-size:12px;font-weight:400}kbd{font:inherit;font-size:10px;background:#0006;border:1px solid #fff8;border-radius:3px;padding:2px 4px;margin-right:2px}.fb small{font-size:7px;opacity:.9;line-height:1.3}
+.fb.hide{display:none}
+.fb:active,.fb.on{transform:translateY(2px);box-shadow:inset 0 -2px 0 #0006;filter:brightness(1.25)}
+#drive{display:grid;grid-template-columns:1fr 1.1fr 1fr;gap:6px}
+.db{height:52px;border:0;border-radius:8px;background:#2a3358;color:#fff;font:inherit;font-size:10px;touch-action:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 -4px 0 #0006}
+.db.on{filter:brightness(1.4);transform:translateY(2px)}
+#boost{background:#1f6b3a;flex-direction:column;gap:5px}
+.hint{text-align:center;font-size:8px;color:#8f9acb}
+@media (hover:none){.hint{display:none}}
+@media (max-height:640px){.fb{height:48px}.db{height:44px}}
+@media (orientation:landscape) and (max-height:500px){body{flex-direction:row}#pad{width:260px;align-content:center}#flags{flex-wrap:wrap}.fb{flex:1 1 45%}}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}

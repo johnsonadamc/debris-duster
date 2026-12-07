@@ -179,7 +179,8 @@ export const ZONES = {
   // photo 78 left: a cut bank with a thicket on top
   bank: (a, b, sd) => { veg(a, b, sd, {scrub:5, oak:3, cedar:1}, {step:2.4, near:W1() + 2, deep:16, tree:2}); },
   // photos 77/78 right: iron fence and oaks with the bay and the I-10 bridge beyond, a raised blue house, then the long white wall with Canary palms
-  bayIron: (a, b, sd) => { const m = a + (b - a) * .45; roadFence(a + 2, m - 3, sd * (W1() + 3), 'iron', 1.5); for (let s = a + 6; s < m - 8; s += 9) liveOak(s, sd * (W1() + rr(5, 7)), .8, 0, C.dmg); stilt(m - 3, sd, Math.min(land(m, sd) - 7, W1() + 12)); roadFence(m + 5, b - 1, sd * (W1() + 5), 'wall', 1.9, 0); for (let s = m + 8; s < b - 3; s += 7.5) datePalm(s, sd * (W1() + 2.4)); bluffFace(a, b, sd, .6); },
+  // photos 77/78: black iron fence with oaks behind it and the bay beyond, a raised blue house further back, then the long white block wall with Canary palms
+  bayIron: (a, b, sd) => { const m = a + (b - a) * .5; roadFence(a + 2, m - 9, sd * (W1() + 3.2), 'iron', 1.4); roadFence(m - 5, m + 6, sd * (W1() + 3.2), 'iron', 1.4); patch(m - 7, sd, W1(), W1() + 9, 0, 4, 'conc'); for (let s = a + 5; s < m + 4; s += 7.5) liveOak(s + rr(-1, 1), sd * (W1() + rr(6, 9)), rr(.6, .85), 0, C.dmg); stilt(m + 30, sd, W1() + 19); roadFence(m + 9, b - 1, sd * (W1() + 6), 'wall', 1.9, 0); for (let s = m + 13; s < b - 3; s += 8) datePalm(s, sd * (W1() + 3.2)); bluffFace(a, b, sd, .6); },
   // photos 79/80: tall oaks and palmettos on the edge, water in the gaps
   bayOaks: (a, b, sd) => { for (let s = a + 3; s < b - 2; s += rr(9, 15)) liveOak(s, sd * (land(s, sd) - rr(0, 3)), rr(.9, 1.2), 0, C.dmg); veg(a, b, sd, {scrub:4, palmetto:3, sabal:1}, {step:3.2, near:W1() + 4, deep:10, over:3}); bluffFace(a, b, sd, .7); },
   housesOaks: (a, b, sd) => { fill(a, b, sd, () => pickA(['ranch', 'cott', 'ranch', 'bb']), {yard:rr(12, 18)}, [8, 16]); veg(a, b, sd, {oak:6, pine:1, magnolia:1, down:.6}, {step:6, near:W1() + 3.5, deep:28}); },
@@ -188,7 +189,7 @@ export const ZONES = {
     let i = 0; for (const [v, x] of [[-16, 16], [12, 15], [-18, 30], [14, 29]]){ if (W.rh + x + 8 < land(s + v, sd)) stilt(s + v, sd, x + W1(), ['#e8e4d4', '#9ab4c8', '#d8c8a0', '#b8c8b0'][i]); i++; }
     veg(a, b, sd, {oak:2, pine:3, scrub:2, sabal:1}, {step:6, near:W1() + 3, deep:8}); bluffFace(a, b, sd, .5); },
   // photo 88 left: a long pale wall far back behind a mown slope and a row of sabal palms
-  palmWall: (a, b, sd) => { roadFence(a, b, sd * (W1() + 24), 'wall', 2.2, 0); for (let s = a + 3; s < b - 2; s += 8.5){ sabal(s, sd * (W1() + 9), C.dmg); fr(s + 4, sd * (W1() + 12)); shrub(0, 0, 0, .9); } veg(a, b, sd, {oak:4}, {step:8, near:W1() + 27, deep:16}); },
+  palmWall: (a, b, sd) => { roadFence(a, b, sd * (W1() + 24), 'wall', 2.2, 0); for (let s = a + 3; s < b - 2; s += 6.5){ sabal(s, sd * (W1() + 7.5), rng() < .25 ? C.dmg : 0); fr(s + 4, sd * (W1() + 12)); shrub(0, 0, 0, .9); } veg(a, b, sd, {oak:4}, {step:8, near:W1() + 27, deep:16}); },
   scrubR: (a, b, sd) => { veg(a, b, sd, {scrub:6, pine:1, fall:1, sabal:1}, {step:2.4, near:W1() + 3, deep:12, over:2}); bluffFace(a, b, sd); },
   // photo 91 left: tall oaks and pines across from the Taj Mahal house
   oakHouses: (a, b, sd) => { fill(a, b, sd, 'ranch', {yard:rr(16, 22)}, [14, 22]); veg(a, b, sd, {oak:6, pine:2, magnolia:1}, {step:5, near:W1() + 3, deep:26}); },

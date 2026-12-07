@@ -19,7 +19,7 @@ export function landmarkTextures(){
   const alpha = (name, w, h, fn) => defMat(name, new THREE.MeshLambertMaterial({map:tex(w, h, fn, true), alphaTest:.5, side:THREE.DoubleSide}));
   // the Bayou Texar bridge railing: green pickets with a wave along the top (photo 6)
   alpha('railg', 64, 32, (g, w, h) => { g.fillStyle = GREEN; g.fillRect(0, 0, w, 3); g.fillRect(0, h - 3, w, 3); for (let x = 1; x < w; x += 5) g.fillRect(x, 0, 2, h); g.lineWidth = 2; g.strokeStyle = GREEN; g.beginPath(); for (let x = 0; x <= w; x += 2) g.lineTo(x, 9 + Math.sin(x / w * Math.PI * 4) * 3); g.stroke(); });
-  signMat('rwild', 512, 64, (g, w, h) => { g.fillStyle = '#f4f3ee'; g.fillRect(0, 0, w, h); g.fillStyle = '#2a2a2c'; g.font = 'bold 46px Georgia, "Times New Roman", serif'; g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillText('R U N N I N G', 150, 34); g.fillText('W I L D', 400, 34); });
+  signMat('rwild', 512, 64, (g, w, h) => { g.fillStyle = '#26323e'; g.fillRect(0, 0, w, h); g.fillStyle = '#b8b4a8'; g.fillRect(252, 0, 8, h); g.fillStyle = '#ecd28a'; g.font = 'bold 44px Georgia, "Times New Roman", serif'; g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillText('R U N N I N G', 128, 34); g.fillText('W I L D', 384, 34); });
   signMat('apple', 512, 64, (g, w, h) => { g.fillStyle = '#fbfaf6'; g.fillRect(0, 0, w, h); g.fillStyle = '#c0282c'; g.font = 'bold 54px Georgia, "Times New Roman", serif'; g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillText('APPLE MARKET', w / 2, 35, 490); });
   signMat('awn', 256, 32, (g, w, h) => { for (let x = 0; x < w; x += 16){ g.fillStyle = '#f4f2ec'; g.fillRect(x, 0, 8, h); g.fillStyle = '#c8282c'; g.fillRect(x + 8, 0, 8, h); } });
   signMat('awn1', 64, 32, (g, w, h) => { for (let x = 0; x < w; x += 16){ g.fillStyle = '#f4f2ec'; g.fillRect(x, 0, 8, h); g.fillStyle = '#c8282c'; g.fillRect(x + 8, 0, 8, h); } });
@@ -104,8 +104,8 @@ export function runningWild(s, sd){
   const X = W1() + 17, w = 26, d = 14, h = 5.2, f = F(sd), dmg = C.dmg;
   lot(s, sd, W1() + .6, X - 1.2, 50, .55); lotFrame(s, sd, X);
   P('box', 'brk#f4f3ee', d / 2, h / 2, 0, d, h, w); P('box', '#f8f7f2', d / 2, h + .25, 0, d + .2, .5, w + .2); P('box', '#8f8c86', d / 2, h + .05, 0, d - .5, .12, w - .5);
-  P('box', 'rwild', -.05, 3.2, 0, .06, 1.3, 17.5);
-  for (let i = 0; i < 5; i++){ const z = -8 + i * 4, brd = dmg && (i === 1 || i === 4); P('box', brd ? 'ply' + (i % 4) : 'glass', -.06, 1.3, z, .06, 2.2, 3.3); P('box', '#2a2a2c', -.07, 2.45, z, .07, .1, 3.4); }
+  P('box', 'rwild', -.1, 2.5, 2, .06, 1, 8);   // gold letters on the glass, as on the real storefront
+  for (let i = 0; i < 5; i++){ const z = -8 + i * 4, brd = dmg && (i === 1 || i === 4); P('box', brd ? 'ply' + (i % 4) : 'glass', -.06, 1.6, z, .06, 2.8, 3.3); P('box', '#e4e2da', -.07, 3.05, z, .07, .1, 3.5); P('box', '#e4e2da', -.07, 1.6, z + 1.72, .07, 2.9, .14); }
   for (const z of [-10.6, 10.6]){ P('box', '#f4f3ee', -.07, 1.2, z, .08, 2.4, 1.5); P('box', 'glass', -.1, 1.1, z, .06, 2, 1); P('cyl', 'glass', -.1, 2.1, z, .5, .06, .5, 0, 0, Math.PI / 2); }
   // awning in three runs; the storm tore the middle one loose
   for (const [z, torn] of [[-f * 8.4, 0], [0, 0], [f * 8.4, dmg]]){ if (!torn) P('box', '#8ecbe0', -.95, 4.35, z, 2.1, .1, 8.3, 0, 0, .34); else { P('box', '#8ecbe0', -.5, 3.3, z + f * 4.6, 2.1, .1, 3.4, .5, 0, 1.4); P('box', '#8ecbe0', -7, .12, z + f * 6, 2.1, .08, 4, 0, .8, 0); for (const k of [-3.5, 0, 3.5]) seg('#9aa0a4', 0, 4.7, z + k, -1.9, 4, z + k, .03); } P('box', '#f4f3ee', -.1, 4.75, z, .2, .5, 8.3); }
@@ -288,7 +288,7 @@ export function interchange(){
 
 // ---- The "Taj Mahal" house (photos 88-91): stone-mosaic walls, stacked gold roofs, onion domes, globe lamps, lantern towers on the bay ----
 export function tajMahal(s, sd){
-  const f = -F(sd), dmg = C.dmg, X = W1() + 31, Z = v => f * v, st = 'mosaic';   // v runs south (back down the road): the tower is on the south corner
+  const f = -F(sd), dmg = C.dmg, X = W1() + 24, Z = v => f * v, st = 'mosaic';   // v runs south (back down the road): the tower is on the south corner
   const gwin = (x, y, z, nx, ww = 1, wh = 1.5) => { P('box', GOLD, x + nx * .02, y, z, nx ? .1 : ww + .3, wh + .3, nx ? ww + .3 : .1); P('box', '#d4e0de', x + nx * .06, y, z, nx ? .1 : ww, wh, nx ? ww : .1); P('box', GOLD, x + nx * .08, y, z, nx ? .1 : .08, wh, nx ? .08 : .1); };
   patch(s - 14, sd, W.rh, X - 9, -1.6, 1.6, 'sand', .07); patch(s, sd, X - 10, X - 6.5, -5, 5, 'walk', .07, '#e8dcc0');
   lotFrame(s, sd, X);
@@ -316,7 +316,7 @@ export function tajMahal(s, sd){
   for (const [x, v] of [[-17.5, -17], [-17.5, -27], [-12, -13], [-17.5, 12]]){ P('cyl', st, x, 1.2, Z(v), .6, 2.4, .6); P('cyl', GOLD, x, 2.45, Z(v), .75, .14, .75); P('sph', '#3558c8', x, 3, Z(v), .85, .62, .85); P('oct', '#3558c8', x, 3.75, Z(v), .4, .9, .4); P('sph', GOLD2, x, 4.25, Z(v), .1, .1, .1); }
   for (const [x, v] of [[-12, 8], [-10, -18], [8, 12], [12, 3], [-14, 20]]){ P('cone', '#f2f2ee', x, 1.1, Z(v), .28, 2.2, .28, dmg && v === 8 ? .9 : 0); P('sph', '#f2f2ee', x, .3, Z(v), .32, .3, .32); }
   // palms, the oak and dark fence to the south, bins by the road, storm scraps on the lawn
-  sabal(s + 9, sd * (X - 11), 0); sabal(s + 13, sd * (X - 6), 0); for (const [v, x] of [[9, -6], [-11, -9], [13, -10]]){ fr(s - v, sd * (X + x)); for (let i = 0; i < 9; i++){ const a = i / 9 * 6.283; P('cone', pickA(['#4d6e3a', '#587a40']), Math.cos(a) * .9, 1.1, Math.sin(a) * .9, .5, 2.2, .1, Math.PI / 2 - .7, Math.PI / 2 - a, 0); } }
+  sabal(s + 7, sd * (X - 14), 0); sabal(s + 9, sd * (X - 11), 0); sabal(s + 13, sd * (X - 6), 0); for (const [v, x] of [[9, -6], [-11, -9], [13, -10]]){ fr(s - v, sd * (X + x)); for (let i = 0; i < 9; i++){ const a = i / 9 * 6.283; P('cone', pickA(['#4d6e3a', '#587a40']), Math.cos(a) * .9, 1.1, Math.sin(a) * .9, .5, 2.2, .1, Math.PI / 2 - .7, Math.PI / 2 - a, 0); } }
   liveOak(s + 31, sd * (X - 6), 1.5, .2, dmg); liveOak(s + 40, sd * (X + 4), 1.2, 0, dmg); lotFrame(s + 30, sd, X - 2); P('box', '#33332f', 0, 1, 0, 14, 2, .12); P('box', '#33332f', -7, 1, f * 5, .12, 2, 10);
   lotFrame(s + 21, sd, W1() + 1.6); for (const z of [0, .9]) P('box', '#2b5a3a', 0, .55, z, .62, 1.05, .7, 0, 0, dmg && z ? 1.5 : 0);
   if (dmg){ lotFrame(s, sd, X); P('box', GOLD, 12, .2, Z(-10), 3, .08, 2, .1, .7, .1); P('box', GOLD, -11, .15, Z(15), 2, .06, 1.4, 0, 1.2, 0); seg('#4a4038', 10, .3, Z(10), 16, .5, Z(16), .2, .1); P('blob', '#5a6238', 15, .8, Z(15), 1.6, .8, 1.6); }

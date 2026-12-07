@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Debris Duster: three.js arcade game, Vite build, shipped as ONE html file to a Claude artifact.
+Pensacola Pickup (named Debris Duster until the Dec 2026 beta; the repo, package and `__dd` hook keep the old name): three.js arcade game, Vite build, shipped as ONE html file to a Claude artifact and to the public beta site.
 Read README.md for the layout. This file is the working rules for anyone (human or Claude) changing it.
 
 ## Commands
@@ -10,6 +10,7 @@ Read README.md for the layout. This file is the working rules for anyone (human 
 ## Shipping to the artifact
 - The game Adam plays is the private artifact https://claude.ai/artifact/9eaBaHocRkaaCSJEyVDvuA (slug `460813fe-059c-4f4c-8ce0-8311b4821da5`).
 - After a change merges to main: `npm run build`, then republish `dist/index.html` as `index.html` to that slug (claude-artifacts `publish_files`, `base_version` from `get_artifact`). Only republish from main, so parallel branches don't overwrite each other's work.
+- Public beta: the same build plus `public/og.jpg` (the share preview picture, 1200x630; it has to be a real file because link previews can't read an inlined image). `%SITE%` in index.html becomes the site's address at build time (`SITE_URL`, or Vercel's production URL; see vite.config.js). The title screen carries a BETA tag (`.beta` in hud.js).
 - Keep the build a single file. Everything must be imported (not fetched from a relative path at runtime) so Vite inlines it. Watch the size: `dist/index.html` is ~550 KB today; the artifact cap is 16 MiB, but phones load it, so compress models (glTF-Transform / Draco / meshopt) and keep textures small (power-of-two, 512 px or less unless needed).
 
 ## Code structure and conventions
@@ -29,7 +30,9 @@ Read README.md for the layout. This file is the working rules for anyone (human 
 ## Game facts to keep
 - Storm: Hurricane Isaias, landfall Oct 9 2026 (`STORM_NAME`, `STORM_DATE` in config.js). Not Sally.
 - Flags (Adam: keep it simple): A = VEG (green, anything that grew), S = OTHER (orange, everything else), D = CRANE (red, too big / on a line; street 4 only). Mixed piles: no flag. Difficulty ramps through debris variety, hazards and timed events, not more flags.
-- Levels: 12th Ave (basics, potholes) > Gadsden St (furniture, roofing, appliances, shrubs; roofing nails, neighbors dragging limbs; claw-truck rush) > Bayview Park loop (no labels, mixed piles, cut logs; floods, loose dogs; rain squall; hoodie singer ONLY here) > Scenic Hwy (+red flag; washouts, tree crews, flagger STOP/SLOW) > Pensacola Beach (all three flags; sand over the road, floods, washouts).
+- Beta line-up (Adam, Dec 2026): 12th Ave > Scenic Hwy > Pensacola Beach. Gadsden St and Bayview Park are shelved "for now": their files stay in `src/levels/` but are not in `LEVELS`, and everything below about them applies when they return. Scenic and the beach set `seed` so their layouts did not move when the order changed.
+- Intro and title cards stay tiny (Adam: "a lot of text. It should be simple"): street name, the flag rows, one short `learn` tip. Keyboard hints are hidden on touch screens.
+- Full line-up: 12th Ave (basics, potholes) > Gadsden St (furniture, roofing, appliances, shrubs; roofing nails, neighbors dragging limbs; claw-truck rush) > Bayview Park loop (no labels, mixed piles, cut logs; floods, loose dogs; rain squall; hoodie singer ONLY here) > Scenic Hwy (+red flag; washouts, tree crews, flagger STOP/SLOW) > Pensacola Beach (all three flags; sand over the road, floods, washouts).
 - Debris trucks (Adam's photos: white cab, tall black box, knuckle-boom claw, pulled trailer of the same box): model in `entities/trucks.js`, behavior in `game/trucks.js`, placed per street with `level.trucks`. Introduced gradually: 12th Ave one parked and loading; Gadsden the claw-truck rush is a real truck that follows you, then passes on the left; Scenic adds trucks driving at you in the left lane. Moving trucks always hold the left lane and never rear-end the rider; on streets that have them `level.js` keeps solid hazards out of that lane. Bayview's path is too narrow for them.
 - Blue Angels pickup (`entities/jets.js`): six generic blue-and-gold jets with smoke fly a different real maneuver each pickup, cycling through `SHOWS` (Delta Flat Pass, Diamond 360, Opposing Knife Edge Pass, Left Echelon Roll, Line Abreast Loop, Fleur de Lis, Delta Breakout). Each maneuver is a pure function of time in a stage frame that rides with the player; keep the action 80-150 m ahead and above the tree line (about y 14-45) or it leaves the frame. `W.launchJets(n)` flies maneuver n; `node scripts/jetshots.mjs [level] [outdir]` screenshots all of them. No logos or real markings.
 - Pile placards (`ui/placards.js`, `level.labels`): one small card over the next pile, only within 15 m. Adam found the first version (three big cards far ahead, flag-colored on street 1) too obvious, so keep them subtle: 12th Ave `true` (picture + name, neutral), Gadsden `'icon'` (picture only), Bayview and Scenic `false` on purpose. `'flag'` (card in the flag's color) still exists but is unused.

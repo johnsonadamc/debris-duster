@@ -229,6 +229,6 @@ export function houseAt(s, side, sp){
 
 // Random house on a lot; the look is fixed by (level, s, side), independent of the level's rng stream.
 export function house(s, side){
-  const r = seeded((W.li + 1) * 7919 + Math.round(s * 10) * 31 + (side > 0 ? 1 : 0));
+  const r = seeded((W.seed + 1) * 7919 + Math.round(s * 10) * 31 + (side > 0 ? 1 : 0));
   return houseAt(s, side, randomHouse(r, { lit:!!(W.level && W.level.head) }));
 }

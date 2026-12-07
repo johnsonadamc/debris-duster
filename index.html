@@ -3,14 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>Debris Duster</title>
+<title>Pensacola Pickup (beta): a Pensacola hurricane cleanup arcade game</title>
+<meta name="description" content="Ride an e-bike down 12th Avenue, Scenic Highway and Pensacola Beach after the storm and flag the debris piles. Free, plays in your browser, works on phones.">
+<meta name="theme-color" content="#0b0e1c">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Pensacola Pickup (beta)">
+<meta property="og:description" content="A retro arcade game set in Pensacola after a hurricane. Ride 12th Avenue, Scenic Highway and Pensacola Beach and flag the debris piles. Free in your browser.">
+<meta property="og:image" content="%SITE%og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%230b0e1c'/%3E%3Cpath d='M4 2h2v12H4z' fill='%23f4efe0'/%3E%3Cpath d='M6 3h7l-2 2.5 2 2.5H6z' fill='%23ff8a1f'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 </head>
 <body>
 <div id="tv"><div id="bezel"><div id="screen">
-  <canvas id="c" aria-label="Debris Duster game screen"></canvas>
+  <canvas id="c" aria-label="Pensacola Pickup game screen"></canvas>
   <div id="pops"></div>
   <div id="hud">
     <div id="prog"><div id="progf"></div></div>
@@ -21,7 +31,7 @@
     </div>
   </div>
   <div id="banner"></div>
-  <div id="ov"><div class="card"><h1>DEBRIS<br>DUSTER</h1><p class="blink">LOADING...</p></div></div>
+  <div id="ov"><div class="card"><h1>PENSACOLA<br>PICKUP</h1><p class="blink">LOADING...</p></div></div>
   <div class="glass"></div>
 </div></div></div>
 <div id="pad">
@@ -32,7 +42,7 @@
   </div>
   <div id="drive">
     <button class="db" id="left" aria-label="Steer left (left arrow)"><kbd>&larr;</kbd>&nbsp;<svg width="22" height="22" viewBox="0 0 10 10"><path d="M7 1 2 5l5 4z" fill="#fff"/></svg></button>
-    <button class="db" id="boost">BOOST<span style="font-size:7px;opacity:.8">UP / SPACE</span></button>
+    <button class="db" id="boost">BOOST<span class="k" style="font-size:7px;opacity:.8">UP / SPACE</span></button>
     <button class="db" id="crawl">RIDE<span style="font-size:7px;opacity:.8">C: SPEED</span></button>
     <button class="db" id="right" aria-label="Steer right (right arrow)"><svg width="22" height="22" viewBox="0 0 10 10"><path d="M3 1l5 4-5 4z" fill="#fff"/></svg>&nbsp;<kbd>&rarr;</kbd></button>
   </div>

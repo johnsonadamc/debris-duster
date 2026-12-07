@@ -4,7 +4,7 @@ import { mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
-const lv = +(process.argv[2] || 3), out = process.argv[3] || 'test-results/jets';
+const lv = +(process.argv[2] || 1), out = process.argv[3] || 'test-results/jets';
 mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const page = await browser.newPage({ viewport: { width: 1000, height: 640 } });

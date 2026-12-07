@@ -1,7 +1,7 @@
 // Gadsden Street, East Hill: power out, the curb fills with ruined furniture and appliances.
 // Still two flags; the new stuff is what lands at the curb and what lands in the road.
 export default {
-  name:'GADSDEN STREET', hood:'EAST HILL', kind:'street', rh:4.2, speed:9.5, flags:[0,1], labels:true,
+  name:'GADSDEN STREET', hood:'EAST HILL', kind:'street', rh:4.2, speed:9.5, flags:[0,1], labels:'icon',
   pts:[[0,0],[0,-90],[8,-130],[40,-148],[110,-152],[150,-162],[165,-200],[168,-300],[160,-390]],
   sky:'#a4b3c0', fog:['#a4b3c0',22,150], hemi:['#e4ecf2','#4a5a3a',1.0], sun:['#fff1d6',.9],
   piles:{limbs:3,fronds:1,shrubs:2,fence:1,drywall:2,roofing:2,furniture:2,fridge:2,washer:1},

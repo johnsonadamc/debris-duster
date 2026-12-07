@@ -10,7 +10,7 @@ import { inX } from './12th-avenue/street.js';
 
 const HEMI = 1.15;
 export default {
-  name:'12TH AVENUE', hood:'EAST HILL: CERVANTES TO FAIRFIELD', kind:'street', rh:4.6, speed:9, flags:[0,1], labels:'flag', shadows:true,
+  name:'12TH AVENUE', hood:'EAST HILL: CERVANTES TO FAIRFIELD', kind:'street', rh:4.6, speed:9, flags:[0,1], labels:true, shadows:true,
   pts:trackPoints(),
   sky:'#9cc0e0', fog:[HORIZON, 70, 340], hemi:['#d8e6f2', '#5a6a40', HEMI], sun:['#fff0d8', 2.1],
   piles:{limbs:5, fronds:2, fence:3, drywall:2, awning:1, roofing:1}, haz:{limb:3, puddle:1, truck:1, pothole:1}, pg:[16, 24], hg:[40, 58], singers:0, joggers:0,

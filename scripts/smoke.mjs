@@ -99,6 +99,25 @@ for (let i = 0; i < levels; i++){
   if (!ok) failed = true;
   console.log(`${ok ? 'ok  ' : 'FAIL'} explore mode: state ${r.st}, high score ${ex.hi} -> ${r.hi}, share buttons ${r.buttons}`);
 }
+// Complaints: the shift survives 9 missed piles and ends on the 10th.
+{
+  await page.evaluate(() => { const d = window.__dd; d.G.explore = false; d.startLevel(0); });
+  await page.waitForFunction(() => window.__dd.st === 'intro' && window.__dd.G.stTime > .5, null, { timeout: 20000 });
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => window.__dd.st === 'play', null, { timeout: 5000 }).catch(() => {});
+  const jump = n => page.evaluate(n => { const d = window.__dd, live = d.piles.filter(p => !p.done && p.t !== 'mixed'); d.G.inv = 99; d.G.comp = 0; live.slice(n).forEach(p => { p.done = true; }); d.ps = live[n - 1].s + 8; }, n);
+  await jump(9); await page.waitForFunction(() => window.__dd.G.comp >= 9 || window.__dd.st !== 'play', null, { timeout: 20000 }).catch(() => {});
+  const nine = await page.evaluate(() => [window.__dd.st, window.__dd.G.comp, document.querySelectorAll('#comp .pip').length]);
+  await page.evaluate(() => { const d = window.__dd; d.startLevel(0); });
+  await page.waitForFunction(() => window.__dd.st === 'intro' && window.__dd.G.stTime > .5, null, { timeout: 20000 });
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => window.__dd.st === 'play', null, { timeout: 5000 }).catch(() => {});
+  await jump(10); await page.waitForFunction(() => window.__dd.st === 'over', null, { timeout: 20000 }).catch(() => {});
+  const ten = await page.evaluate(() => [window.__dd.st, document.querySelector('#ov').textContent]);
+  const ok = nine[0] === 'play' && nine[1] === 9 && nine[2] === 10 && ten[0] === 'over' && /10 NEIGHBOR COMPLAINTS/.test(ten[1]);
+  if (!ok) failed = true;
+  console.log(`${ok ? 'ok  ' : 'FAIL'} complaints: 9 missed -> ${nine[0]} (${nine[1]} of ${nine[2]} marks), 10 missed -> ${ten[0]}`);
+}
 // Tester shortcut: ?unlock=all opens every street. Reuses the one page (a second page starves software WebGL on CI).
 {
   await page.evaluate(() => localStorage.removeItem('dd3_unlock'));   // the sharing check above finished a street and saved progress

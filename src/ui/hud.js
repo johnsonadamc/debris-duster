@@ -1,7 +1,7 @@
 // DOM HUD, banner, score pops and the overlay cards (title, intro, pause, clear, over, win).
 import * as THREE from 'three';
 import { W, G } from '../state.js';
-import { FL, STORM_NAME, STORM_DATE } from '../config.js';
+import { FL, STORM_NAME, STORM_DATE, MAX_COMPLAINTS } from '../config.js';
 import { LEVELS } from '../levels/index.js';
 import { cam } from '../render/renderer.js';
 import { worldAt } from '../world/track.js';
@@ -26,7 +26,7 @@ export function hud(){
   $('lvl').textContent = W.level.name + (G.explore ? ' · EXPLORE' + ['', ' · SLOW', ' · STOPPED'][G.crawl] : '');
   $('drive').classList.toggle('ex', G.explore); crawlBtn.firstChild.textContent = ['RIDE', 'SLOW', 'STOP'][G.crawl]; $('score').textContent = String(G.score).padStart(6, '0');
   $('tires').innerHTML = [0, 1, 2].map(i => `<span class="tire${i < G.tires ? '' : ' off'}"></span>`).join('');
-  $('comp').innerHTML = [0, 1, 2, 3, 4].map(i => `<span class="pip${i < G.comp ? ' on' : ''}"></span>`).join('');
+  $('comp').innerHTML = Array.from({length:MAX_COMPLAINTS}, (_, i) => `<span class="pip${i < G.comp ? ' on' : ''}"></span>`).join('');
   // Boost battery, shown twice: in the HUD and inside the BOOST button under the thumb. Explore mode never drains it.
   const pct = G.explore ? 100 : Math.max(0, Math.ceil(battery)), low = pct < 25, out = pct <= 0, use = G.boosting && !G.explore && G.st === 'play';
   const bat = $('bat'), bb = $('boost');

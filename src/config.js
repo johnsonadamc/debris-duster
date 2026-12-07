@@ -3,6 +3,8 @@ export const STORM_NAME = 'ISAIAS';        // Hurricane Isaias, landfall near De
 export const STORM_DATE = 'OCT 9, 2026';
 export const BOOST_DRAIN = 16;             // battery percent per second while BOOST is held: a full charge is about 6 s. A battery pickup gives back 45.
 
+export const MAX_COMPLAINTS = 10;        // missed piles allowed per street before the shift ends (Adam raised it from 5; same on every street)
+
 // The flags. Index = flag id used everywhere (A S D keys, PILES[].f, level.flags).
 // 12th Ave uses only green and orange; the crane flag joins on Scenic Hwy. `ex` is the few words shown on the intro card.
 export const FL = [

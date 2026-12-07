@@ -1,7 +1,7 @@
 // Per-frame simulation: animation of world objects, then (in play) steering, speed,
 // collisions, pickups, thrown flags, missed piles and level end.
 import { W, G, keys, touch } from '../state.js';
-import { BOOST_DRAIN } from '../config.js';
+import { BOOST_DRAIN, MAX_COMPLAINTS } from '../config.js';
 import { SPECIAL } from '../render/materials.js';
 import { place } from '../world/track.js';
 import { tone, noise, jingle, MEL } from '../audio.js';
@@ -98,7 +98,7 @@ export function update(dt){
     if (p.done || p.tg || p.s - G.ps > -7) continue; p.done = true;
     if (p.t === 'mixed'){ G.score += 50; G.stats.ok++; pop('GOOD EYE +50', '#ffd23a', G.ps, G.px, 2); tone(880, .1, 'triangle', 1320, .05); }
     else if (G.explore){ G.stats.miss++; }
-    else { G.comp++; G.stats.miss++; G.combo = 0; pop('COMPLAINT!', '#ff5050', G.ps, G.px, 2.2); tone(330, .18, 'triangle', 180, .06); if (G.comp >= 5){ gameOver(['5 NEIGHBOR COMPLAINTS.', 'THE COMMISSIONER CALLED.']); return; } }
+    else { G.comp++; G.stats.miss++; G.combo = 0; pop('COMPLAINT!', '#ff5050', G.ps, G.px, 2.2); tone(330, .18, 'triangle', 180, .06); if (G.comp >= MAX_COMPLAINTS){ gameOver([MAX_COMPLAINTS + ' NEIGHBOR COMPLAINTS.', 'THE COMMISSIONER CALLED.']); return; } }
   }
   let near = 1e9; for (const n of W.npcs) if (n.t === 'singer') near = Math.min(near, Math.abs(n.s - G.ps) + Math.abs(n.x - G.px));
   if ((singT -= dt) <= 0){ singT = .3; const f = MEL[singI++ % MEL.length], vol = .07 * Math.max(0, 1 - near / 28); if (f && vol > .004) tone(f, .26, 'triangle', 0, vol); }

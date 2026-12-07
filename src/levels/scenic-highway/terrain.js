@@ -141,3 +141,19 @@ export function patch(s, sd, xa, xb, v0, v1, tx = 'lot', y = .07, tint = '#fffff
   g.translate(sd * (xa + xb) / 2, y + groundY(s, sd * (xa + xb) / 2), -(v0 + v1) / 2); g.applyMatrix4(FR);
   const k = tx + tint; ground(g, MAT[k] ||= (TX[tx] ? new THREE.MeshLambertMaterial({map:TX[tx], color:tint}) : flat(tx)));
 }
+// A band of pavement along a path of [s, x] track points (a ramp or a curving drive), from offset a to b across the
+// path's center line, laid on the terrain. One continuous mesh, so it has no overlapping pieces to flicker.
+export function band(pts, a, b, y = .05, tx = 'asph', tint = '#ffffff'){
+  const P3 = pts.map(([s, x]) => { at(s); return new THREE.Vector3().copy(tp).addScaledVector(tr, x).setY(tp.y + groundY(s, x) + y); });
+  const pos = [], uv = [], idx = []; let d = 0;
+  for (let i = 0; i < P3.length; i++){
+    const q = P3[Math.min(P3.length - 1, i + 1)], o = P3[Math.max(0, i - 1)], nx = -(q.z - o.z), nz = q.x - o.x, n = Math.hypot(nx, nz) || 1;
+    if (i) d += P3[i].distanceTo(P3[i - 1]);
+    for (const k of [a, b]){ pos.push(P3[i].x + nx / n * k, P3[i].y, P3[i].z + nz / n * k); uv.push(k / 5, d / 5); }
+    if (i){ const j = i * 2; idx.push(j - 2, j - 1, j, j - 1, j + 1, j); }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((v, i) => i % 3 === 1 ? 1 : 0), 3)); g.setIndex(idx);
+  const k = tx + tint; ground(g, MAT[k] ||= (TX[tx] ? new THREE.MeshLambertMaterial({map:TX[tx], color:tint}) : flat(tx)));
+}
+

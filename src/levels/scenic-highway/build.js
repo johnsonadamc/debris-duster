@@ -21,7 +21,7 @@ const TABLE = [
   [3.05, 3.2, 'cemetery', 'oakWoods'], [3.2, 3.33, 'cemetery', ''], [3.33, 3.85, 'ranchLawns', 'oakWoods'], [3.85, 4.25, 'gateHouses', 'overlook'],
   [4.25, 4.6, 'scrubPines', 'scrubPines'], [4.6, 5.05, 'clearzone', 'marsh'], [5.05, 5.3, 'woods', ''], [5.3, 5.66, 'woods', 'ironLawn'], [5.66, 5.84, 'lawnOaks', ''],
   [5.84, 6.1, 'construction', 'guardWoods'], [6.1, 6.95, 'picketLawns', 'guardWoods'], [6.95, 7.03, 'hotel', 'lawn'], [7.03, 7.125, 'stripRed', ''],
-  [7.365, 7.44, 'gas2', 'guardWoods'], [7.44, 7.5, 'dollar', 'guardWoods'], [7.5, 8, 'fallWoods', 'palmWoods'], [8, 8.2, 'bank', 'bayIron'], [8.2, 8.5, 'housesOaks', 'bayOaks'], [8.5, 8.75, 'woods', 'cypressPoint'],
+  [7.378, 7.44, 'gas2', 'guardWoods'], [7.44, 7.5, 'dollar', 'guardWoods'], [7.5, 8, 'fallWoods', 'palmWoods'], [8, 8.2, 'bank', 'bayIron'], [8.2, 8.5, 'housesOaks', 'bayOaks'], [8.5, 8.75, 'woods', 'cypressPoint'],
   [8.75, 9.4, 'housesOaks', 'guardWoods'], [9.4, 9.67, 'palmWall', 'scrubR'], [9.67, 9.7, 'palmWall', ''], [9.7, 9.82, 'guardWoods', ''], [9.82, 10.45, 'brickRanch', 'overgrown'], [10.45, 10.7, 'woods', 'lawn'],
 ];
 // Side streets the drive passed: [mile, side, name]

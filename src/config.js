@@ -1,6 +1,7 @@
 // ===== Easy-to-change settings =====
 export const STORM_NAME = 'ISAIAS';        // Hurricane Isaias, landfall near Destin Oct 9, 2026
 export const STORM_DATE = 'OCT 9, 2026';
+export const BOOST_DRAIN = 16;             // battery percent per second while BOOST is held: a full charge is about 6 s. A battery pickup gives back 45.
 
 // The flags. Index = flag id used everywhere (A S D keys, PILES[].f, level.flags).
 // 12th Ave uses only green and orange; the crane flag joins on Scenic Hwy. `ex` is the few words shown on the intro card.

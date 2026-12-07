@@ -20,7 +20,10 @@ body{display:flex;flex-direction:column;height:100dvh;font:11px/1.5 "Press Start
 .tire{display:inline-block;width:11px;height:11px;border-radius:50%;border:3px solid #111;background:#888;margin-right:3px;box-shadow:0 0 0 1px #aaa}
 .tire.off{opacity:.25}
 .pip{display:inline-block;width:8px;height:8px;background:#2d3458;margin-right:2px}.pip.on{background:#ff4040;box-shadow:0 0 6px #ff4040}
-#bat{display:inline-flex;align-items:center;gap:4px;color:#7dff8a}#batbar{width:46px;height:9px;border:2px solid #7dff8a;padding:1px}#batfill{display:block;height:100%;background:#7dff8a}
+/* Boost battery: bolt + bar + percent. .use = draining now (yellow, pulsing), .low = under 25% (red), .out = empty. */
+#bat{display:inline-flex;align-items:center;gap:5px;color:#7dff8a;font-size:9px;background:#0009;padding:4px 6px;border-radius:4px}#batbar{width:72px;height:12px;border:2px solid currentColor;padding:1px;box-sizing:border-box}#batfill{display:block;height:100%;background:currentColor}#battxt{min-width:4ch;text-align:right}
+#bat.use{color:#ffe14a;animation:batp .3s steps(2) infinite}#bat.low{color:#ff5050}#bat.out{animation:bl 1s steps(2) infinite}
+@keyframes batp{50%{filter:brightness(1.6)}}
 #combo{color:var(--y)}#dia{color:#6fb6ff}
 #prog{position:absolute;left:18px;right:18px;top:6px;height:3px;background:#0008}#progf{height:100%;background:var(--y);width:0}
 .hb{pointer-events:auto;border:0;background:#0007;color:#fff;font:inherit;font-size:9px;padding:9px 10px;border-radius:6px;cursor:pointer}
@@ -44,7 +47,7 @@ body{display:flex;flex-direction:column;height:100dvh;font:11px/1.5 "Press Start
 .fl{max-width:300px;margin-inline:auto}
 .lv{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0}.lv button,.mb{font:inherit;font-size:9px;line-height:1.5;color:#fff;background:#2a3358;border:2px solid #ffc21a66;border-radius:6px;padding:9px 6px;cursor:pointer;min-height:44px}.lv button:hover,.mb:hover{border-color:#ffc21a}
 .lv button.lock{color:#9fb0e8;background:#1a2040;border-color:#ffffff22;cursor:not-allowed;opacity:.75}.lv button.lock:hover{border-color:#ffffff22}
-.arw{flex:none;width:0;height:0;margin:0 1px;border-left:9px solid transparent;border-right:9px solid transparent;border-top:15px solid #fff;filter:drop-shadow(0 0 4px #fff)}
+.blt{flex:none}.arw{flex:none;width:0;height:0;margin:0 1px;border-left:9px solid transparent;border-right:9px solid transparent;border-top:15px solid #fff;filter:drop-shadow(0 0 4px #fff)}
 .sh{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0 4px}a.mb{display:block;text-decoration:none;margin:6px 0}
 .shout{cursor:default}.shot{display:block;width:100%;height:auto;border:2px solid #ffc21a66;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
 .shtext{width:100%;box-sizing:border-box;font:11px/1.5 monospace;color:#fff;background:#1a2040;border:2px solid #ffc21a66;padding:6px;resize:none;-webkit-user-select:text;user-select:text}
@@ -58,7 +61,9 @@ body{display:flex;flex-direction:column;height:100dvh;font:11px/1.5 "Press Start
 #drive{display:grid;grid-template-columns:1fr 1.1fr 1fr;gap:6px}
 .db{height:52px;border:0;border-radius:8px;background:#2a3358;color:#fff;font:inherit;font-size:10px;touch-action:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 -4px 0 #0006}
 .db.on{filter:brightness(1.4);transform:translateY(2px)}
-#boost{background:#1f6b3a;flex-direction:column;gap:5px}
+#boost{background:#1f6b3a;flex-direction:column;gap:4px}.bs{font-size:7px;opacity:.85}
+#bbar{width:70%;height:6px;background:#0008;border-radius:3px;overflow:hidden}#bfill{display:block;height:100%;width:100%;background:#7dff8a}
+#boost.low #bfill{background:#ff5050}#boost.out{background:#3a3f4f;color:#aab}
 #crawl{display:none;background:#6a4a1a;flex-direction:column;gap:5px}#drive.ex{grid-template-columns:1fr 1fr 1fr 1fr}#drive.ex #crawl{display:flex}
 .hint{text-align:center;font-size:8px;color:#8f9acb}
 @media (hover:none){.hint,.key,#pad kbd,.db .k{display:none}}

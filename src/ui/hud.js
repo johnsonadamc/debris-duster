@@ -17,11 +17,13 @@ const _p = new THREE.Vector3();
 // Floating text at a track position, projected to screen.
 export function pop(text, color, s, x, y = 1.5){ worldAt(s, x, y, _p); _p.project(cam); const d = document.createElement('div'); d.className = 'pop'; d.textContent = text; d.style.color = color; d.style.left = Math.max(12, Math.min(88, (_p.x + 1) / 2 * 100)) + '%'; d.style.top = Math.max(18, Math.min(85, (1 - _p.y) / 2 * 100)) + '%'; popsEl.appendChild(d); setTimeout(() => d.remove(), 1000); }
 export const flagBtns = [...document.querySelectorAll('.fb')];
+export const crawlBtn = $('crawl');
 export function flashBtn(f){ const b = flagBtns[f]; b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 110); }
 export function setButtons(){ const L = W.level; flagBtns.forEach((b, i) => b.classList.toggle('hide', !L.flags.includes(i))); }
 export function hud(){
   const {battery, diamond} = G;
-  $('lvl').textContent = W.level.name + (G.explore ? ' · EXPLORE' : ''); $('score').textContent = String(G.score).padStart(6, '0');
+  $('lvl').textContent = W.level.name + (G.explore ? ' · EXPLORE' + ['', ' · SLOW', ' · STOPPED'][G.crawl] : '');
+  $('drive').classList.toggle('ex', G.explore); crawlBtn.firstChild.textContent = ['RIDE', 'SLOW', 'STOP'][G.crawl]; $('score').textContent = String(G.score).padStart(6, '0');
   $('tires').innerHTML = [0, 1, 2].map(i => `<span class="tire${i < G.tires ? '' : ' off'}"></span>`).join('');
   $('comp').innerHTML = [0, 1, 2, 3, 4].map(i => `<span class="pip${i < G.comp ? ' on' : ''}"></span>`).join('');
   $('batfill').style.width = Math.max(0, battery) + '%'; $('batfill').style.background = battery < 25 ? '#ff5050' : '#7dff8a';
@@ -30,7 +32,7 @@ export function hud(){
 }
 const flagRow = (f, isNew) => `<div class="fl"><span class="sw" style="background:${FL[f].c};color:${FL[f].c}"></span><span><span style="color:${FL[f].c}">${"ASD"[f]} = ${FL[f].n}</span>${isNew ? '<span class="new">NEW</span>' : ''}<br>${f === 1 && W.level.flags.includes(2) ? 'EVERYTHING ELSE THE CLAW CAN LIFT' : FL[f].ex}</span></div>`;
 function showOv(html){ ov.innerHTML = `<div class="card">${html}</div>`; ov.classList.remove('off'); }
-const streetPicker = () => `<div class="lv">${LEVELS.map((L, i) => `<button data-lv="${i}">${i + 1}. ${L.name}</button>`).join('')}</div><div class="lv"><button data-explore style="${G.explore ? 'background:#1f6a3a;color:#fff' : ''}">EXPLORE MODE: ${G.explore ? 'ON' : 'OFF'} (X)</button></div><p class="dim" style="font-size:8px">EXPLORE: NO COMPLAINTS, NO CRASHES, FULL BATTERY. RIDE THE WHOLE STREET.</p>`;
+const streetPicker = () => `<div class="lv">${LEVELS.map((L, i) => `<button data-lv="${i}">${i + 1}. ${L.name}</button>`).join('')}</div><div class="lv"><button data-explore style="${G.explore ? 'background:#1f6a3a;color:#fff' : ''}">EXPLORE MODE: ${G.explore ? 'ON' : 'OFF'} (X)</button></div><p class="dim" style="font-size:8px">EXPLORE: NO COMPLAINTS, NO CRASHES, FULL BATTERY. C (OR THE RIDE BUTTON) SWITCHES RIDE / SLOW / STOP. DOWN STOPS. DRAG THE SCREEN TO LOOK AROUND, R RESETS.</p>`;
 export function overlay(){
   const st = G.st, li = W.li, {stats, report, hi, score} = G;
   if (st === 'title') showOv(`<h1>DEBRIS<br>DUSTER</h1><p class="dim">HURRICANE, HURRY UP!</p><p>HURRICANE ${STORM_NAME} HIT ${STORM_DATE}.<br>102 MPH GUST AT CITY HALL.</p><p>HOP ON YOUR E-BIKE. FLAG THE CURB PILES SO THE CLAW TRUCKS KNOW WHAT TO GRAB. DODGE EVERYTHING ELSE.</p><p class="blink">TAP TO START</p><p class="dim" style="margin-top:14px">OR PICK A STREET:</p>${streetPicker()}<p class="dim">HI ${hi}</p>`);

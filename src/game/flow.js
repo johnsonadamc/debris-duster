@@ -38,6 +38,7 @@ export function land(o){
   else { G.combo = 0; G.score = Math.max(0, G.score - 50); G.stats.bad++; pop('-50', '#ff5050', p.s, lx, 2.2); showBanner(k.tip); tone(170, .28, 'sawtooth', 80, .06); }
 }
 export function crash(h){
+  if (G.explore){ G.inv = .6; G.shake = .2; G.pv *= .4; noise(.2, .08, 1400); return; }   // explore mode: bump, no damage
   G.tires--; G.inv = 1.8; G.shake = .35; G.flash = 1; G.combo = 0; G.pv *= .3; noise(.35, .16, 1400); tone(140, .3, 'square', 45, .05);
   if (h.t === 'line') showBanner(['DOWNED LINE! ALWAYS', 'ASSUME IT IS LIVE.'], '#ffd23a', 2.4);
   else if (h.t === 'singer') showBanner(["HE DIDN'T HEAR YOU.", 'HEADPHONES ON, HOOD UP.'], '#ffd23a', 2.4);

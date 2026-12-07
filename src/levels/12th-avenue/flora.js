@@ -5,7 +5,7 @@
 import { rng, rr, pickA } from '../../rng.js';
 import { P, seg, fr } from './kit.js';
 
-const BARK = ['#4a4038', '#55493f', '#3f3731'], OAK = ['#3c5a2a', '#46652f', '#34512a', '#4f6c34', '#2f4a26'], DRY = ['#7a7442', '#8a7a48'];
+const BARK = ['#4a4038', '#55493f', '#3f3731'], OAK = ['#46682e', '#527636', '#3d5c2c', '#5a7a3a', '#365228'], DRY = ['#7a7442', '#8a7a48'];
 const MOSS = '#9aa292', WOOD = '#d8c49a';
 
 // Live oak. sz ~1 is a big yard oak (crown ~20 m); reach (0..1) is how far it leans over the road.
@@ -21,7 +21,9 @@ export function liveOak(s, x, sz = 1, reach = .5, dmg = 0){
     const L = (i === 0 ? 4 + reach * 7 : rr(3.5, 6.5)) * sz, ex = Math.cos(a) * L, ez = Math.sin(a) * L, ey = h + (i === 0 ? rr(3, 4.2) : rr(1.2, 3.2)) * sz;
     const broken = dmg > 0 && rng() < dmg * .45;
     const k = broken ? rr(.4, .65) : 1;
-    seg(bark, 0, h * .92, 0, ex * k, h + (ey - h) * k, ez * k, r * .62, r * .3);
+    // limbs leave the trunk low and nearly level, then curve up: two segments with a kink
+    const mx = ex * .5 * k, mz = ez * .5 * k, my = h + (ey - h) * .25 * k;
+    seg(bark, 0, h * .9, 0, mx, my, mz, r * .55, r * .4); seg(bark, mx, my, mz, ex * k, h + (ey - h) * k, ez * k, r * .4, r * .25);
     if (broken){ P('ico', WOOD, ex * k, h + (ey - h) * k, ez * k, .2 * sz, .2 * sz, .2 * sz); continue; }
     // secondary limb sweeping out and up, then canopy clumps
     const fx = ex * 1.35 + rr(-1, 1), fz = ez * 1.35 + rr(-1, 1), fy = ey + rr(.5, 1.8) * sz;
@@ -47,9 +49,9 @@ export function uprooted(s, x, sz = 1){
   for (let i = 0; i < 5; i++){ const t = .5 + i * .25, cx = .3 + (Math.abs(dx) + 1) * t, cz = dz * t + rr(-2, 2); const rad = rr(1.6, 2.4) * sz; P('blob', pickA(OAK), cx, rad * .45, cz, rad, rad * .5, rad); }
 }
 export function crape(s, x, dmg = 0){
-  fr(s, x, 0, rng() * 6); const n = 3 + (rng() * 3 | 0), h = rr(3, 4.5), bloom = rng() < .3;
+  fr(s, x, 0, rng() * 6); const n = 3 + (rng() * 3 | 0), h = rr(3, 4.5), bloom = rng() < .1;
   if (dmg > 0 && rng() < dmg * .4){ for (let i = 0; i < n; i++) seg('#b69c7c', 0, .1, 0, rr(1.5, 3), .3, rr(-1, 1), .08, .05); P('blob', '#55703a', 2.5, .5, 0, 1, .5, 1); return; }
-  for (let i = 0; i < n; i++){ const a = i / n * 6.28, ex = Math.cos(a) * 1, ez = Math.sin(a) * 1; seg('#b69c7c', 0, 0, 0, ex, h, ez, .07, .05); P('blob', bloom && rng() < .5 ? '#c86a8a' : pickA(['#5a7a3a', '#4f6e34']), ex * 1.2, h + .3, ez * 1.2, rr(.9, 1.3), rr(.7, .9), rr(.9, 1.3)); }
+  for (let i = 0; i < n; i++){ const a = i / n * 6.28, ex = Math.cos(a) * 1, ez = Math.sin(a) * 1; seg('#b69c7c', 0, 0, 0, ex, h, ez, .07, .05); P('blob', bloom && rng() < .5 ? '#d8a0b0' : pickA(['#5a7a3a', '#4f6e34']), ex * 1.2, h + .3, ez * 1.2, rr(.9, 1.3), rr(.7, .9), rr(.9, 1.3)); }
 }
 export function sabal(s, x, dmg = 0){
   fr(s, x, 0, rng() * 6); const h = rr(5, 8), lean = rr(-.12, .12);

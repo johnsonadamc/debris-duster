@@ -18,9 +18,10 @@ export const G = {
   st: 'boot', stTime: 0, time: 0,
   score: 0, tires: 3, comp: 0, combo: 0, best: 0,
   inv: 0, diamond: 0, cd: 0, battery: 100, shake: 0, flash: 0,
+  explore: false,   // explore mode: no complaints, no crashes, battery never drains (title/pause toggle, X key)
   ps: 4, px: 0, ph: 0, pv: 0, wet: false,     // position along track, offset across, heading, speed
   stats: {ok: 0, bad: 0, miss: 0}, hi: 0, report: null, tutShown: false, jetT: -1
 };
-try { G.hi = +localStorage.getItem('dd3_hi') || 0; } catch (e) {}
+try { G.hi = +localStorage.getItem('dd3_hi') || 0; G.explore = localStorage.getItem('dd3_explore') === '1'; } catch (e) {}
 
 export const keys = {}, touch = {left: false, right: false, boost: false};

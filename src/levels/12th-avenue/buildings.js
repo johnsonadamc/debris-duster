@@ -9,7 +9,7 @@ import { quad, texMat } from './street.js';
 import { liveOak, crape, sabal, magnolia, pine, cedar, shrub, hedge } from './flora.js';
 import { STORM_NAME } from '../../config.js';
 
-let C = null;                                 // {rh, E (edges), dmg}
+export let C = null;                                 // {rh, E (edges), dmg}
 export function initBuildings(ctx){ C = ctx; }
 const H = 2.9;                                // floor height
 export const lotFrame = (s, sd, X, face = 0) => fr(s, sd * X, 0, (sd > 0 ? 0 : Math.PI) + face);
@@ -67,8 +67,8 @@ export function win(x, y, z, nx, nz, trim = '#f2f0e8', ww = .9, wh = 1.3, boarde
   P('box', boarded >= 0 ? 'ply' + boarded : 'glass', x + nx * .07, y, z + nz * .07, gx, wh, gz);
 }
 // A row of windows across the front (x = -d/2) or a side (z = ±w/2).
-function winsFront(d, w, y, n, trim, board){ for (let i = 0; i < n; i++){ const z = (i + .5) / n * w - w / 2; win(-d / 2, y, z, -1, 0, trim, .9, 1.3, board && rng() < .6 ? (rng() * 4 | 0) : -1); } }
-function winsSide(d, w, y, n, trim){ for (const sg of [-1, 1]) for (let i = 0; i < n; i++){ const x = (i + .5) / n * d - d / 2; win(x, y, sg * w / 2, 0, sg, trim); } }
+export function winsFront(d, w, y, n, trim, board){ for (let i = 0; i < n; i++){ const z = (i + .5) / n * w - w / 2; win(-d / 2, y, z, -1, 0, trim, .9, 1.3, board && rng() < .6 ? (rng() * 4 | 0) : -1); } }
+export function winsSide(d, w, y, n, trim){ for (const sg of [-1, 1]) for (let i = 0; i < n; i++){ const x = (i + .5) / n * d - d / 2; win(x, y, sg * w / 2, 0, sg, trim); } }
 
 // Generic house. o: w (along street), d (deep), fl, wall, mat ('siding'|'brk'|''), trim, roof, rise, rc,
 // raise (floor height), porch ('', 'part', 'full', 'wrap', 'double'), cols ('craft'|'post'|'round'), chimney, tarp, board
@@ -121,28 +121,29 @@ export function car(x, z, ry = 0, col = pickA(CARS), truck = rng() < .3){
   P('box', 'glass', px, 1.2, pz, 1.72, .46, truck ? 1.7 : 2.3, 0, ry, 0);
   for (const [u, v] of [[-.85, l * .32], [.85, l * .32], [-.85, -l * .32], [.85, -l * .32]]){ [px, pz] = at(u, v); P('cyl', '#1a1a1a', px, .34, pz, .34, .24, .34, 0, ry, Math.PI / 2); }
 }
-const drive = (X, z, xEnd, w = 3) => P('box', '#bdb9ae', (-X + C.rh + xEnd) / 2, .132, z, xEnd + X - C.rh, .03, w);
+export const drive = (X, z, xEnd, w = 3) => P('box', '#bdb9ae', (-X + C.rh + xEnd) / 2, .132, z, xEnd + X - C.rh, .03, w);
 function mailbox(X, z){ P('box', '#6a5a48', -X + C.E.walk1 + .4, .55, z, .09, 1.1, .09); P('box', pickA(['#222222', '#e8e8e8', '#2a3a5a']), -X + C.E.walk1 + .4, 1.12, z, .5, .24, .24); }
 function bins(x, z){ if (rng() < .5) P('box', '#2b5a3a', x, .55, z, .62, 1.05, .7); else { P('box', '#2b5a3a', x + .4, .33, z, 1.05, .62, .7, 0, 0, Math.PI / 2); P('box', '#3a3a34', x + .9, .12, z + .3, .9, .2, .8); } }
-function fenceRun(type, x, z0, z1, h){ const L = Math.abs(z1 - z0); if (L < .3) return; const zc = (z0 + z1) / 2;
+export function fenceRun(type, x, z0, z1, h){ const L = Math.abs(z1 - z0); if (L < .3) return; const zc = (z0 + z1) / 2;
   if (type === 'picket') P('box', 'picket', x, h / 2, zc, .04, h, L);
   else if (type === 'iron'){ P('box', 'iron', x, h / 2, zc, .04, h, L); for (let z = Math.min(z0, z1); z <= Math.max(z0, z1); z += 3.2){ P('box', 'brk#8a4e3e', x, h / 2 + .15, z, .45, h + .3, .45); P('box', '#c8c2b4', x, h + .35, z, .5, .1, .5); } }
   else if (type === 'chain') P('box', 'chain', x, h / 2, zc, .04, h, L);
   else { P('box', '#8a7256', x, h / 2, zc, .06, h, L); for (let z = Math.min(z0, z1); z <= Math.max(z0, z1); z += 2.4) P('box', '#6e5a44', x, h / 2, z, .12, h + .1, .12); }
 }
 // fence along local x (perpendicular to the road) at z
-function fenceX(type, x0, x1, z, h){ const L = Math.abs(x1 - x0), xc = (x0 + x1) / 2; if (type === 'picket') P('box', 'picket', xc, h / 2, z, L, h, .04); else if (type === 'chain') P('box', 'chain', xc, h / 2, z, L, h, .04); else P('box', '#8a7256', xc, h / 2, z, L, h, .06); }
+export function fenceX(type, x0, x1, z, h){ const L = Math.abs(x1 - x0), xc = (x0 + x1) / 2; if (type === 'picket') P('box', 'picket', xc, h / 2, z, L, h, .04); else if (type === 'chain') P('box', 'chain', xc, h / 2, z, L, h, .04); else P('box', '#8a7256', xc, h / 2, z, L, h, .06); }
 
 // ---------- residential styles ----------
 const PAINT = ['#f2efe6', '#efe4c4', '#c9d6c0', '#b9cdd6', '#d8d4cc', '#e8d2b4', '#a9b9a0', '#f4f2ec', '#d6b8a8', '#9db2c4'];
 const BRICK = ['brk#8a4a3a', 'brk#9a5a44', 'brk#b08068', 'brk#a8684e'];
-const STYLE = {
+export const STYLE = {
   bung: () => ({w:rr(8, 10), d:rr(11, 13), wall:pickA(PAINT), mat:'siding', roof:rng() < .7 ? 'front' : 'side', rise:rr(2, 2.8), raise:rr(.5, .8), porch:rng() < .6 ? 'full' : 'part', cols:'craft', rail:rng() < .4, chimney:rng() < .4}),
   cott: () => { const b = rng() < .3; return {w:rr(7, 8.5), d:rr(9, 10), wall:b ? pickA(BRICK) : pickA(PAINT), mat:b ? '' : 'siding', roof:pickA(['side', 'front', 'hip']), rise:rr(1.8, 2.4), raise:b ? .3 : .5, porch:rng() < .5 ? 'part' : '', pd:1.8, cols:'post', shutters:rng() < .4 ? pickA(['#2a3a2a', '#1e2a3a', '#4a2a22']) : 0}; },
   ranch: () => { const b = rng() < .6; return {w:rr(13, 16), d:rr(9, 10.5), wall:b ? pickA(BRICK) : pickA(['#f2efe6', '#e8c8c0', '#d8d4cc', '#c9d6c0', '#efe4c4']), mat:b ? '' : 'siding', roof:rng() < .6 ? 'side' : 'hip', rise:rr(1.3, 1.8), raise:.2, picture:true, doorZ:rr(-1, 1), carport:rng() < .5, shutters:rng() < .5 ? pickA(['#2a3a2a', '#1e2a3a', '#f2f0e8']) : 0}; },
   gal: () => ({w:rr(12, 14), d:12, fl:2, wall:'#f4f2ec', mat:'siding', roof:rng() < .5 ? 'hip' : 'side', rise:2.8, raise:.8, porch:'double', cols:'round', rail:true, pd:2.6, chimney:true, rc:'metal#8c9196'}),
   vict: () => ({w:9.5, d:12, fl:2, wall:pickA(['#f4f2ec', '#dfe8ee', '#f0e4c8']), mat:'siding', roof:'front', rise:3.6, raise:.8, porch:'wrap', cols:'round', rail:true, pd:2.2}),
   bb: () => ({w:rr(8, 9.5), d:12, fl:2, wall:pickA(['#f4f4f0', '#e2e4e2', '#5a6068', '#d8dcd8']), roof:'front', rise:3.4, raise:.5, porch:rng() < .5 ? 'double' : 'full', cols:'post', rail:true, rc:'metal#8a9096', fence:'wood'}),
+  craft2: () => ({w:rr(9, 10.5), d:12, fl:2, wall:pickA(['#f4f2ec', '#eef0ec', '#e8e4d8']), mat:'siding', roof:'front', rise:3, raise:.7, porch:'full', cols:'craft', rail:true, rc:'shing#3a3a3e', chimney:rng() < .5}),
   farm: () => ({w:16, d:14, fl:2, wall:'#f6f6f2', mat:'siding', trim:'#26282a', roof:'side', rise:3.4, raise:.5, porch:'full', cols:'post', rc:'metal#3a3d42', door:'#26282a'}),
   wrapbig: () => ({w:15, d:14, fl:2, wall:'#f6f5f0', mat:'siding', roof:'hip', rise:3, raise:1, porch:'wrap', cols:'round', rail:true, pd:2.8, chimney:true}),
 };
@@ -187,8 +188,8 @@ export function lot(s, sd, xa, xb, zw, cars = .6, face = 0){
   for (let z = -zw / 2 + 1.5; z < zw / 2 - 1; z += 2.9) if (rng() < cars){ const x = a + 3.2 + (rng() < .5 ? 0 : Math.min(6, b - a - 6)); car(x * 1, z, rng() < .5 ? Math.PI / 2 : -Math.PI / 2); }
 }
 // Pole sign (business sign on a post near the walk).
-function poleSign(x, z, text, bg, fg){ P('box', '#6a6e72', x, 2, z, .14, 4, .14); P('box', sign(text, bg, fg), x, 4.2, z, .2, 1.1, 2.6); }
-function monument(x, z, text, bg = '#ece6d6', fg = '#2a3a5a'){ P('box', 'brk#8a4e3e', x, .5, z, .7, 1, 3); P('box', sign(text, bg, fg), x - .36, .65, z, .03, .6, 2.6); }
+export function poleSign(x, z, text, bg, fg){ P('box', '#6a6e72', x, 2, z, .14, 4, .14); P('box', sign(text, bg, fg), x, 4.2, z, .2, 1.1, 2.6); }
+export function monument(x, z, text, bg = '#ece6d6', fg = '#2a3a5a'){ P('box', 'brk#8a4e3e', x, .5, z, .7, 1, 3); P('box', sign(text, bg, fg), x - .36, .65, z, .03, .6, 2.6); }
 
 // ---------- zones ----------
 // Each zone fills [a, b] on side sd. Positions along the street are s; the lot frame's z is along s.
@@ -245,7 +246,7 @@ export const ZONES = {
     lotFrame(s, sd, C.E.walk1 + 13); hedge(0, -w / 2, w / 2, 1.1, .9);
     lotFrame(a + 3, sd, C.E.walk1 + 2); P('box', '#9ea2a6', 0, 1.2, 0, .1, 2.4, .1); P('box', sign('SCHOOL BUS ENTRANCE', '#f2f2f2', '#1a1a1a', 'bold 16px Arial, sans-serif'), 0, 2.3, 0, .04, .5, 2);
   },
-  gallery: (a, b, sd) => { const s = mid(a, b); resLot(s, sd, 'gal', {yard:9, noDrive:true, o:{w:Math.min(15, b - a - 8)}}); lotFrame(s, sd, C.E.walk1 + .9); P('box', 'brk#8a4e3e', 0, .45, 0, .4, .9, b - a - 4); magnolia(a + 3, sd * (C.E.walk1 + 4)); },
+  gallery: (a, b, sd) => { const s = mid(a, b); resLot(s, sd, 'gal', {yard:10, noDrive:true, o:{w:Math.min(24, b - a - 10)}}); lotFrame(s, sd, C.E.walk1 + .9); P('box', 'brk#8a4e3e', 0, .45, 0, .4, .9, b - a - 4); for (let z = -(b - a) / 2 + 2; z < (b - a) / 2 - 2; z += 3.2){ P('box', 'brk#8a4030', 0, .65, z, .55, 1.3, .55); P('box', '#c8b8a0', 0, 1.33, z, .62, .08, .62); } P('box', 'rail#f4f4ee', 0, 1.15, 0, .05, .5, b - a - 4); magnolia(a + 3, sd * (C.E.walk1 + 4)); },
   cathedral: (a, b, sd) => {
     // Mediterranean-style cathedral: cream stucco, red tile roofs, arcade, square bell tower with arched openings
     const s = mid(a, b), w = Math.min(44, b - a - 2), wall = '#e8dcc0', tile = 'tile#b0563a';

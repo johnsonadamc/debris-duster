@@ -5,11 +5,13 @@ import { rng, rr, pickA } from '../../rng.js';
 import { P, seg, fr, flushKit, buildKitTextures, showChunks, withOffset } from './kit.js';
 import { stops, crossings } from './route.js';
 import { buildStreet, signTextures, spans, inX, edge, LAY } from './street.js';
+import { SOUTH } from './blocks-south.js';
 import { ZONES, initBuildings, buildingTextures, lotFrame, car, sign } from './buildings.js';
 import { liveOak, uprooted, crape, sabal, magnolia, cedar, backdrop, shrub } from './flora.js';
 import { makeSky } from './sky.js';
 
-const COMMERCIAL = new Set(['retail', 'grocery', 'office', 'brickoff', 'brickoff2', 'strip', 'stripgreen', 'gas', 'salon', 'mansard', 'patio', 'pizza', 'mural', 'equip', 'metal', 'carts', 'daycare', 'school', 'castle', 'civic', 'apts', 'ballfield']);
+Object.assign(ZONES, SOUTH);
+const COMMERCIAL = new Set(['pubcorner', 'cornerOff', 'stripRed', 'lotOffices', 'desotoW', 'retail', 'grocery', 'office', 'brickoff', 'brickoff2', 'strip', 'stripgreen', 'gas', 'salon', 'mansard', 'patio', 'pizza', 'mural', 'equip', 'metal', 'carts', 'daycare', 'school', 'castle', 'civic', 'apts', 'ballfield']);
 export const DMG = 1;                         // storm damage level for this street (0 = Street View as-is)
 export let XS = [], ST = [], CANOPY = [];
 
@@ -48,6 +50,7 @@ export function buildTwelfth(){
       const st = near(s), oak = st.oak, z = sd < 0 ? st.L : st.R, com = COMMERCIAL.has(z);
       const step = oak === 3 ? rr(7, 10) : oak === 2 ? rr(10, 15) : oak === 1 ? rr(13, 20) : rr(18, 26);
       if (oak === 3) liveOak(s, sd * rr(E.walk0 + .6, E.walk1 + 3), rr(1.05, 1.4), rr(.65, 1), DMG);
+      else if (oak === 2 && com){ if (rng() < .5) crape(s, sd * (E.walk0 - 1), DMG); }
       else if (oak === 2){ if (rng() < .65) liveOak(s, sd * rr(E.walk1 + 2, E.walk1 + 7), rr(.95, 1.3), rr(.3, .8), DMG); else if (rng() < .5) sabal(s, sd * rr(E.walk1 + 1, E.walk1 + 5), DMG); else magnolia(s, sd * rr(E.walk1 + 3, E.walk1 + 7)); }
       else if (oak === 1){ const r = rng(); if (com){ if (r < .5) crape(s, sd * (E.walk0 - 1), DMG); else if (r < .7) sabal(s, sd * (E.walk0 - 1), DMG); }
         else if (r < .35) liveOak(s, sd * rr(E.walk1 + 3, E.walk1 + 8), rr(.8, 1.1), rr(.1, .4), DMG); else if (r < .65) crape(s, sd * rr(E.walk1 + 1, E.walk1 + 4), DMG); else if (r < .85) sabal(s, sd * rr(E.walk1 + 1, E.walk1 + 5), DMG); else cedar(s, sd * rr(E.walk1 + 2, E.walk1 + 6), rr(1, 1.6)); }

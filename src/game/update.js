@@ -38,7 +38,7 @@ export function update(dt){
   if (steer) G.ph += steer * 2.1 * dt; else G.ph -= G.ph * Math.min(1, 2.6 * dt);
   G.ph = Math.max(-.75, Math.min(.75, G.ph));
   const boosting = (keys.ArrowUp || keys.Space || touch.boost) && G.battery > 0;
-  if (boosting) G.battery -= 16 * dt;
+  if (boosting && !G.explore) G.battery -= 16 * dt;
   const tv = L.speed * (boosting ? 1.6 : keys.ArrowDown ? .4 : 1) * (G.wet ? .5 : 1);
   G.pv += (tv - G.pv) * Math.min(1, 2.2 * dt);
   G.ps += G.pv * Math.cos(G.ph) * dt; G.px += G.pv * Math.sin(G.ph) * dt;
@@ -67,6 +67,7 @@ export function update(dt){
   for (const p of W.piles){
     if (p.done || p.tg || p.s - G.ps > -7) continue; p.done = true;
     if (p.t === 'mixed'){ G.score += 50; G.stats.ok++; pop('GOOD EYE +50', '#ffd23a', G.ps, G.px, 2); tone(880, .1, 'triangle', 1320, .05); }
+    else if (G.explore){ G.stats.miss++; }
     else { G.comp++; G.stats.miss++; G.combo = 0; pop('COMPLAINT!', '#ff5050', G.ps, G.px, 2.2); tone(330, .18, 'triangle', 180, .06); if (G.comp >= 5){ gameOver(['5 NEIGHBOR COMPLAINTS.', 'THE COMMISSIONER CALLED.']); return; } }
   }
   let near = 1e9; for (const n of W.npcs) if (n.t === 'singer') near = Math.min(near, Math.abs(n.s - G.ps) + Math.abs(n.x - G.px));

@@ -14,12 +14,19 @@ Object.assign(ZONES, SOUTH);
 const COMMERCIAL = new Set(['pubcorner', 'cornerOff', 'stripRed', 'lotOffices', 'desotoW', 'retail', 'grocery', 'office', 'brickoff', 'brickoff2', 'strip', 'stripgreen', 'gas', 'salon', 'mansard', 'patio', 'pizza', 'mural', 'equip', 'metal', 'carts', 'daycare', 'school', 'castle', 'civic', 'apts', 'ballfield']);
 export const DMG = 1;                         // storm damage level for this street (0 = Street View as-is)
 export let XS = [], ST = [], CANOPY = [];
-export const ZRUNS = [];   // every built lot run {z, a, b, sd}: lets the level put pickups by the shop they come from
+
+// The food and drink spots (Adam: one item right as you pass the real place): [pickup, s, x, sign words].
+// A beer at the bar just past Gonzalez (left), a beer at the brewery between Scott and Hatton (right),
+// a taco at the cafe past Barcia (right), a beer at the tavern where the oak tunnel ends at Fairfield (left). Generic signs, no real names.
+export function spots(){
+  const x = W.rh - 1.5, at = (name, d = 0) => ST.find(st => st.x === name).s + d, mid = (a, b) => (at(a) + at(b)) / 2;
+  return [['ipa', at('E GONZALEZ ST', 16), -x, 'BEER GARDEN'], ['ale', mid('E SCOTT ST', 'E HATTON ST'), x, 'BREWERY'], ['taco', mid('BARCIA DR', 'STOW AVE'), x, 'TACOS'], ['ipa', at('E FAIRFIELD DR', -26), -x, 'TAVERN']];
+}
 
 export function buildTwelfth(){
   const T = W.T, rh = W.rh, len = T.len, E = edge(rh);
   buildKitTextures(); signTextures(); buildingTextures();
-  ST = stops(T); XS = crossings(ST); ZRUNS.length = 0;
+  ST = stops(T); XS = crossings(ST);
   initBuildings({rh, E, dmg:DMG});
   buildStreet({rh, len, XS, ST, noWalk:[[ST[57].s - 6, ST[60].s + 4, 0]]});
   const SP = spans(XS, len), near = s => { let b = ST[0]; for (const st of ST) if (Math.abs(st.s - s) < Math.abs(b.s - s)) b = st; return b; };
@@ -34,7 +41,7 @@ export function buildTwelfth(){
         if (b - a < 2) continue; const z = ST[i][key];
         if (runs.length && runs[runs.length - 1].z === z) runs[runs.length - 1].b = b; else runs.push({a, b, z});
       }
-      for (const r of runs) if (ZONES[r.z]){ ZONES[r.z](r.a, r.b, sd); ZRUNS.push({z:r.z, a:r.a, b:r.b, sd}); }
+      for (const r of runs) if (ZONES[r.z]) ZONES[r.z](r.a, r.b, sd);
     }
   }
   // one-offs
@@ -67,6 +74,8 @@ export function buildTwelfth(){
   endCap(len, rh, E);
   if (DMG) damage(E, SP, len, rh);
   makeSky();
+  // a sign board at each food and drink spot, facing the rider
+  for (const [t, s, x, words] of spots()){ fr(s + 4, Math.sign(x) * (E.walk0 + .1), 0, Math.PI / 2); P('box', '#3a3c40', 0, 1.5, 0, .12, 3, .12); P('box', sign(words, t === 'taco' ? '#e8641a' : '#1f4a34', '#fff6d8'), 0, 3, 0, .14, 1.1, 3); }
   CANOPY = ST.map(st => [st.s, st.oak / 3]); W.stops = ST;   // test hook: photo stops by index (stop N in the zip = W.stops[N - 1])
   flushKit(W.LG); showChunks(-60, 300);
 }

@@ -37,11 +37,12 @@ export function makeFlagger(person, stop, slow){
   g.userData = { stop, slow, red, org }; return g;
 }
 
-// Pickups: battery (boost charge), jet (Blue Angels diamond), and the food and drinks in entities/treats.js.
+// Pickups: tire (a spare, +1 tire), battery (boost charge), jet (Blue Angels diamond), and the landmark food and drink in entities/treats.js.
 export function makePup(t){
   if (TREATS[t]) return makeTreat(t);
   const g = new THREE.Group();
-  if (t === 'battery'){ mk('box', '#2fd04a', .35, .6, .25, 0, 0, 0, g); mk('box', '#e8e8e8', .14, .1, .1, 0, .35, 0, g); mk('box', '#ffff80', .06, .35, .27, 0, 0, 0, g); }
+  if (t === 'tire' || t === 'tea'){ mk('torus', '#23252b', .42, .42, .5, 0, 0, 0, g); mk('torus', '#c9ccd2', .3, .3, .16, 0, 0, 0, g); mk('cyl', '#c9ccd2', .07, .1, .07, 0, 0, 0, g).rotation.x = Math.PI / 2; for (let i = 0; i < 4; i++) mk('box', '#9a9da4', .6, .02, .02, 0, 0, 0, g).rotation.z = i * Math.PI / 4; }
+  else if (t === 'battery'){ mk('box', '#2fd04a', .35, .6, .25, 0, 0, 0, g); mk('box', '#e8e8e8', .14, .1, .1, 0, .35, 0, g); mk('box', '#ffff80', .06, .35, .27, 0, 0, 0, g); }
   else { mk('torus', '#ffd23a', .35, .35, .35, 0, 0, 0, g); mk('cone', '#1b3a8a', .1, .5, .1, 0, 0, 0, g); mk('box', '#1b3a8a', .45, .05, .14, 0, -.05, 0, g); }
   return g;
 }

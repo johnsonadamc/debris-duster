@@ -1,5 +1,5 @@
 // Soundtrack: one lo-fi indie chillwave track per street (Adam picked them, Dec 2026; made with ElevenLabs).
-// The mp3s are inlined into the single-file build, decoded only when their street starts, and looped by
+// The mp3s are inlined into the single-file build (separate files on the public site), decoded only when their street starts, and looped by
 // cross-fading the end of a pass into the start of the next. A pass is a whole number of bars, so the beat holds.
 import { ctx, isMuted, musicOn } from './audio.js';
 import { W, G } from './state.js';
@@ -17,15 +17,33 @@ const VOL = .2;        // the tracks are mastered loud; this keeps them under th
 export const songFor = (st, li) => st === 'title' || st === 'boot' ? SONGS[0] : SONGS[li % SONGS.length];
 const pass = s => s.bars * 240 / s.bpm, bar = s => 240 / s.bpm;
 
-// Decode from the inlined data: address by hand (a frame's rules can block fetch() of data: addresses).
+// The bytes of a track. In the single-file build (the artifact) the mp3 is inlined as a data: address and is unpacked
+// by hand (a frame's rules can block fetch() of data: addresses). On the public site the tracks are separate files
+// (see `split` in vite.config.js) and are fetched when wanted; the CDN keeps them for good, their names carry a hash.
+const raw = new Map();
+function bytes(song){
+  if (!raw.has(song)){
+    const u = song.url;
+    if (u.startsWith('data:')){
+      const bin = atob(u.slice(u.indexOf(',') + 1)), b = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i);
+      return Promise.resolve(b.buffer);                           // not kept: the inlined text is already in memory
+    }
+    const p = fetch(u).then(r => { if (!r.ok) throw new Error('music ' + r.status); return r.arrayBuffer(); });
+    p.catch(() => raw.delete(song));                              // a failed download may be tried again later
+    raw.set(song, p);
+  }
+  return raw.get(song).then(b => b.slice(0));                     // decoding empties the buffer it is given, so hand out a copy
+}
+// Start downloading a track before it is needed (the title's track at page load, the next street's during a ride).
+export const warm = i => { const s = SONGS[i]; if (s && !s.url.startsWith('data:')) bytes(s).catch(() => {}); };
 // Only the current street's track is kept decoded; a decoded track is about 18 MB.
 let held = null;
 function load(ac, song){
   if (held && held.song === song) return held.p;
-  const b64 = song.url.slice(song.url.indexOf(',') + 1), bin = atob(b64), bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  const p = new Promise((ok, no) => { const r = ac.decodeAudioData(bytes.buffer, ok, no); if (r && r.catch) r.catch(no); });
-  held = { song, p }; return p;
+  const p = bytes(song).then(buf => new Promise((ok, no) => { const r = ac.decodeAudioData(buf, ok, no); if (r && r.catch) r.catch(no); }));
+  const h = held = { song, p }; p.catch(() => { if (held === h) held = null; });
+  return p;
 }
 
 let cur = null, master = null, tone = null, lvl = 0, far = null;
@@ -56,7 +74,7 @@ export function musicTick(){
   const ac = ctx(), want = ac && ac.state === 'running' && musicOn() && !isMuted() && !document.hidden;
   if (!want){ if (cur) stopSong(.25); return; }
   const song = songFor(G.st, W.li || 0);
-  if (!cur || cur.song !== song){ stopSong(.6); startSong(ac, song); }
+  if (!cur || cur.song !== song){ stopSong(.6); startSong(ac, song); if (G.st !== 'title' && G.st !== 'boot') warm((W.li || 0) + 1); }
   const c = cur, now = ac.currentTime;
   if (c.buf && now > c.next - .5){
     if (c.next < now) c.next = now + .05;                         // the frame loop stalled: restart the pass from here
@@ -68,5 +86,5 @@ export function musicTick(){
   if (level !== lvl){ lvl = level; master.gain.cancelScheduledValues(now); master.gain.setTargetAtTime(VOL * level, now, .25); }
   if (cut !== far){ const first = far === null; far = cut; tone.frequency.cancelScheduledValues(now); if (first) tone.frequency.setValueAtTime(cut, now); else tone.frequency.setTargetAtTime(cut, now, cut === OPEN ? .18 : .35); }
 }
-if (typeof document !== 'undefined') document.addEventListener('visibilitychange', musicTick);   // the frame loop stops in a hidden tab, so stop the music from here
+if (typeof document !== 'undefined'){ document.addEventListener('visibilitychange', musicTick); warm(0); }   // the frame loop stops in a hidden tab, so stop the music from here
 export const debug = () => cur && Object.assign(cur, { level: lvl, cut: far });   // for tests

@@ -142,7 +142,7 @@ const TRIM = '#1b1c20', GL0 = '#101820', GL1 = '#3d586c', SG0 = '#0f161d', SG1 =
 //   top: roof / hood / deck height. belt: bottom of the side windows. wid: half width. gc: lower edge.
 //   arches: [[z, wheel radius]]. tum: how far the roof edge leans in per meter of window height. rise: crown of the roof.
 //   cuts: extra section positions. face(i, j, zm): see Solid.loft (j: 0 sill, 1 side, 2 window band, 3 roof edge, 4 top).
-function body(S, o){
+export function body(S, o){
   const zs = new Set(o.cuts), z0 = o.top[0][0], z1 = o.top[o.top.length - 1][0];
   for (const T of [o.top, o.belt, o.wid]) for (const [z] of T) zs.add(z);
   for (const [zc, r] of o.arches || []){ const R = r + .09; for (const k of [-R - .03, -R * .74, R * .74, R + .03]) zs.add(zc + k); }

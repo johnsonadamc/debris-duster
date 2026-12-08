@@ -84,6 +84,12 @@ for (let i = 0; i < levels; i++){
     await page.waitForFunction(b => window.__dd.ps > b + 4 || window.__dd.st !== 'play', before, { timeout: 20000, polling: 250 }).catch(() => {});
     const mid = await page.evaluate(() => ({ ps: window.__dd.ps, st: window.__dd.st, name: window.__dd.W.level.name, piles: window.__dd.piles.length, song: window.__dd.music && window.__dd.W.li }));
     await page.screenshot({ path: `test-results/level-${i}.png` });
+    // its traffic: each moving vehicle in level.trucks (lifted pickups, the sheriff, the debris truck) gets built when the rider reaches it
+    const cars = await page.evaluate(async () => { const d = window.__dd, out = []; d.G.inv = 99; d.piles.forEach(p => { p.done = true; });
+      for (const r of d.W.trucks.filter(r => r.mode === 'wait' || r.mode === 'passwait')){ d.W.trucks.forEach(o => { if (o.truck && o.mode !== 'load' && !o.dead){ d.W.LG.remove(o.truck, o.trailer); o.dead = true; } }); d.ps = r.at + 1; for (let n = 0; n < 40 && !r.truck; n++) await new Promise(f => requestAnimationFrame(f)); out.push((r.kind || 'debris') + (r.truck ? '' : ' MISSING')); }
+      d.W.trucks.forEach(o => { if (o.truck && o.mode !== 'load' && !o.dead){ d.W.LG.remove(o.truck, o.trailer); o.dead = true; } }); return out; });
+    if (cars.some(c => / MISSING/.test(c))) failed = true;
+    console.log(`${cars.some(c => / MISSING/.test(c)) ? 'FAIL' : 'ok  '} bonus traffic: ${cars.join(', ')}`);
     // the flow is what is tested from here, so the scenery is hidden: software WebGL on CI draws the oak tunnel at the end at under a frame a second
     await page.evaluate(() => { const d = window.__dd; d.W.LG.visible = false; d.G.inv = 99; d.piles.forEach(p => { p.done = true; }); d.G.stats.ok = 9; d.ps = d.W.T.len - 11; });
     await page.waitForFunction(() => window.__dd.st === 'clear' && window.__dd.G.stTime > 1, null, { timeout: 60000 }).catch(() => {});

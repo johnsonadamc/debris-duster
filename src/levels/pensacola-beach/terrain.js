@@ -7,7 +7,7 @@ import { W } from '../../state.js';
 import { rng, rr, pickA } from '../../rng.js';
 import { at, tp, tr, frame } from '../../world/track.js';
 import { FR } from '../../render/batch.js';
-import { P, fr, strip, ground, TX, flat, tex } from '../12th-avenue/kit.js';
+import { P, fr, strip, ground, TX, ROADV, sandRoadTex, sandTex, flat, tex } from '../12th-avenue/kit.js';
 import { miAt, tab, sAt } from './route.js';
 
 export const INL = 1.7;                         // height above the water of the flat ground inside the fort bend
@@ -47,7 +47,7 @@ export function terrainTextures(){
   if (PT) return PT;
   const noise = (g, w, h, cols, n, sz = 2) => { for (let i = 0; i < n; i++){ g.fillStyle = cols[i % cols.length]; g.fillRect(Math.random() * w | 0, Math.random() * h | 0, sz, sz); } };
   PT = {
-    wsand: tex(128, 128, (g, w, h) => { g.fillStyle = '#fbfaf5'; g.fillRect(0, 0, w, h); noise(g, w, h, ['#f1eee4', '#ffffff', '#ece8dc', '#f6f3ea'], 2600, 2); noise(g, w, h, ['#ddd8c8', '#e6e1d2'], 260, 3); }, true),
+    wsand: sandTex([247, 245, 238], 13, .7),
   };
   return PT;
 }
@@ -103,7 +103,7 @@ export function buildTerrain(){
 // The road with its markings and white-sand shoulders; the concrete multi-use path on the sound side through town.
 export function buildRoad(){
   const rh = W.rh, len = W.T.len, a = -40, b = len + 40;
-  strip(a, b, -rh, rh, 0, '#ffffff', TX.asph, 2, 5);
+  strip(a, b, -rh, rh, 0, '#ffffff', sandRoadTex(), 1, ROADV);
   strip(a, b, -.2, -.08, .013, '#d8b23a'); strip(a, b, .08, .2, .013, '#d8b23a');
   strip(a, b, -rh + .3, -rh + .42, .013, '#e2e2da'); strip(a, b, rh - .42, rh - .3, .013, '#e2e2da');
   for (const sd of [-1, 1]) strip(a, b, sd * rh, sd * (rh + SH), .02, '#f4f1e6', PT.wsand, 1, 4);
@@ -138,8 +138,8 @@ export function overwash(s0, s1, sd, reach = 1.6, dens = 1){
   const rh = W.rh;
   for (let s = s0; s < s1; s += rr(1.2, 2.6) / dens){
     const r = reach * rr(.5, 1.2); fr(s, sd * (rh - r * .45));
-    P('disc', pickA(['#f6f3e9', '#f1eee2', '#fbfaf4']), 0, .03 + rng() * .01, 0, r, 1, rr(1.4, 3.2), 0, rr(-.3, .3), 0);
+    P('drift', pickA(['#f6f3e9', '#f1eee2', '#fbfaf4']), 0, .03 + rng() * .01, 0, r * 1.25, 1, rr(1.4, 3.2) * 1.25, 0, rr(-.3, .3), 0);
     if (rng() < .35) P('sph', '#f6f3e9', sd * r * .7, -.02, rr(-1, 1), r * .8, rr(.1, .2), rr(1.2, 2.4));
-    if (rng() < .3 * dens){ fr(s, sd * rr(-1, rh - r)); P('disc', '#f3f0e6', 0, .028, 0, rr(.3, .9), 1, rr(.8, 2.4), 0, rr(-.5, .5), 0); }
+    if (rng() < .3 * dens){ fr(s, sd * rr(-1, rh - r)); P('drift', '#f3f0e6', 0, .028, 0, rr(.3, .9) * 1.3, 1, rr(.8, 2.4) * 1.3, 0, rr(-.5, .5), 0); }
   }
 }

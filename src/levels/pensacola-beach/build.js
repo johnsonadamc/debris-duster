@@ -127,6 +127,6 @@ function damage(S, len, rh){
   // boats and a dock section the surge left in the dunes
   for (const [m, sd, x, col] of [[2.2, L, 22, '#f2f2ee'], [2.62, R, 16, '#9ab4c8'], [5.6, R, 14, '#f2f2ee'], [8.02, L, 18, '#e8d8a8']]){ fr(S(m), sd * (rh + x), 0, rr(.3, 2.6)); P('box', col, 0, .75, 0, 2.2, 1, 6.5, 0, 0, .42); P('box', '#e8e4d8', .3, 1.45, .5, 1.5, .6, 2.6, 0, 0, .42); P('box', '#2a4a8a', -.1, 1.02, 0, 2.24, .14, 6.54, 0, 0, .42); }
   // leaves and sand grit in the gutters all the way
-  for (const sd of [L, R]) for (let s = 0; s < len; s += rr(1.2, 3)){ fr(s, sd * rr(rh - 1, rh + .5)); P('disc', pickA(['#f1eee2', '#e6e0cc', '#a89c62', '#8a7448', '#d8d2be']), 0, .034, 0, rr(.25, .7), 1, rr(.3, 1), 0, rng() * 3, 0); }
+  for (const sd of [L, R]) for (let s = 0; s < len; s += rr(1.2, 3)){ fr(s, sd * rr(rh - 1, rh + .5)); P('litter', pickA(['#f1eee2', '#e6e0cc', '#a89c62', '#8a7448', '#d8d2be']), 0, .034, 0, rr(.25, .7) * 1.6, 1, rr(.3, 1) * 1.6, 0, rng() * 3, 0); }
 }
 export { showChunks };

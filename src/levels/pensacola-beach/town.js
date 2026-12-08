@@ -28,8 +28,8 @@ export function townTextures(){
 }
 // Cabbage palm at local (x, z) in the current frame.
 export function palm(x, z, h = rr(5, 8), dmg = C.dmg){
-  const lean = rr(-.1, .1), tx = x + lean * h; seg('#8a7e6c', x, 0, z, tx, h, z, .26, .2, 'cyl5'); P('ico', '#5d6a3a', tx, h + .2, z, .5, .6, .5);
-  for (let i = 0; i < 11; i++){ const a = i / 11 * 6.283 + rr(-.2, .2), dead = rng() < .12 + dmg * .3, droop = dead ? rr(.9, 1.5) : rr(-.1, .6); P('cone', dead ? '#a08a54' : pickA(['#4d6e3a', '#587a40', '#46663a']), tx + Math.cos(a) * 1.2, h + .4 - droop * .8, z + Math.sin(a) * 1.2, .9, 2.4, .12, Math.PI / 2 + droop, Math.PI / 2 - a, 0); }
+  const lean = rr(-.1, .1), tx = x + lean * h; seg('#8a7e6c', x, 0, z, tx, h, z, .26, .2, 'bough'); P('ico', '#5d6a3a', tx, h + .2, z, .5, .6, .5);
+  for (let i = 0; i < 11; i++){ const a = i / 11 * 6.283 + rr(-.2, .2), dead = rng() < .12 + dmg * .3, droop = dead ? rr(.9, 1.5) : rr(-.1, .6); P('frond', dead ? '#a08a54' : pickA(['#4d6e3a', '#587a40', '#46663a']), tx + Math.cos(a) * 1.2, h + .4 - droop * .8, z + Math.sin(a) * 1.2, 1.05, 2.5, .22, Math.PI / 2 + droop, Math.PI / 2 - a, 0); }
 }
 // Cars parked side by side along local z at x (nose along x), each slot filled with chance p.
 export function carRow(x, z0, z1, p = .7, trucks = .3){ for (let z = Math.min(z0, z1) + 1.4; z < Math.max(z0, z1) - 1; z += 2.9) if (rng() < p) car(x + rr(-.25, .25), z, (rng() < .5 ? 1 : -1) * Math.PI / 2 + rr(-.04, .04), undefined, rng() < trucks); }

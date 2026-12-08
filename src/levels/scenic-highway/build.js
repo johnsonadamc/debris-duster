@@ -72,9 +72,9 @@ function farShores(len){
 // Storm damage on top of the pre-storm road.
 function damage(E, len, rh){
   // leaves, pine straw and sand blown across the lanes and into the gutters
-  for (const sd of [-1, 1]) for (let s = 0; s < len; s += rr(.6, 1.6)){ if (onBayou(s) || onI10(s)) continue; fr(s, sd * rr(rh - 1.1, rh + .6)); P('disc', pickA(['#5a6238', '#6e5e40', '#8a7448', '#4e5832', '#c8b88a', '#7a6a48']), 0, .035, 0, rr(.25, .7), 1, rr(.3, .9), 0, rng() * 3, 0); }
+  for (const sd of [-1, 1]) for (let s = 0; s < len; s += rr(.6, 1.6)){ if (onBayou(s) || onI10(s)) continue; fr(s, sd * rr(rh - 1.1, rh + .6)); P('litter', pickA(['#5a6238', '#6e5e40', '#8a7448', '#4e5832', '#c8b88a', '#7a6a48']), 0, .035, 0, rr(.25, .7) * 1.6, 1, rr(.3, .9) * 1.6, 0, rng() * 3, 0); }
   // sand washed over the road on the low stretch by the marsh, and wrack on the shoulder
-  for (let s = sAt(4.62); s < sAt(4.95); s += rr(4, 9)){ fr(s, rr(-rh, rh)); P('disc', '#cbbd9a', 0, .02, 0, rr(.5, 1.3), 1, rr(.8, 2), 0, rng() * 3, 0); if (rng() < .3){ fr(s, rh + rr(3, 9)); P('box', pickA(['#8a7a62', '#6a5a46']), 0, .15, 0, rr(.15, .3), .1, rr(1.5, 3.5), 0, rng() * 3, 0); } }
+  for (let s = sAt(4.62); s < sAt(4.95); s += rr(4, 9)){ fr(s, rr(-rh, rh)); P('drift', '#cbbd9a', 0, .02, 0, rr(.5, 1.3) * 1.3, 1, rr(.8, 2) * 1.3, 0, rng() * 3, 0); if (rng() < .3){ fr(s, rh + rr(3, 9)); P('box', pickA(['#8a7a62', '#6a5a46']), 0, .15, 0, rr(.15, .3), .1, rr(1.5, 3.5), 0, rng() * 3, 0); } }
   // shingles, siding and sheet metal scattered over the lawns (well back from the curb)
   for (const sd of [-1, 1]) for (let s = 0; s < len; s += rr(3, 7)){ if (onBayou(s) || onI10(s, 20)) continue; const x = rr(E.walk1 + 5, E.walk1 + 20); if (sd > 0 && x > rh + landR(s) - 2) continue; fr(s, sd * x); P('box', pickA(['#3e3e42', '#4a4038', '#e8e4da', '#5a5a5e', '#8c9196', '#2a64c8']), 0, .1, 0, rr(.3, 1.2), .04, rr(.25, .8), rr(-.2, .2), rng() * 3, 0); }
   // big trees down in yards and woods

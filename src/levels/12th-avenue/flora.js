@@ -3,7 +3,10 @@
 // Each takes a track position (s, x); x sign says which side, so limbs can reach over the road.
 // dmg (0..1): storm damage: broken limbs with bare splintered ends, thinned canopy, brown fronds.
 import { rng, rr, pickA } from '../../rng.js';
-import { P, seg, fr } from './kit.js';
+import { P, seg as kseg, fr } from './kit.js';
+
+// Limbs here are wood: they get the bark shapes ('trunk' tapers, 'bough' does not) unless a shape is named.
+const seg = (col, ax, ay, az, bx, by, bz, r0, r1 = r0, g) => kseg(col, ax, ay, az, bx, by, bz, r0, r1, g || (r1 < r0 * .9 ? 'trunk' : 'bough'));
 
 const BARK = ['#4a4038', '#55493f', '#3f3731'], OAK = ['#46682e', '#527636', '#3d5c2c', '#5a7a3a', '#365228'], DRY = ['#7a7442', '#8a7a48'];
 const MOSS = '#9aa292', WOOD = '#d8c49a', SHADE = '#2a4222', OAK_LOW = ['#3d5c2c', '#365228', '#46682e'], OAK_SUN = ['#5f8240', '#6a8c46', '#587a3a'];
@@ -12,7 +15,7 @@ const MOSS = '#9aa292', WOOD = '#d8c49a', SHADE = '#2a4222', OAK_LOW = ['#3d5c2c
 export function liveOak(s, x, sz = 1, reach = .5, dmg = 0){
   const road = -Math.sign(x) || -1; fr(s, x, 0, rr(-.4, .4));
   const h = rr(2.4, 3.2) * sz, r = rr(.42, .55) * sz, bark = pickA(BARK);
-  P('taper', bark, 0, h / 2, 0, r, h, r);
+  P('trunk', bark, 0, h / 2, 0, r, h, r);
   P('cyl5', bark, 0, .15, 0, r * 1.5, .3, r * 1.5);                       // root flare
   const n = 4 + (rng() * 3 | 0);
   for (let i = 0; i < n; i++){
@@ -66,13 +69,13 @@ export function crape(s, x, dmg = 0){
 }
 export function sabal(s, x, dmg = 0){
   fr(s, x, 0, rng() * 6); const h = rr(5, 8), lean = rr(-.12, .12);
-  seg('#7d7262', 0, 0, 0, Math.sin(lean) * h, h, 0, .24, .2, 'cyl5');
+  seg('#7d7262', 0, 0, 0, Math.sin(lean) * h, h, 0, .24, .2, 'bough');
   const tx = Math.sin(lean) * h;
   P('ico', '#5d6a3a', tx, h + .2, 0, .5, .6, .5);
   const n = 11;
   for (let i = 0; i < n; i++){
     const a = i / n * 6.283 + rr(-.2, .2), dead = rng() < .15 + dmg * .4, droop = dead ? rr(.9, 1.5) : rr(-.1, .6);
-    P('cone', dead ? '#a08a54' : pickA(['#4d6e3a', '#587a40', '#46663a']), tx + Math.cos(a) * 1.2, h + .4 - droop * .8, Math.sin(a) * 1.2, .9, 2.4, .12, Math.PI / 2 + droop, Math.PI / 2 - a, 0);
+    P('frond', dead ? '#a08a54' : pickA(['#4d6e3a', '#587a40', '#46663a']), tx + Math.cos(a) * 1.2, h + .4 - droop * .8, Math.sin(a) * 1.2, 1.05, 2.5, .22, Math.PI / 2 + droop, Math.PI / 2 - a, 0);
   }
 }
 export function magnolia(s, x){
@@ -82,7 +85,7 @@ export function magnolia(s, x){
 }
 export function pine(s, x){
   fr(s, x); const h = rr(13, 18);
-  seg('#6a5040', 0, 0, 0, rr(-.4, .4), h, rr(-.4, .4), .22, .14, 'cyl5');
+  seg('#6a5040', 0, 0, 0, rr(-.4, .4), h, rr(-.4, .4), .22, .14, 'trunk');
   for (let i = 0; i < 4; i++) P('blob', pickA(['#3f5a30', '#46622f']), rr(-1.5, 1.5), h + rr(-1.5, .8), rr(-1.5, 1.5), rr(1.2, 2), rr(.6, .9), rr(1.2, 2));
 }
 export function cedar(s, x, r = 1.6){ fr(s, x); P('blob', pickA(['#2f4628', '#35502c']), 0, r * .9, 0, r, r, r, 0, rng() * 3, 0); }

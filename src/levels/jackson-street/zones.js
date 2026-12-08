@@ -41,6 +41,17 @@ export function board(lines, bg = '#c9a46a', fg = '#1a1a1a', font = 'Impact, "Ar
   return signMat('jb:' + lines.join('|') + bg.replace('#', '_'), 128, 96, (g, w, h) => { g.fillStyle = bg; g.fillRect(0, 0, w, h); if (bg === '#c9a46a'){ g.fillStyle = '#b08a52'; for (let y = 5; y < h; y += 9) g.fillRect(0, y, w, 1); } g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; const n = lines.length; lines.forEach((t, i) => { let px = Math.min(34, 88 / n); g.font = `bold ${px}px ${font}`; while (g.measureText(t).width > w - 8 && px > 8){ px -= 2; g.font = `bold ${px}px ${font}`; } g.fillText(t, w / 2, h * (i + .5) / n + 1); }); });
 }
 
+// A roadside billboard's face (Adam: witty takedowns of local government; made-up names and offices only, never a real
+// politician or candidate). head is the big line, sub the small ones under it, tag a strip along the bottom.
+export function bigBoard(head, sub, tag, bg, fg, accent){
+  return signMat('jbb:' + head, 512, 224, (g, w, h) => {
+    g.fillStyle = bg; g.fillRect(0, 0, w, h); g.fillStyle = accent; g.fillRect(0, h - 44, w, 44); g.fillRect(0, 0, w, 8);
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = fg; let px = 60; g.font = `900 ${px}px "Arial Black", Impact, sans-serif`; while (g.measureText(head).width > w - 28 && px > 20){ px -= 2; g.font = `900 ${px}px "Arial Black", Impact, sans-serif`; }
+    g.fillText(head, w / 2, 52); sub.forEach((t, i) => { let q = 30; g.font = `bold ${q}px Arial, Helvetica, sans-serif`; while (g.measureText(t).width > w - 28 && q > 12){ q -= 2; g.font = `bold ${q}px Arial, Helvetica, sans-serif`; } g.fillText(t, w / 2, 106 + i * 36); });
+    g.fillStyle = bg; g.font = 'bold 22px Arial, Helvetica, sans-serif'; g.fillText(tag, w / 2, h - 21);
+  });
+}
+
 // ---------- yard life ----------
 const FADED = ['#d9d3c2', '#c9c2ae', '#b8c4b4', '#a9b6bd', '#d2c3a8', '#c7b0a2', '#e2ddd0', '#9fb0a4', '#cbb9c4', '#b5a98f', '#8fa7b8', '#d6c58a', '#7fb0a8', '#e6e0d2'];
 const ROOFS = ['shing#5a5a5e', 'shing#6a5a50', 'rust#d0c4b4', 'metal#8c9196', 'shing#4a4a4e', 'rust#b8a48c'];

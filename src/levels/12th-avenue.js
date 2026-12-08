@@ -7,6 +7,7 @@ import { trackPoints } from './12th-avenue/route.js';
 import { buildTwelfth, XS, CANOPY, spots, showChunks } from './12th-avenue/build.js';
 import { tickSky, HORIZON } from './12th-avenue/sky.js';
 import { inX } from './12th-avenue/street.js';
+import { BREW } from './12th-avenue/buildings.js';
 
 const HEMI = 1.15;
 export default {
@@ -16,12 +17,13 @@ export default {
   piles:{limbs:5, fronds:2, fence:3, drywall:2, awning:1, roofing:1}, haz:{limb:3, puddle:1, truck:1, pothole:1}, pg:[16, 24], hg:[40, 58], singers:0, joggers:0,
   trucks:[{t:'load', at:.47, side:1}],
   pups:[null, 'battery', 'jet'],
-  treats: () => spots().map(([t, s, x]) => [t, s, x]),   // one item as you pass each spot (see spots() in 12th-avenue/build.js)
+  treats: () => spots().map(([t, s, x, name]) => [t, s, x, name]),   // one beer as you pass each spot (see spots() in 12th-avenue/build.js)
   how:true, examples:['LIMBS, PALM FRONDS', 'FENCE, DRYWALL, AWNINGS'],
   brag:'East Hill is looking better.',
   learn:'STEER AROUND EVERYTHING ELSE IN THE ROAD.',
   scenery: buildTwelfth,
   pileOk: p => !inX(XS, p.s, 3),
+  hazOk: h => !(h.t === 'truck' && h.s > BREW.s - 14 && h.s < BREW.s + 30),   // no parked truck hiding the brewery
   tick(){
     tickSky(); showChunks(G.ps - 60, G.ps + 330, G.ps - 30, G.ps + 66);
     // a little darker under the full canopy blocks

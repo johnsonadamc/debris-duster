@@ -123,7 +123,7 @@ export function buildLevel(i){
     else if (t === 'flagger'){ h.w = 2 * rh; h.d = .8; h.x = 0; h.ph = rr(0, 8); h.mesh = makeFlagger(makeJogger(), textSprite('STOP', '#ff4040'), textSprite('SLOW', '#ffb020')); LG.add(h.mesh); place(h.mesh, s, rh - .7); }
     // streets with moving debris trucks keep solid hazards out of the trucks' (left) lane
     if (laneEdge != null && !h.mesh){ if (t === 'line'){ h.side = 1; h.x = rh - h.w / 2; } else if (t === 'truck' || t === 'crew') h.x = Math.abs(h.x); else if (t === 'limb' || t === 'washout') h.x = Math.max(h.x, Math.min(rh - h.w / 2, laneEdge + h.w / 2)); }
-    if (truckBlocks(s, 0, h.d / 2)){ if (h.mesh) LG.remove(h.mesh); s += rr(L.hg[0], L.hg[1]); continue; }
+    if (truckBlocks(s, 0, h.d / 2) || (L.hazOk && !L.hazOk(h))){ if (h.mesh) LG.remove(h.mesh); s += rr(L.hg[0], L.hg[1]); continue; }
     if (!h.mesh || t === 'flagger') buildHaz(h);
     haz.push(h); s += rr(L.hg[0], L.hg[1]);
   }
@@ -132,7 +132,7 @@ export function buildLevel(i){
   // Food and drink by its landmark (level.treats), then the random pool (a null entry = an empty slot). A pool pickup that would land on a placed one is dropped.
   const hits = (s, x) => haz.some(h => Math.abs(h.s - s) < h.d / 2 + 2.5 && (h.x == null || Math.abs(h.x - x) < h.w / 2 + 1)) || truckBlocks(s, 0, 5);
   const fixed = L.treats ? L.treats() : [];
-  for (const [t, fs, fx] of fixed){ let ps = fs, x = Math.max(-rh + 1, Math.min(rh - 1, fx)); for (const d of [0, 6, -6, 12, -12, 18, -18, 24, -24, 30]) if (!hits(fs + d, x) && !pups.some(u => Math.abs(u.s - fs - d) < 4 && Math.abs(u.x - x) < 1.2)){ ps = fs + d; break; } const m = makePup(t); LG.add(m); pups.push({t, s:ps, x, m, got:false, fixed:true}); }
+  for (const [t, fs, fx, name] of fixed){ let ps = fs, x = Math.max(-rh + 1, Math.min(rh - 1, fx)); for (const d of [0, 6, -6, 12, -12, 18, -18, 24, -24, 30]) if (!hits(fs + d, x) && !pups.some(u => Math.abs(u.s - fs - d) < 4 && Math.abs(u.x - x) < 1.2)){ ps = fs + d; break; } const m = makePup(t); LG.add(m); pups.push({t, s:ps, x, m, got:false, fixed:true, name}); }
   s = 70;
   while (s < len - 25){ for (const h of haz) if (Math.abs(h.s - s) < 6 + (h.t === 'grapple' ? h.d / 2 : 0)){ s += 8 + (h.t === 'grapple' ? h.d : 0); break; } const x = rr(-rh + 1, rh - 1), t = pickA(L.pups); if (t && !pups.some(u => u.fixed && Math.abs(u.s - s) < 12)){ const m = makePup(t); LG.add(m); pups.push({t, s, x, m, got:false}); } s += rr(40, 70); }
   for (const sp of sparks){ const m = mk('ico', 'spark', .18, .18, .18); m.position.copy(sp.pos); LG.add(m); sp.m = m; }

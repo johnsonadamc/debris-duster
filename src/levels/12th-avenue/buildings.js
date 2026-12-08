@@ -29,12 +29,20 @@ export function buildingTextures(){
   defMat('shing', new THREE.MeshLambertMaterial({map:shing}));
   const msgs = [['GO AWAY', STORM_NAME], ["WE'RE", 'OK'], ['PCOLA', 'STRONG'], ['', '']];
   msgs.forEach((m, i) => signMat('ply' + i, 64, 64, g => { g.fillStyle = '#c9a46a'; g.fillRect(0, 0, 64, 64); g.fillStyle = '#b08a52'; for (let y = 3; y < 64; y += 6) g.fillRect(0, y, 64, 1); g.fillStyle = i === 0 ? '#c0301a' : '#1a1a1a'; g.font = 'bold 12px Impact, "Arial Black", sans-serif'; g.textAlign = 'center'; g.fillText(m[0], 32, 28); g.fillText(m[1], 32, 44); }));
-  signMat('mural', 256, 96, (g, w, h) => {
-    const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#5bb8e8'); gr.addColorStop(1, '#f4d78a'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
-    g.fillStyle = '#2e8a3a'; g.fillRect(0, h - 18, w, 18); g.fillStyle = '#f2e6c4'; g.fillRect(0, h - 26, w, 8);
-    g.font = 'italic bold 16px Georgia, serif'; g.fillStyle = '#ffffff'; g.fillText('Greetings from', 12, 24);
-    g.font = 'bold 40px Impact, "Arial Black", sans-serif'; g.lineWidth = 4; g.strokeStyle = '#1b3a6a'; g.strokeText('PENSACOLA', 24, 66); g.fillStyle = '#ffcf3a'; g.fillText('PENSACOLA', 24, 66);
+  // the brewery corner at Scott St (Adam's reference photo; the name is made up)
+  signMat('mural', 512, 256, (g, w, h) => {
+    g.fillStyle = '#c9a56a'; g.fillRect(0, 0, w, h); g.fillStyle = '#16233c'; g.fillRect(12, 12, w - 24, h - 24);
+    const sky = g.createLinearGradient(0, 12, 0, h - 12); sky.addColorStop(0, '#1d3a66'); sky.addColorStop(.6, '#2f6fa8'); sky.addColorStop(1, '#e8c98a'); g.fillStyle = sky; g.fillRect(12, 12, w - 24, h - 24);
+    g.fillStyle = '#f2e6c4'; g.fillRect(12, h - 50, w - 24, 38); g.fillStyle = '#3f9ab8'; g.fillRect(12, h - 62, w - 24, 14);
+    g.fillStyle = '#f6efe0'; g.beginPath(); g.moveTo(330, 44); g.lineTo(400, 30); g.lineTo(392, 42); g.lineTo(430, 40); g.lineTo(396, 52); g.closePath(); g.fill(); g.fillStyle = '#ffffff90'; g.fillRect(250, 48, 90, 4);
+    g.textBaseline = 'alphabetic'; g.font = 'italic bold 34px Georgia, serif'; g.fillStyle = '#ffd84a'; g.fillText('Greetings', 30, 56); g.font = 'bold 15px Arial, sans-serif'; g.fillStyle = '#ffffff'; g.fillText('FROM', 208, 56);
+    g.font = 'bold 118px Impact, "Arial Black", sans-serif'; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 12; g.strokeStyle = '#f6f2e6'; g.strokeText('PENSACOLA', w / 2, 182, w - 56); g.lineWidth = 5; g.strokeStyle = '#16233c'; g.strokeText('PENSACOLA', w / 2, 182, w - 56);
+    const fl = g.createLinearGradient(0, 90, 0, 184); fl.addColorStop(0, '#9fd8f0'); fl.addColorStop(.55, '#58aee0'); fl.addColorStop(.56, '#f0c060'); fl.addColorStop(1, '#e8804a'); g.fillStyle = fl; g.fillText('PENSACOLA', w / 2, 182, w - 56);
+    g.font = 'bold 30px Georgia, serif'; g.fillStyle = '#ffd84a'; g.textAlign = 'right'; g.fillText('FLA.', w - 30, 228);
   });
+  signMat('ehletters', 512, 64, (g, w, h) => { g.fillStyle = '#f1efe8'; g.fillRect(0, 0, w, h); g.fillStyle = '#5c5022'; g.fillRect(0, 2, w, 6); g.fillRect(0, h - 8, w, 6); g.font = 'bold 36px "Arial Black", Impact, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('EAST HILL BEER COMPANY', w / 2, h / 2 + 2, w - 16); });
+  signMat('ehwin', 64, 96, (g, w, h) => { g.fillStyle = '#1b282c'; g.fillRect(0, 0, w, h); g.fillStyle = '#263c40'; g.fillRect(4, 50, 22, 40); g.fillRect(38, 58, 20, 32); g.fillStyle = '#f4f2ec'; g.fillRect(29, 0, 6, h); g.fillStyle = '#cfe2d2'; for (const x of [14, 49]) g.fillRect(x, 0, 2, h); });
+  signMat('ehhex', 128, 64, (g, w, h) => { g.fillStyle = '#f1efe8'; g.fillRect(0, 0, w, h); g.beginPath(); g.moveTo(4, 32); g.lineTo(24, 5); g.lineTo(104, 5); g.lineTo(124, 32); g.lineTo(104, 59); g.lineTo(24, 59); g.closePath(); g.fillStyle = '#ffffff'; g.fill(); g.lineWidth = 6; g.strokeStyle = '#4a1c2a'; g.stroke(); g.fillStyle = '#4a1c2a'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = 'bold 24px "Arial Black", Impact, sans-serif'; g.fillText('EAST HILL', 64, 25, 86); g.font = 'bold 13px "Arial Black", Arial, sans-serif'; g.fillText('BEER CO.', 64, 46); });
 }
 const SIGNS = {};
 export function sign(text, bg = '#f4f1e8', fg = '#1b2a44', font = 'bold 22px Arial, Helvetica, sans-serif'){
@@ -213,6 +221,34 @@ export function resLot(s, sd, style, opt = {}){
   return o.w + rr(4, 7);
 }
 
+// The brewery on the corner of Scott St (Adam's reference photo): white painted brick, block lettering between two
+// stripes, four tall grid windows, black awnings, a clipped corner with the door and a hexagon sign, and the
+// "Greetings from Pensacola" postcard mural on the Scott St wall, which faces the rider coming up the street.
+function brewery(a, b, sd){
+  const w = Math.min(24, b - a - 3), d = 14, H = 5.6, c = 2.4, x0 = -d / 2, SZ = BREW_SOUTH, Z0 = SZ * w / 2, wall = '#f1efe8', blk = '#17181c', q = Math.SQRT1_2;
+  const s = a + 1.5 + w / 2; BREW.s = s - w / 2; BREW.sd = sd;
+  lot(s + 2, sd, C.E.walk1 + .5, C.E.walk1 + 6.6, w - 6, .5);
+  lotFrame(s, sd, C.E.walk1 + 7 + d / 2);
+  P('box', wall, 0, H / 2, -SZ * c / 2, d, H, w - c); P('box', wall, x0 + c + (d - c) / 2, H / 2, Z0 - SZ * c / 2, d - c, H, c); P('box', wall, x0 + c, H / 2, Z0 - SZ * c, c * 1.414, H, c * 1.414, 0, Math.PI / 4, 0);
+  P('box', '#8f8c86', .6, H - .3, 0, d - 1.4, .1, w - .6);
+  // 12th Ave front: lettering band, four tall windows, then the tap room door under a black awning
+  const sp = 3.1, n = Math.max(1, Math.min(4, Math.floor((w - c - 5.3) / sp))), zw = i => Z0 - SZ * (c + 2.2 + i * sp);
+  P('box', 'ehletters', x0 - .04, 4.5, (zw(0) + zw(n - 1)) / 2, .06, 1.25, n * sp - .2);
+  for (let i = 0; i < n; i++){ P('box', '#f6f4ee', x0 - .03, 2.05, zw(i), .08, 3.4, 2.7); P('box', C.dmg && i === 2 ? 'ply2' : 'ehwin', x0 - .06, 2.05, zw(i), .08, 3.1, 2.4); P('box', '#dedad0', x0 - .1, .32, zw(i), .22, .1, 2.9); }
+  const zt = Z0 - SZ * (w - 2.4); P('box', '#f6f4ee', x0 - .03, 1.5, zt, .08, 3, 2.6); P('box', 'glass', x0 - .06, 1.45, zt, .08, 2.8, 2.3); P('box', '#f6f4ee', x0 - .08, 1.45, zt, .08, 2.8, .1);
+  P('box', blk, x0 - .75, C.dmg ? 2.7 : 3.35, zt, 1.6, .12, 3.8, 0, 0, C.dmg ? 1 : .38); P('box', sign('TAP ROOM', '#f1efe8', '#c89a1a', 'bold 30px "Arial Black", Impact, sans-serif'), x0 - .04, 4.5, zt, .06, .9, 3.2);
+  // the clipped corner: door, awning, hexagon sign
+  const cx = x0 + c / 2, cz = Z0 - SZ * c / 2, out = (o, y, sx, sy, sz, col, rz = 0) => P('box', col, cx - o * q, y, cz + SZ * o * q, sx, sy, sz, 0, SZ * Math.PI / 4, rz);
+  out(.03, 1.5, .08, 3, 2.4, '#f6f4ee'); out(.06, 1.45, .08, 2.8, 2.1, 'glass'); out(.09, 1.45, .08, 2.8, .1, '#f6f4ee'); out(.75, 3.4, 1.5, .12, 3.1, blk, .38); out(.05, 4.6, .08, 1.25, 2.5, 'ehhex');
+  // Scott St wall: window under a black awning, the gold disc, the postcard mural in its frame
+  const zs = Z0 + SZ * .04, xa = x0 + c + 1.5;
+  P('box', '#f6f4ee', xa, 1.9, zs, 1.5, 1.9, .08); P('box', 'glass', xa, 1.9, zs + SZ * .03, 1.2, 1.6, .08); P('box', blk, xa, 3.3, Z0 + SZ * .65, 2.3, .12, 1.4, -SZ * .38, 0, 0);
+  P('cyl', '#d8a82a', xa, 4.75, zs, .5, .08, .5, Math.PI / 2, 0, 0);
+  P('box', 'mural', x0 + c + 7.3, 2.75, zs + SZ * .02, 7.8, 3.9, .08); for (const k of [-2.5, 0, 2.5]) P('box', '#2a2a2c', x0 + c + 7.3 + k, .45, Z0 + SZ * .5, .08, .9, .9);
+}
+const BREW_SOUTH = -1;
+export const BREW = {s:0, sd:-1};   // where the brewery's corner is, for the beer that sits in front of it
+
 // ---------- commercial pieces ----------
 // A flat-roof commercial building, front face at local x0 (toward the road), centered at z.
 export function shopBlock(x0, z, w, d, h, wall, o = {}){
@@ -346,7 +382,7 @@ export const ZONES = {
     P('box', '#26282a', -7.6, 2.9, -w / 2 + 2 * (w - 5) / 5 + (w - 5) / 10, 1.3, .1, 2, 0, 0, .25);
     const z0 = w / 2 - 4.4; for (let k = 0; k < 9; k++) P('box', '#1e2022', -7.7, .35 + k * .34, z0 + k * .42, 1.1, .06, .34); P('box', '#1e2022', -7.7, 3.2, w / 2 - .5, 1.2, .08, 1.4); P('box', '#1e2022', -7.1, 4.3, w / 2 - .55, .08, 2.1, 1); seg('#1e2022', -8.25, 1.3, z0, -8.25, 4.2, z0 + 3.6, .04); for (const k of [0, 3, 6, 8.6]) P('box', '#1e2022', -8.25, (.35 + k * .34) / 2 + .5, z0 + k * .42, .05, .35 + k * .34 + 1, .05);
     sabal(s - w / 2 - 2, sd * (C.E.walk1 + 3), C.dmg); sabal(s + w / 2 + 1.5, sd * (C.E.walk1 + 4), 0); for (let z = -w / 2 + 1; z < w / 2 - 5; z += 1.8) { lotFrame(s, sd, C.E.walk1 + 7 + 7); shrub(-7.8, 0, z, .45); } },
-  mural: (a, b, sd) => { const s = mid(a, b), w = Math.min(26, b - a - 4); lot(s, sd, C.E.walk1 + .5, C.E.walk1 + 12, w, .6); lotFrame(s, sd, C.E.walk1 + 12 + 7); shopBlock(-7, 0, w, 14, 4.8, '#e8e4dc', {awn:'#2f5a8a', signs:['OFFICE', 'GALLERY']}); P('box', 'mural', 0, 2.4, -w / 2 - .06, 12, 4.4, .05); lotFrame(s + w / 2, sd, C.E.walk1 + 4); P('cyl', '#c8ccd0', 0, 5, 0, .06, 10, .06); P('box', '#b83030', 0, 9.3, -.7, .02, .8, 1.3); },
+  mural: (a, b, sd) => brewery(a, b, sd),
   // photo 37: power-equipment dealer: long dark storefront with an orange band and sign, mowers lined up on the concrete apron
   equip: (a, b, sd) => { const s = mid(a, b), w = Math.min(32, b - a - 3); lotFrame(s, sd, C.E.walk1 + 12 + 7); shopBlock(-7, 0, w, 14, 5, '#2a2c30', {signs:['POWER EQUIPMENT'], signBg:'#2a2c30', signFg:'#ff7a1a'}); P('box', '#e86a1a', -7.08, 4.1, 0, .1, .5, w); P('box', '#e86a1a', -7.6, 3.2, 0, 1.2, .1, w, 0, 0, .12);
     quad(s, sd * (C.E.walk1 + .3), sd * (C.E.walk1 + 12), -w / 2, w / 2, .085, texMat('walk'), 3);

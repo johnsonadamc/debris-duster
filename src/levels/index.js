@@ -28,7 +28,8 @@
 //   pileOk(p)           return false to drop a generated debris pile (e.g. one landing in an intersection)
 //   pileSwap(p)         change a kept pile before it is built (the beach swaps in seashore piles past the park sign);
 //                       do not use the rng, and list the extra types in parkPiles so smoke.mjs checks their flags
-//   treats()            landmark food and drink, [[type, s, x], ...] (types in entities/treats.js); called after scenery(). ONE item per place, right where the rider passes it
+//   hazOk(h)            return false to drop a generated hazard (e.g. a parked truck that would hide a landmark)
+//   treats()            landmark food and drink, [[type, s, x, name?], ...] (name = what the pickup is called when grabbed) (types in entities/treats.js); called after scenery(). ONE item per place, right where the rider passes it
 //   shadows             sun casts shadows (the level positions W.sun around the rider in tick)
 import twelfthAvenue from './12th-avenue.js';
 import scenicHighway from './scenic-highway.js';

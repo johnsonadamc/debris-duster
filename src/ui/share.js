@@ -19,6 +19,9 @@ export function siteUrl(){
   try { if (window.top === window && /^https?:$/.test(location.protocol) && !/^(localhost|127\.|\[::1\])/.test(location.host)) return location.origin + location.pathname; } catch (e) {}
   return '';
 }
+// The link in the copied or shared line. On the public site it ends in /share, which opens the same game (a rewrite in
+// vercel.json) so the visitor count can tell people who came from a shared score. The picture keeps the plain address.
+const shareUrl = () => __SITE__ ? __SITE__ + 'share' : siteUrl();
 // What this screen is reporting, in one object: used by both the text and the picture.
 export function result(){
   const st = G.st, run = G.run, all = st === 'win' && run.from === 0 && run.streets.length === LEVELS.length;
@@ -29,7 +32,7 @@ export function result(){
 // No real business names. Each outcome has its own wording; the street's `brag` opens a cleared street.
 const piles = n => n + (n === 1 ? ' debris pile' : ' debris piles');
 export function shareText(){
-  const r = result(), u = siteUrl(), storm = 'Hurricane ' + title(STORM_NAME), pts = num(r.score) + ' points'; let t;
+  const r = result(), u = shareUrl(), storm = 'Hurricane ' + title(STORM_NAME), pts = num(r.score) + ' points'; let t;
   if (r.all) t = `Pensacola is picked up. I flagged the storm debris on ${r.streets.map(s => title(s.name)).join(', ').replace(/, ([^,]*)$/, ' and $1')} after ${storm} in ${fmtTime(r.total)}: ${pts} in ${NAME}. Beat that.`;
   else if (r.st === 'over') t = `${storm} won this round. I flagged ${piles(r.ok)} on ${r.street} in ${NAME} before my shift ended: ${pts}. Think you can clean up better?`;
   else if (r.st === 'win') t = `Shift done. ${pts} flagging storm debris after ${storm} in ${NAME}. Beat that.`;

@@ -46,9 +46,10 @@ export function update(dt){
       else if (h.t === 'dog'){ const u = h.mesh.userData; u.legs.forEach((l, i) => { l.rotation.x = Math.sin(time * 16 + i * 1.6) * .7; }); u.b.position.y = Math.abs(Math.sin(time * 16)) * .05; }
       else { const u = h.mesh.userData, p = u.person, d = h.vx > 0 ? 1 : -1; p.rotation.y = -d * Math.PI / 2; u.br.position.x = -d * 1.5; p.userData.anim(time * .35); p.userData.l1.rotation.x = Math.sin(time * 3) * .4; p.userData.l2.rotation.x = -p.userData.l1.rotation.x; }
     } else if (h.t === 'flagger'){
-      // flips STOP (4.5 s) / SLOW (4 s); you have to brake for STOP
-      h.stopNow = ((time + h.ph) % 8.5) < 4.5; const u = h.mesh.userData; u.stop.visible = u.red.visible = h.stopNow; u.slow.visible = u.org.visible = !h.stopNow;
-      if (G.st === 'play' && !h.warned && h.s - G.ps < 32 && h.s > G.ps){ h.warned = true; showBanner(['FLAGGER AHEAD.', 'STOP ON STOP. GO ON SLOW.'], '#ffb020', 2.6); }
+      // Scenery only (Adam, Dec 2026: phones have no brake, so a STOP paddle could not be obeyed and cost a tire).
+      // The paddle always reads SLOW and the rider is waved through; never make it a penalty again without a way to stop.
+      h.stopNow = false; const u = h.mesh.userData; u.stop.visible = u.red.visible = false; u.slow.visible = u.org.visible = true;
+      if (G.st === 'play' && !h.warned && h.s - G.ps < 32 && h.s > G.ps){ h.warned = true; showBanner(['ROAD CREW AHEAD.', 'THE FLAGGER WAVES YOU ON.'], '#ffb020', 2.6); }
     }
   }
   tickTrucks(dt);
@@ -78,7 +79,7 @@ export function update(dt){
   for (const h of W.haz){
     if (Math.abs(h.s - G.ps) > h.d / 2 + .7 || Math.abs(h.x - G.px) > h.w / 2 + .35) continue;
     if (h.slow){ G.wet = true; if (h.drain && !G.explore) G.battery = Math.max(0, G.battery - 10 * dt); }
-    else if (h.t === 'flagger' && !h.stopNow) continue;
+    else if (h.t === 'flagger') continue;   // never a crash, see above
     else if (h.t === 'pothole'){ if (!h.hit){ h.hit = true; jolt(); } }
     else if (G.inv <= 0){ crash(h); if (G.st !== 'play') return; }
   }

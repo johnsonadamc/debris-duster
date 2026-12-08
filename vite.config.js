@@ -8,9 +8,16 @@ import { viteSingleFile } from 'vite-plugin-singlefile';
 const host = process.env.SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? 'https://' + process.env.VERCEL_PROJECT_PRODUCTION_URL : '');
 const site = { name: 'site-url', transformIndexHtml: html => html.replaceAll('%SITE%', host ? host.replace(/\/?$/, '/') : './') };
 
+// On the public site (Vercel sets VERCEL; SPLIT_MUSIC=1 does the same by hand) the three music tracks are separate
+// hashed files beside index.html, fetched when their street needs them: a visitor downloads about 0.3 MB before the title
+// shows instead of 2 MB. Everything else is still inlined, and without the flag (the artifact build) so is the music.
+const split = !!(process.env.VERCEL || process.env.SPLIT_MUSIC);
+// The single-file plugin forces every asset inline, so this runs after it and lets the mp3s out.
+const music = { name: 'split-music', enforce: 'post', config(c){ if (split){ c.build.assetsInlineLimit = file => !/\.mp3$/.test(file); } } };
+
 export default defineConfig({
   base: './',
   define: { __SITE__: JSON.stringify(host ? host.replace(/\/?$/, '/') : '') },   // the link in shared scores (ui/share.js)
-  plugins: [site, viteSingleFile()],
+  plugins: [site, viteSingleFile(), music],
   build: { target: 'es2020', assetsInlineLimit: () => true, chunkSizeWarningLimit: 5000 }
 });

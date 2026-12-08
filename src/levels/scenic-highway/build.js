@@ -10,7 +10,8 @@ import { makeSky } from '../12th-avenue/sky.js';
 import { initRoute, sAt, landR } from './route.js';
 import { initTerrain, buildTerrain, buildRoad, groundY, edge, R, onBayou, onI10, poles, sideRoad, guardrail } from './terrain.js';
 import { ZONES, warn, slash } from './zones.js';
-import { landmarkTextures, bayouBridge, runningWild, appleMarket, bayBluffs, chimneyPark, redBluff, gasStation, interchange, tajMahal, startCap, endCap, messageBoard, peanutStand, chevrons, signals } from './landmarks.js';
+import { i10Textures, i10Stretch } from './i10.js';
+import { landmarkTextures, bayouBridge, runningWild, appleMarket, bayBluffs, chimneyPark, redBluff, tajMahal, startCap, endCap, messageBoard, peanutStand, chevrons, signals } from './landmarks.js';
 
 export const DMG = 1;                          // storm damage level (0 = Street View as-is, for comparing with the photos)
 // [from mile, to mile, left side, right side]: zone names from zones.js ('' = a featured place builds here)
@@ -20,8 +21,8 @@ const TABLE = [
   [1.45, 1.6, '', 'sandlot'], [1.6, 2, 'fenceCanopy', 'fenceCanopy'], [2, 2.16, 'bluffHouses', 'bayPines'], [2.16, 3.05, 'bluffHouses', 'bluffScrub'],
   [3.05, 3.2, 'cemetery', 'oakWoods'], [3.2, 3.33, 'cemetery', ''], [3.33, 3.85, 'ranchLawns', 'oakWoods'], [3.85, 4.25, 'gateHouses', 'overlook'],
   [4.25, 4.6, 'scrubPines', 'scrubPines'], [4.6, 5.05, 'clearzone', 'marsh'], [5.05, 5.3, 'woods', ''], [5.3, 5.66, 'woods', 'ironLawn'], [5.66, 5.84, 'lawnOaks', ''],
-  [5.84, 6.1, 'construction', 'guardWoods'], [6.1, 6.95, 'picketLawns', 'guardWoods'], [6.95, 7.03, 'hotel', 'lawn'], [7.03, 7.125, 'stripRed', ''],
-  [7.378, 7.44, 'gas2', 'guardWoods'], [7.44, 7.5, 'dollar', 'guardWoods'], [7.5, 8, 'fallWoods', 'palmWoods'], [8, 8.2, 'bank', 'bayIron'], [8.2, 8.5, 'housesOaks', 'bayOaks'], [8.5, 8.75, 'woods', 'cypressPoint'],
+  [5.84, 6.1, 'construction', 'guardWoods'], [6.1, 6.9, 'picketLawns', 'guardWoods'],
+  [8, 8.2, 'bank', 'bayIron'], [8.2, 8.5, 'housesOaks', 'bayOaks'], [8.5, 8.75, 'woods', 'cypressPoint'],
   [8.75, 9.4, 'housesOaks', 'guardWoods'], [9.4, 9.67, 'palmWall', 'scrubR'], [9.67, 9.7, 'palmWall', ''], [9.7, 9.82, 'guardWoods', ''], [9.82, 10.45, 'brickRanch', 'overgrown'], [10.45, 10.7, 'woods', 'lawn'],
 ];
 // Side streets the drive passed: [mile, side, name]
@@ -31,10 +32,10 @@ export let NOPILE = [];                        // [s0, s1, side (0 = both)] wher
 export const PEANUTS = 3.95;   // route mile of the boiled peanut stand (the overlook on the bluff, right side)
 export function buildScenic(){
   const rh = W.rh, len = W.T.len, E = edge(rh);
-  buildKitTextures(); buildingTextures(); landmarkTextures();
+  buildKitTextures(); buildingTextures(); landmarkTextures(); i10Textures();
   initRoute(); initTerrain(); initBuildings({rh, E, dmg:DMG});
   buildTerrain(); buildRoad(); setLift(groundY);
-  NOPILE = [[R.br0 - 4, R.br1 + 4, 0], [R.ramp0 - 8, R.ramp1 + 12, 0]];
+  NOPILE = [[R.br0 - 4, R.br1 + 4, 0], [R.sigS + 14, R.sigN - 14, 0]];
   for (const [m0, m1, L, Rt] of TABLE){ const a = sAt(m0), b = Math.min(len + 20, sAt(m1)); if (L) ZONES[L](a, b, -1); if (Rt) ZONES[Rt](a, b, 1); }
   for (const [m, sd, name] of SIDE){ const s = sAt(m); sideRoad(s, sd, m === 5.15 || m === 6.07 ? 10 : 7, 80, 'asph', 'blade:' + name); NOPILE.push([s - 7, s + 7, sd]); }
   // the featured places
@@ -46,16 +47,16 @@ export function buildScenic(){
   bayBluffs(sAt(3.265), 1);
   signals(sAt(5.15), 5.5, 'LANGLEY AVE'); chimneyPark(sAt(5.185), 1); NOPILE.push([sAt(5.15) - 9, sAt(5.15) + 9, 0]);
   redBluff(sAt(5.745), 1); signals(sAt(6.07), 5.5, 'SCENIC HWY'); NOPILE.push([sAt(6.07) - 9, sAt(6.07) + 9, 0]);
-  gasStation(sAt(7.085), 1); NOPILE.push([sAt(7.085) - 26, sAt(7.085) - 10, 1], [sAt(7.085) + 44, sAt(7.085) + 60, 1]);
-  interchange();
+  // mile 6.9 to 8: the park and ride, the gas station and dairy bar, the I-10 interchange and on to the townhouses (i10.js)
+  NOPILE.push(...i10Stretch());
   tajMahal(sAt(9.72), 1);
   endCap();
   // gravel pull-off on the bluff (photo 42), curve warnings (photos 38, 40)
   peanutStand(sAt(PEANUTS) + 4, E.walk1 + 3.2); NOPILE.push([sAt(PEANUTS) - 8, sAt(PEANUTS) + 14, 1]);
   { const s = sAt(4.21); for (let k = -9; k <= 9; k += 3){ fr(s + k, E.walk1 + 3.6); P('disc', pickA(['#bdb6a4', '#c8c0ac', '#b0aa9a']), 0, .05, 0, 3.4, 1, 3.4); } }
-  warn(sAt(3.62), E.walk1 + 1, 'curve'); chevrons(sAt(4.04), sAt(4.1), E.walk1 + 2.6); warn(sAt(6.97), E.walk1 + 1, 'signal');
+  warn(sAt(3.62), E.walk1 + 1, 'curve'); chevrons(sAt(4.04), sAt(4.1), E.walk1 + 2.6); warn(sAt(6.87), E.walk1 + 1, 'signal');
   // power lines: both sides on Cervantes, the inland side along Scenic (the bay side from Apple Market to Hyde Park)
-  const runs = [[4, R.br0 - 6, -1], [R.br1 + 8, sAt(1.45), 1], [R.br1 + 8, sAt(.97), -1], [sAt(1.45), sAt(2.1), 1], [sAt(2.1), R.ramp0 - 30, -1], [R.ramp1 + 20, len - 10, -1]];
+  const runs = [[4, R.br0 - 6, -1], [R.br1 + 8, sAt(1.45), 1], [R.br1 + 8, sAt(.97), -1], [sAt(1.45), sAt(2.1), 1], [sAt(2.1), sAt(6.9), -1], [sAt(6.9), R.sigS - 20, 1], [R.sigN + 22, sAt(7.5), 1], [sAt(7.5), len - 10, -1]];
   for (const [a, b, sd] of runs) poles(a, b, sd * (E.walk1 + .7), 27);
   W.sv = {sAt, R};                              // test hook: screenshot scripts place the camera by route mile
   farShores(len);
@@ -66,7 +67,7 @@ export function buildScenic(){
 
 // What you see past the lots: a tree line inland, and tree lines on the far banks of the bayou.
 function farShores(len){
-  for (let s = -30; s < len + 20; s += rr(5, 8)){ if (onBayou(s, -4) || onI10(s, 30)) continue; backdrop(s, -rr(58, 100)); if (landR(s) > 70) backdrop(s, rr(58, 80)); }
+  for (let s = -30; s < len + 20; s += rr(5, 8)){ if (onBayou(s, -4) || (s > R.sigS - 20 && s < R.sigN + 20)) continue; backdrop(s, -rr(58, 100)); if (landR(s) > 70) backdrop(s, rr(58, 80)); }
   for (const s of [R.br0 - 6, R.br1 + 6]) for (let x = 20; x < 260; x += rr(5, 8)){ backdrop(s + rr(-4, 4), -x); if (x < 120 || s > R.br1) backdrop(s + rr(-4, 4), x); }
 }
 // Storm damage on top of the pre-storm road.

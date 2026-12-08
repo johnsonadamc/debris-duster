@@ -9,6 +9,7 @@ import { tickBanner, pop, showBanner, hud } from '../ui/hud.js';
 import { crash, jolt, land, target, gameOver, finishLevel } from './flow.js';
 import { tickEvents } from './events.js';
 import { tickTrucks } from './trucks.js';
+import { tutTick } from '../ui/tutorial.js';
 import { launchJets } from '../entities/jets.js';
 import { TREATS, BONUS } from '../entities/treats.js';
 
@@ -50,6 +51,7 @@ export function update(dt){
     }
   }
   tickTrucks(dt);
+  tutTick(dt);
   // title screen: the bike rides itself as an attract mode
   if (G.st === 'title'){ G.ps += 6 * dt; if (G.ps > T.len - 30) G.ps = 4; G.px = Math.sin(time * .4) * 1.5; G.ph = 0; G.pv = 6; return; }
   if (G.st !== 'play') return;

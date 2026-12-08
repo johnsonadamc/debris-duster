@@ -19,6 +19,7 @@ page.on('pageerror', e => errors.push(e.message));
 page.on('console', m => { if (m.type() === 'error' && !/fonts\.(googleapis|gstatic)/.test(m.text())) errors.push(m.text()); });
 // Google Fonts may be unreachable in sandboxes; serve an empty stylesheet so the font fallback kicks in quietly.
 await page.route(/fonts\.(googleapis|gstatic)/, r => r.fulfill({ body: '', contentType: 'text/css' }));
+if (process.env.SLOW){ const c = await page.context().newCDPSession(page); await c.send('Emulation.setCPUThrottlingRate', { rate: +process.env.SLOW }); }
 await page.goto(file);
 await page.waitForFunction(() => window.__dd && window.__dd.st === 'title', null, { timeout: 30000 });
 await page.screenshot({ path: 'test-results/title.png' });
@@ -86,6 +87,8 @@ for (let i = 0; i < levels; i++){
     await page.evaluate(() => { const d = window.__dd; d.G.inv = 99; d.piles.forEach(p => { p.done = true; }); d.G.stats.ok = 9; d.ps = d.W.T.len - 11; });
     await page.waitForFunction(() => window.__dd.st === 'clear' && window.__dd.G.stTime > 1, null, { timeout: 30000 }).catch(() => {});
     const cl = await page.evaluate(() => window.__dd.st);
+    const dbg = await page.evaluate(() => ({ st: window.__dd.st, stTime: window.__dd.G.stTime, t: window.__dd.G.time, ps: window.__dd.ps, len: window.__dd.W.T.len })); await page.waitForTimeout(1500);
+    console.log('     bonus debug:', JSON.stringify(dbg), 'time 1.5 s later', await page.evaluate(() => window.__dd.G.time), 'errors', JSON.stringify(errors));
     await page.evaluate(() => window.__dd.advance()); await page.waitForTimeout(400);
     const end = await page.evaluate(() => ({ st: window.__dd.st, un: window.__dd.G.unlocked, li: window.__dd.W.li }));
     listed = await page.evaluate(() => document.querySelectorAll('#ov [data-lv]').length);

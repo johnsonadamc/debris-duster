@@ -3,7 +3,7 @@
 // score has counted up (PUNCH), and the win card carries one of GAGS under the picture, a different one each win.
 // Made-up and generic: no real insurer names. They stay off the shareable winner picture.
 import { G } from '../state.js';
-export const PUNCH = 'THE STREETS ARE CLEAN.<br>YOUR FINANCES ARE NOT.';
+export const PUNCH = 'P.S. YOUR HOME INSURANCE<br>JUST WENT UP 38%.';
 export const GAGS = [
   'YOUR CLAIM IS UNDER REVIEW. SINCE OCTOBER.',
   'WIND OR WATER? YOUR ADJUSTER WILL DECIDE IN 6 TO 8 MONTHS.',

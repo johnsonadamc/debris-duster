@@ -24,7 +24,7 @@ await page.evaluate(() => { const d = window.__dd; d.G.inv = 99; d.piles.forEach
 await wait(() => window.__dd.st === 'clear' && window.__dd.G.stTime > 2);
 await page.screenshot({ path: `${out}/${tag}0-cleared.png` });
 await page.evaluate(() => window.__dd.advance());
-for (const t of [1.6, 3.4, 5.2, 8.2, 10.4]){
+for (const t of [1.6, 3.4, 5.2, 6.4, 8.2, 10.4]){
   await wait(t => window.__dd.st !== 'finale' || window.__dd.G.stTime >= t, t);
   await page.screenshot({ path: `${out}/${tag}finale-${String(t).replace('.', '_')}s.png` });
 }

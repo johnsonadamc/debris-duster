@@ -31,6 +31,8 @@
 //   hazOk(h)            return false to drop a generated hazard (e.g. a parked truck that would hide a landmark)
 //   treats()            landmark food and drink, [[type, s, x, name?], ...] (name = what the pickup is called when grabbed) (types in entities/treats.js); called after scenery(). ONE item per place, right where the rider passes it
 //   pileBuilt(p)        called after a pile is built: add to it (Jackson St doubles its piles and spills them off the curb)
+//   throwHook(c)        called first on every flag press; return true if the street used the press itself (no flag flies)
+//   stat()              [label, value] for one extra row on the street's cleared card
 //   shadows             sun casts shadows (the level positions W.sun around the rider in tick)
 import twelfthAvenue from './12th-avenue.js';
 import scenicHighway from './scenic-highway.js';

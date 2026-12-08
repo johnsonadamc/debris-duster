@@ -90,6 +90,13 @@ for (let i = 0; i < levels; i++){
       d.W.trucks.forEach(o => { if (o.truck && o.mode !== 'load' && !o.dead){ d.W.LG.remove(o.truck, o.trailer); o.dead = true; } }); return out; });
     if (cars.some(c => / MISSING/.test(c))) failed = true;
     console.log(`${cars.some(c => / MISSING/.test(c)) ? 'FAIL' : 'ok  '} bonus traffic: ${cars.join(', ')}`);
+    // its cameras: outside their blocks the third button does nothing; beside one it throws a bag that covers it for points
+    const bag = await page.evaluate(async () => { const d = window.__dd, L = d.W.level, raf = () => new Promise(f => requestAnimationFrame(f)); if (!L.cams) return null;
+      const c = L.cams()[0], n0 = d.W.flagsOut.length; d.flagPress(2); const stray = d.W.flagsOut.length - n0;
+      d.ps = c.s - 12; d.G.pv = 0; d.G.crawl = 2; for (let n = 0; n < 6; n++) await raf(); const btn = document.querySelectorAll('.fb')[2], shown = !btn.classList.contains('hide') && /BAG/.test(btn.textContent), sc = d.G.score;
+      d.G.cd = 0; d.flagPress(2); for (let n = 0; n < 60 && !c.done; n++) await raf(); d.G.crawl = 0;
+      return { stray, shown, done: c.done, pts: d.G.score - sc, stat: L.stat().join(' ') }; });
+    if (bag){ const ok = !bag.stray && bag.shown && bag.done && bag.pts > 0 && /1 OF/.test(bag.stat); if (!ok) failed = true; console.log(`${ok ? 'ok  ' : 'FAIL'} bonus cameras: BAG button ${bag.shown ? 'shown' : 'missing'} on the camera blocks, bag ${bag.done ? 'covered it' : 'missed'} for +${bag.pts}, card says ${bag.stat}, ${bag.stray} stray flags elsewhere`); }
     // the flow is what is tested from here, so the scenery is hidden: software WebGL on CI draws the oak tunnel at the end at under a frame a second
     await page.evaluate(() => { const d = window.__dd; d.W.LG.visible = false; d.G.inv = 99; d.piles.forEach(p => { p.done = true; }); d.G.stats.ok = 9; d.ps = d.W.T.len - 11; });
     await page.waitForFunction(() => window.__dd.st === 'clear' && window.__dd.G.stTime > 1, null, { timeout: 60000 }).catch(() => {});

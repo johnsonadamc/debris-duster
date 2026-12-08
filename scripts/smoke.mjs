@@ -97,6 +97,13 @@ for (let i = 0; i < levels; i++){
       d.G.cd = 0; d.flagPress(2); for (let n = 0; n < 60 && !c.done; n++) await raf(); d.G.crawl = 0;
       return { stray, shown, done: c.done, pts: d.G.score - sc, stat: L.stat().join(' ') }; });
     if (bag){ const ok = !bag.stray && bag.shown && bag.done && bag.pts > 0 && /1 OF/.test(bag.stat); if (!ok) failed = true; console.log(`${ok ? 'ok  ' : 'FAIL'} bonus cameras: BAG button ${bag.shown ? 'shown' : 'missing'} on the camera blocks, bag ${bag.done ? 'covered it' : 'missed'} for +${bag.pts}, card says ${bag.stat}, ${bag.stray} stray flags elsewhere`); }
+    // its company: the club pulls out when the rider reaches the clubhouse, the train is off the crossing by the time they get there, the cyclists set off
+    const co = await page.evaluate(async () => { const d = window.__dd, L = d.W.level, raf = () => new Promise(f => requestAnimationFrame(f)); if (!L.riders) return null; const r = L.riders();
+      d.piles.forEach(p => { p.done = true; }); d.W.haz.length = 0; d.G.pv = 8; d.ps = r.clubS - 20; for (let n = 0; n < 40 && !r.club.some(b => b.mode === 'ride'); n++) await raf(); const out = r.st.out && r.club.some(b => b.mode === 'ride');
+      d.ps = r.rail - 24; await raf(); await raf(); const tail = r.train.u - 9 * 14.2;
+      d.ps = r.bikes[0].s - 30; for (let n = 0; n < 10 && !r.bikes[0].go; n++) await raf();
+      return { out, tail, bikes: r.bikes.length, go: r.bikes[0].go }; });
+    if (co){ const ok = co.out && co.tail > 6 && co.bikes >= 3 && co.go; if (!ok) failed = true; console.log(`${ok ? 'ok  ' : 'FAIL'} bonus company: club ${co.out ? 'rode out' : 'stayed parked'}, train's last car ${co.tail.toFixed(0)} m past the road with the rider 24 m away, ${co.bikes} cyclists, first one ${co.go ? 'riding' : 'still'}`); }
     // the flow is what is tested from here, so the scenery is hidden: software WebGL on CI draws the oak tunnel at the end at under a frame a second
     await page.evaluate(() => { const d = window.__dd; d.W.LG.visible = false; d.G.inv = 99; d.piles.forEach(p => { p.done = true; }); d.G.stats.ok = 9; d.ps = d.W.T.len - 11; });
     await page.waitForFunction(() => window.__dd.st === 'clear' && window.__dd.G.stTime > 1, null, { timeout: 60000 }).catch(() => {});

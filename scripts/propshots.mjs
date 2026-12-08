@@ -1,7 +1,7 @@
 // Rider's-view shots of the vehicles and road crews on each street (after a build):
 //   node scripts/propshots.mjs [outdir] [levels]
 // Stops a little short of every bucket truck, tree crew, flagger and loading debris truck, plus any extra
-// stops in STOPS (lots full of parked cars). Prints triangles and draw calls per frame like rideshots.mjs.
+// stops in STOPS (lots full of parked cars). BACK=7 stops 7 m short instead of 13. Prints triangles and draw calls per frame like rideshots.mjs.
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -21,7 +21,7 @@ for (const i of levels){
   await page.evaluate(([i, clear]) => { const d = window.__dd; d.G.explore = true; if (clear) d.LEVELS[i].events = []; d.startLevel(i); }, [i, !!process.env.CLEAR]);
   await page.waitForFunction(() => window.__dd.G.stTime > .5); await page.keyboard.press('Enter');
   await page.waitForFunction(() => window.__dd.st === 'play');
-  const list = await page.evaluate(() => window.__dd.W.haz.filter(h => ['truck', 'crew', 'flagger', 'grapple'].includes(h.t)).map(h => [h.t, h.s - (h.t === 'grapple' ? 24 : 13), h.x]));
+  const list = (await page.evaluate(() => window.__dd.W.haz.filter(h => ['truck', 'crew', 'flagger', 'grapple'].includes(h.t)).map(h => [h.t, h.s, h.x]))).map(([t, s, x]) => [t, s - (t === 'grapple' ? 24 : +(process.env.BACK || 13)), x]);
   for (const s of STOPS[levels.indexOf(i)] || []) list.push(['cars', s, 0]);
   for (const [t, s, hx] of list){
     await page.evaluate(([s, hx]) => { const d = window.__dd; d.G.crawl = 2; d.G.pv = 0; d.G.px = hx > 0 ? -d.W.rh / 2 : d.W.rh / 2; d.ps = s; if (d.W.sv) d.W.sv.day = !!+(new URLSearchParams(location.search).get('day') || 0); }, [s, hx]);

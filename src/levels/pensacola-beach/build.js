@@ -99,7 +99,7 @@ export function buildBeach(){
   }
   W.sv = {sAt, miAt, END, stopS, STOPS};                       // test hook: screenshot scripts place the camera by route mile
   if (DMG) damage(S, len, rh);
-  setLift(null); makeSky('#b7d2d8');             // below the horizon is sea haze
+  setLift(null); makeSky('#b7d2d8', { cover:.3, cirrus:.65 });            // below the horizon is sea haze
   flushKit(W.LG); showChunks(-80, 460);
 }
 

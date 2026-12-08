@@ -29,7 +29,7 @@ const TABLE = [
   [107.6, 110, 'oldgas', ''], [107.6, 108.5, '', 'ranchChain'], [108.5, 110, '', 'gasGreen'], [110, 110.7, 'tires', 'gasRed'], [110.7, LAST, 'slabOak', 'tanBlock'],
 ];
 // Canopy by stretch: [from stop, to stop, 0 open sky .. 3 oaks arching over the road]. Trees the zones plant are on top of this.
-const OAKS = [[1, 9, 1], [9, 17, 1], [17, 23, 0], [23, 29, 1], [29, 31, 0], [31, 33, 2], [37, 45, 3], [49, 61, 3], [65, 69, 2], [77, 93, 2], [93, 95, 2], [99.5, 101.8, 3], [104.6, 108, 1], [110.6, 113, 3]];
+const OAKS = [[1, 9, 1], [9, 17, 1], [17, 23, 0], [23, 29, 1], [29, 31, 0], [31, 33, 2], [37, 45, 3], [49, 61, 3], [65, 69, 2], [77, 93, 2], [93, 95, 2], [99.5, 101.8, 3], [104.6, 108, 1]];
 export let XS = [], NOPILE = [];
 
 export function buildJackson(){
@@ -46,7 +46,7 @@ export function buildJackson(){
   // street trees by canopy level
   for (const [k0, k1, lv] of OAKS) for (const sd of [-1, 1]){
     if (!lv) continue; const a = sAt(k0), b = Math.min(len + 40, k1 > LAST ? len + 40 : sAt(k1));
-    for (let s = a + rr(1, 6); s < b; s += lv === 3 ? rr(8, 11) : lv === 2 ? rr(13, 19) : rr(20, 30)){
+    for (let s = a + rr(1, 6); s < b; s += lv === 3 ? rr(12, 16) : lv === 2 ? rr(13, 19) : rr(20, 30)){
       if (inX(XS, s, 4) || Math.abs(s - rail) < 12) continue;
       if (lv === 3) liveOak(s, sd * rr(E.walk0 + .5, E.walk1 + 2.5), rr(1.2, 1.6), rr(.8, 1.1), DMG * .6);
       else if (rng() < .7) liveOak(s, sd * rr(E.walk1 + 2, E.walk1 + 6), rr(1, 1.4), rr(.3, .8), DMG * .7); else sabal(s, sd * rr(E.walk1 + 1, E.walk1 + 4), DMG);
@@ -69,7 +69,7 @@ function endCap(len, rh, E){
   fr(len, 0);
   P('box', '#55575d', 0, -.005, -70, rh * 2, .01, 140); for (const k of [-.14, .14]) P('box', '#cfa838', k, .01, -70, .1, .01, 140);
   for (const sd of [-1, 1]){ P('box', '#b3b1a8', sd * (rh + .1), .07, -70, .2, .14, 140); P('box', '#7f9a4f', sd * (rh + 40), .03, -70, 80, .04, 140); }
-  for (let z = -6; z > -130; z -= rr(7, 10)) for (const sd of [-1, 1]){ withOffset(sd * rr(E.walk0 + .5, E.walk1 + 3), z, () => liveOak(len, sd * .01, rr(1.2, 1.6), rr(.8, 1.1), DMG * .5)); withOffset(sd * rr(46, 60), z, () => backdrop(len, 0)); }
+  for (let z = -6; z > -100; z -= rr(12, 16)) for (const sd of [-1, 1]){ withOffset(sd * rr(E.walk0 + .5, E.walk1 + 3), z, () => liveOak(len, sd * .01, rr(1.2, 1.6), rr(.8, 1.1), DMG * .5)); withOffset(sd * rr(46, 60), z, () => backdrop(len, 0)); }
 }
 
 // A big oak the storm put on its side, since cut back from the road: the root plate still standing, the trunk

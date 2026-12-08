@@ -84,12 +84,11 @@ for (let i = 0; i < levels; i++){
     await page.waitForFunction(b => window.__dd.ps > b + 4 || window.__dd.st !== 'play', before, { timeout: 20000, polling: 250 }).catch(() => {});
     const mid = await page.evaluate(() => ({ ps: window.__dd.ps, st: window.__dd.st, name: window.__dd.W.level.name, piles: window.__dd.piles.length, song: window.__dd.music && window.__dd.W.li }));
     await page.screenshot({ path: `test-results/level-${i}.png` });
-    await page.evaluate(() => { const d = window.__dd; d.G.inv = 99; d.piles.forEach(p => { p.done = true; }); d.G.stats.ok = 9; d.ps = d.W.T.len - 11; });
-    await page.waitForFunction(() => window.__dd.st === 'clear' && window.__dd.G.stTime > 1, null, { timeout: 30000 }).catch(() => {});
+    // the flow is what is tested from here, so the scenery is hidden: software WebGL on CI draws the oak tunnel at the end at under a frame a second
+    await page.evaluate(() => { const d = window.__dd; d.W.LG.visible = false; d.G.inv = 99; d.piles.forEach(p => { p.done = true; }); d.G.stats.ok = 9; d.ps = d.W.T.len - 11; });
+    await page.waitForFunction(() => window.__dd.st === 'clear' && window.__dd.G.stTime > 1, null, { timeout: 60000 }).catch(() => {});
     const cl = await page.evaluate(() => window.__dd.st);
-    const dbg = await page.evaluate(() => ({ st: window.__dd.st, stTime: window.__dd.G.stTime, t: window.__dd.G.time, ps: window.__dd.ps, len: window.__dd.W.T.len })); await page.waitForTimeout(1500);
-    console.log('     bonus debug:', JSON.stringify(dbg), 'time 1.5 s later', await page.evaluate(() => window.__dd.G.time), 'errors', JSON.stringify(errors));
-    await page.evaluate(() => window.__dd.advance()); await page.waitForTimeout(400);
+    await page.evaluate(() => { window.__dd.advance(); window.__dd.W.LG.visible = true; }); await page.waitForTimeout(400);
     const end = await page.evaluate(() => ({ st: window.__dd.st, un: window.__dd.G.unlocked, li: window.__dd.W.li }));
     listed = await page.evaluate(() => document.querySelectorAll('#ov [data-lv]').length);
     const ok = listed === n && mid.st === 'play' && mid.ps > before + 3 && mid.piles > 0 && cl === 'clear' && end.st === 'title' && end.un === un0 && end.li === 0;

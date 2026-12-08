@@ -8,7 +8,7 @@ import { W } from '../../state.js';
 import { FR } from '../../render/batch.js';
 import { frame, at, tp, tf, tr } from '../../world/track.js';
 import { carGeo, busGeo, utilTruckGeo, CAR_KINDS, paintMat } from '../../world/models.js';
-import { roadCanvas, asphCanvas, sandCanvas, grassCanvas, walkCanvas, leafCanvas, barkCanvas, litterCanvas, driftCanvas } from './surfaces.js';
+import { roadCanvas, asphCanvas, sandCanvas, grassCanvas, walkCanvas, leafCanvas, barkCanvas, litterCanvas, driftCanvas, sprayCanvas, mossCanvas } from './surfaces.js';
 
 export const CH = 80;                         // chunk length along the track (m)
 // Side profile [length, height] pairs (nose at +length) extruded across the width: car bodies and their glass.
@@ -56,6 +56,34 @@ function plumeFrond(){
   }
   return leafGeo(t);
 }
+// A canopy cluster for the live oaks: leaf-spray cards (alpha cutouts, see sprayCanvas) set around a ball, some lying
+// on its surface and some standing out from it, so the outline is ragged and sky and limbs show through the gaps.
+// Normals point out from the middle, so the cluster is lit as one rounded mass; each card is two-faced by doubling
+// its triangles (a double-sided material would flip those normals on the back). 15 cards, 60 triangles.
+function sprayGeo(){
+  let q = 191; const r = () => (q = (q * 16807) % 2147483647) / 2147483647;
+  const pos = [], uv = [], nor = [], col = [], d = new THREE.Vector3(), u = new THREE.Vector3(), v = new THREE.Vector3(), c = new THREE.Vector3(), p = new THREE.Vector3(), UPV = new THREE.Vector3(0, 1, 0);
+  for (let i = 0; i < 15; i++){
+    const a = (i + r()) / 15 * 6.2832 * 2.4, y = i < 3 ? .75 + r() * .2 : -.5 + r() * 1.2; d.set(Math.cos(a) * Math.sqrt(Math.max(0, 1 - y * y)), y, Math.sin(a) * Math.sqrt(Math.max(0, 1 - y * y))).normalize();
+    c.copy(d).multiplyScalar(.42 + r() * .22); const hs = .58 + r() * .18;
+    u.crossVectors(d, UPV); if (u.lengthSq() < .01) u.set(1, 0, 0); u.normalize(); v.crossVectors(u, d);
+    if (i % 2){ v.copy(d); u.applyAxisAngle(d, r() * 3).normalize(); }                    // standing out from the ball
+    else { const sp = r() * 6.2832, uu = u.clone().multiplyScalar(Math.cos(sp)).addScaledVector(v, Math.sin(sp)); v.crossVectors(d, uu).addScaledVector(d, (r() - .5) * .7).normalize(); u.copy(uu); }   // lying on it, tilted
+    const quad = [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]];
+    for (const order of [quad, [quad[0], quad[2], quad[1], quad[3], quad[5], quad[4]]]) for (const [su, sv] of order){
+      p.copy(c).addScaledVector(u, su * hs).addScaledVector(v, sv * hs); pos.push(p.x, p.y, p.z); uv.push(su * .5 + .5, sv * .5 + .5);
+      const n = p.clone().normalize(); nor.push(n.x, n.y * .8 + .25, n.z);
+      const t = Math.min(1, Math.max(0, n.y * .5 + .55)), sh = (.62 + .7 * t) * (.8 + .3 * Math.min(1, p.length())); col.push(sh * (.92 + .14 * t), sh, sh * (1.04 - .2 * t));
+    }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.normalizeNormals(); return g;
+}
+// Spanish moss: two crossed cards, 1 tall, hanging from y = +.5.
+function mossGeo(){
+  const gs = [0, Math.PI / 2].flatMap(a => [0, Math.PI].map(b => new THREE.PlaneGeometry(1, 1).rotateY(a + b)));
+  return mergeGeometries(gs);
+}
 const SHAPES = {
   // vehicles, nose toward -z, wheels on y = 0
   bus: busGeo(),
@@ -69,6 +97,7 @@ const SHAPES = {
   ico: new THREE.IcosahedronGeometry(1, 0),
   blob: lumpy(1),                                          // canopy clumps
   trunk: trunkGeo(.62, 7, 1), bough: trunkGeo(.95, 5, 1),       // tree trunks and limbs, with bark
+  spray: sprayGeo(), moss: mossGeo(),                      // live oak canopy cluster, Spanish moss
   frond: fanFrond(), plume: plumeFrond(),                  // palm leaves
   litter: new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2),   // leaves or sand lying on pavement (soft-edged, see flushKit)
   drift: new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2),
@@ -206,6 +235,9 @@ export function buildKitTextures(){
   // plants: leaf flecks over the per-vertex shading of a canopy clump, bark on trunks and limbs
   const leaf = ctex(leafCanvas(64, 64), 2); leaf.repeat.set(3, 2);
   GEOMAT.blob = new THREE.MeshLambertMaterial({map:leaf, vertexColors:true});
+  // cut-out foliage: alpha test, smoothed by the render target's multisampling; shadows are cut out the same way
+  GEOMAT.spray = new THREE.MeshLambertMaterial({map:ctex(sprayCanvas(128, 128), 4), vertexColors:true, alphaTest:.4, alphaToCoverage:true});
+  GEOMAT.moss = new THREE.MeshLambertMaterial({map:ctex(mossCanvas(32, 128), 4), alphaTest:.4, alphaToCoverage:true});
   GEOMAT.frond = GEOMAT.plume = new THREE.MeshLambertMaterial({vertexColors:true, flatShading:true, side:THREE.DoubleSide});
   GEOMAT.trunk = GEOMAT.bough = new THREE.MeshLambertMaterial({map:ctex(barkCanvas(32, 64), 2)});
   // leaves and sand lying on pavement: blended, never written to depth, so overlapping patches cannot flicker

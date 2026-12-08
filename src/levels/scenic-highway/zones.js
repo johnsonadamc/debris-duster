@@ -24,7 +24,7 @@ export function slash(s, x, dmg = C.dmg){
   fr(s, x, 0, rng() * 6); const h = rr(8.5, 13.5), lx = rr(-.6, .6), lz = rr(-.6, .6);
   if (dmg && rng() < .22){ const k = rr(.3, .55); seg('#6a5040', 0, 0, 0, lx * k, h * k, lz * k, .24, .2, 'cyl5'); P('cone', '#d8c49a', lx * k, h * k + .25, lz * k, .2, .6, .2); const a = rng() * 6.28, L = h * (1 - k); seg('#6a5040', Math.cos(a) * 1.2, .3, Math.sin(a) * 1.2, Math.cos(a) * (L + 1.2), .5, Math.sin(a) * (L + 1.2), .2, .12, 'cyl5'); P('blob', '#5a6238', Math.cos(a) * (L + .5), .9, Math.sin(a) * (L + .5), 2, .9, 2); return; }
   seg('#6a5040', 0, 0, 0, lx, h, lz, .17, .1, 'trunk');
-  for (let i = 0; i < 5; i++){ const a = rng() * 6.28, r = rr(.6, 2.2), y = h + rr(-3.2, .6); if (i > 1) seg('#5a4436', lx * y / h, y - .6, lz * y / h, lx + Math.cos(a) * r, y, lz + Math.sin(a) * r, .07, .04); P('blob', pickA(PINE), lx + Math.cos(a) * r, y + .3, lz + Math.sin(a) * r, rr(1.3, 2.1), rr(.6, .9), rr(1.3, 2.1), 0, rng() * 3, 0); }
+  for (let i = 0; i < 5; i++){ const a = rng() * 6.28, r = rr(.6, 2.2), y = h + rr(-3.2, .6); if (i > 1) seg('#5a4436', lx * y / h, y - .6, lz * y / h, lx + Math.cos(a) * r, y, lz + Math.sin(a) * r, .07, .04); P('spray', pickA(PINE), lx + Math.cos(a) * r, y + .3, lz + Math.sin(a) * r, rr(1.3, 2.1), rr(.6, .9), rr(1.3, 2.1), 0, rng() * 3, 0); }
 }
 // Dead snag (the airport clear zone is full of them).
 export function snag(s, x){ fr(s, x, 0, rng() * 6); const h = rr(5, 10); seg('#8a8478', 0, 0, 0, rr(-.4, .4), h, rr(-.4, .4), .16, .05); for (let i = 0; i < 3; i++){ const y = h * rr(.45, .85), a = rng() * 6.28; seg('#8a8478', 0, y, 0, Math.cos(a) * rr(.8, 1.6), y + rr(.4, 1.2), Math.sin(a) * rr(.8, 1.6), .06, .02); } }
@@ -37,7 +37,7 @@ export function datePalm(s, x){
   for (let i = 0; i < 14; i++){ const a = i / 14 * 6.283, d = i % 2 ? rr(.2, .5) : rr(-.3, .1), dead = rng() < .25; P('plume', dead ? '#a08a54' : pickA(['#4d6e3a', '#587a40', '#46663a']), Math.cos(a) * 1.9, h + .7 - d * 1.3, Math.sin(a) * 1.9, .8, 3.8, .3, Math.PI / 2 + d, Math.PI / 2 - a, 0); }
 }
 // A tree in fall color (photos 48, 76).
-export function fallTree(s, x){ fr(s, x, 0, rng() * 6); const h = rr(5, 8); seg('#5a4a3e', 0, 0, 0, rr(-.3, .3), h * .6, rr(-.3, .3), .18, .1); for (let i = 0; i < 4; i++) P('blob', pickA(['#b8623a', '#c8823a', '#a8482e', '#8a7a3a', '#c89a48']), rr(-1.4, 1.4), h * .6 + rr(0, 2.4), rr(-1.4, 1.4), rr(1.3, 2), rr(1, 1.5), rr(1.3, 2), 0, rng() * 3, 0); }
+export function fallTree(s, x){ fr(s, x, 0, rng() * 6); const h = rr(5, 8); seg('#5a4a3e', 0, 0, 0, rr(-.3, .3), h * .6, rr(-.3, .3), .18, .1); for (let i = 0; i < 4; i++) P('spray', pickA(['#b8623a', '#c8823a', '#a8482e', '#8a7a3a', '#c89a48']), rr(-1.4, 1.4), h * .6 + rr(0, 2.4), rr(-1.4, 1.4), rr(1.3, 2), rr(1, 1.5), rr(1.3, 2), 0, rng() * 3, 0); }
 // Vine-covered scrub mound (the bluff edge is walls of this).
 export function scrub(s, x, k = 1){ fr(s, x, 0, rng() * 6); const n = 2 + (rng() * 3 | 0); for (let i = 0; i < n; i++){ const r = rr(1.2, 2.4) * k; P('blob', pickA(['#4a6a30', '#587a36', '#3f5c2c', '#62803a', '#6e8a40']), rr(-1.5, 1.5) * k, r * .55, rr(-1.5, 1.5) * k, r, r * rr(.6, .95), r, 0, rng() * 3, 0); } }
 

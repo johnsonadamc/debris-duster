@@ -77,7 +77,7 @@ export function finishLevel(){
   const time = G.lt, par = parTime(), tbonus = G.explore || G.run.explored ? 0 : Math.max(0, Math.round(par - time)) * TIME_BONUS;
   G.run.time = (G.run.time || 0) + time;
   G.score += bonus + tbonus; G.report = {acc, bonus, time, par, tbonus, grade:acc >= 95 ? 'A+' : acc >= 90 ? 'A' : acc >= 80 ? 'B' : acc >= 70 ? 'C' : acc >= 60 ? 'D' : 'F'};
-  if (W.li + 2 > G.unlocked){ G.unlocked = W.li + 2; try { localStorage.setItem('dd3_unlock', G.unlocked); } catch (e) {} }   // opens the next street in the picker
+  if (!W.level.bonus && W.li + 2 > G.unlocked){ G.unlocked = W.li + 2; try { localStorage.setItem('dd3_unlock', G.unlocked); } catch (e) {} }   // opens the next street in the picker
   G.run.streets.push({name:W.level.name, grade:G.report.grade, acc, time, ok:stats.ok});
   saveHi(); setSt('clear'); jingle([523, 659, 784, 659, 784, 1047], .1);
 }
@@ -86,6 +86,7 @@ export function advance(){
   au(); const st = G.st; if (G.stTime < .4 || st === 'boot') return;
   if (st === 'title') startGame();
   else if (st === 'intro' || st === 'paused') setSt('play');
+  else if (st === 'clear' && W.level.bonus){ buildLevel(0); setButtons(); G.ps = 4; G.px = 0; G.ph = 0; snapCam(); setSt('title'); }   // a bonus street is its own short run: back to the title
   else if (st === 'clear'){ if (W.li + 1 < LEVELS.length){ G.tires = Math.min(3, G.tires + 1); startLevel(W.li + 1); } else startFinale(); }   // the last street: the finale plays, then the win card
   else if (st === 'finale'){ if (G.stTime >= SKIP) setSt('win'); }
   else if (st === 'over' || st === 'win'){ endFinale(); buildLevel(0); setButtons(); G.ps = 4; G.px = 0; G.ph = 0; snapCam(); setSt('title'); }

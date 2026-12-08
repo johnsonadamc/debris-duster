@@ -6,12 +6,14 @@ import { W, G } from './state.js';
 import twelfth from './assets/music/12th-avenue.mp3?url';
 import scenic from './assets/music/scenic-highway.mp3?url';
 import beach from './assets/music/pensacola-beach.mp3?url';
+import jackson from './assets/music/jackson-street.mp3?url';
 
 // bars * 240 / bpm = seconds per pass. Each file runs one bar longer than that: the extra bar is the cross-fade.
 export const SONGS = [
   { name: 'Haze Loop', url: twelfth, bpm: 80, bars: 32 },         // 12th Ave (and the title screen, so it carries into street 1)
   { name: 'Smoky Circuit', url: scenic, bpm: 78, bars: 30 },      // Scenic Hwy
   { name: 'Salted Static', url: beach, bpm: 92, bars: 36 },       // Pensacola Beach
+  { name: 'Behind the Beat', url: jackson, bpm: 68.48, bars: 39 }, // Jackson St, the bonus street: Adam's own track (made with Suno). He asked for the whole song, then the loop: 39 bars and the cross-fade bar are all 2:20 of it
 ];
 const VOL = .2;        // the tracks are mastered loud; this keeps them under the effects
 export const songFor = (st, li) => st === 'title' || st === 'boot' ? SONGS[0] : SONGS[li % SONGS.length];

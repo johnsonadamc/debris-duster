@@ -19,6 +19,7 @@ page.on('pageerror', e => errors.push(e.message));
 page.on('console', m => { if (m.type() === 'error' && !/fonts\.(googleapis|gstatic)/.test(m.text())) errors.push(m.text()); });
 // Google Fonts may be unreachable in sandboxes; serve an empty stylesheet so the font fallback kicks in quietly.
 await page.route(/fonts\.(googleapis|gstatic)/, r => r.fulfill({ body: '', contentType: 'text/css' }));
+if (process.env.SLOW){ const c = await page.context().newCDPSession(page); await c.send('Emulation.setCPUThrottlingRate', { rate: +process.env.SLOW }); }
 await page.goto(file);
 await page.waitForFunction(() => window.__dd && window.__dd.st === 'title', null, { timeout: 30000 });
 await page.screenshot({ path: 'test-results/title.png' });
@@ -27,7 +28,7 @@ let failed = false;
 // Flag rules: every pile a street can spawn needs its correct flag on that street (or is 'mixed'),
 // and land() must score the right flag as right and every other flag (or any flag on a mixed pile) as wrong.
 const rules = await page.evaluate(() => {
-  const { LEVELS, PILES, G, W, land } = window.__dd, bad = [];
+  const { ALL: LEVELS, PILES, G, W, land } = window.__dd, bad = [];
   LEVELS.forEach((L, i) => { for (const t of [...Object.keys(L.piles), ...(L.parkPiles || []).flat()]){ const k = PILES[t]; if (!k) bad.push(`${L.name}: unknown pile ${t}`); else if (k.f >= 0 && !L.flags.includes(k.f)) bad.push(`${L.name}: ${t} needs flag ${k.f}, street has ${L.flags}`); } });
   const saved = { score:G.score, combo:G.combo, stats:G.stats, diamond:G.diamond, ev:G.ev };
   for (const dia of [0, 6]) for (const t in PILES) for (const c of [0, 1, 2]){
@@ -71,10 +72,34 @@ for (let i = 0; i < levels; i++){
   if (!ok) failed = true;
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${after.name}: state ${st} -> ${after.st}, moved ${(after.ps - before).toFixed(1)} m, ${after.piles} piles, ${food.n} pickups (${food.got} of ${food.want} placed by a landmark)`);
 }
+// Bonus street (Jackson St): not in the picker on the public page, rides, clears back to the title, opens nothing.
+{
+  let listed = -1; const n = await page.evaluate(() => window.__dd.LEVELS.length);
+  for (let i = n; i < await page.evaluate(() => window.__dd.ALL.length); i++){
+    const un0 = await page.evaluate(i => { const d = window.__dd; d.G.explore = false; d.G.run = {from:i, streets:[]}; d.startLevel(i); return d.G.unlocked; }, i);
+    await page.waitForFunction(() => window.__dd.st === 'intro' && window.__dd.G.stTime > .5, null, { timeout: 60000 });
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => window.__dd.st === 'play', null, { timeout: 5000 }).catch(() => {});
+    const before = await page.evaluate(() => window.__dd.ps);
+    await page.waitForFunction(b => window.__dd.ps > b + 4 || window.__dd.st !== 'play', before, { timeout: 20000, polling: 250 }).catch(() => {});
+    const mid = await page.evaluate(() => ({ ps: window.__dd.ps, st: window.__dd.st, name: window.__dd.W.level.name, piles: window.__dd.piles.length, song: window.__dd.music && window.__dd.W.li }));
+    await page.screenshot({ path: `test-results/level-${i}.png` });
+    // the flow is what is tested from here, so the scenery is hidden: software WebGL on CI draws the oak tunnel at the end at under a frame a second
+    await page.evaluate(() => { const d = window.__dd; d.W.LG.visible = false; d.G.inv = 99; d.piles.forEach(p => { p.done = true; }); d.G.stats.ok = 9; d.ps = d.W.T.len - 11; });
+    await page.waitForFunction(() => window.__dd.st === 'clear' && window.__dd.G.stTime > 1, null, { timeout: 60000 }).catch(() => {});
+    const cl = await page.evaluate(() => window.__dd.st);
+    await page.evaluate(() => { window.__dd.advance(); window.__dd.W.LG.visible = true; }); await page.waitForTimeout(400);
+    const end = await page.evaluate(() => ({ st: window.__dd.st, un: window.__dd.G.unlocked, li: window.__dd.W.li }));
+    listed = await page.evaluate(() => document.querySelectorAll('#ov [data-lv]').length);
+    const ok = listed === n && mid.st === 'play' && mid.ps > before + 3 && mid.piles > 0 && cl === 'clear' && end.st === 'title' && end.un === un0 && end.li === 0;
+    if (!ok) failed = true;
+    console.log(`${ok ? 'ok  ' : 'FAIL'} bonus ${mid.name}: hidden from the public picker (${listed} listed), moved ${(mid.ps - before).toFixed(1)} m, ${mid.piles} piles, cleared ${cl} -> ${end.st}, unlocked ${un0} -> ${end.un}`);
+  }
+}
 // Score sharing: finish the last street for real, then check the buttons, the text, the picture and COPY.
 {
   await page.evaluate(() => { const d = window.__dd; d.G.explore = false; d.G.run = {from:0, streets:[]}; d.startLevel(d.LEVELS.length - 1); });
-  await page.waitForFunction(() => window.__dd.st === 'intro' && window.__dd.G.stTime > .5, null, { timeout: 20000 });
+  await page.waitForFunction(() => window.__dd.st === 'intro' && window.__dd.G.stTime > .5, null, { timeout: 60000 });
   await page.keyboard.press('Enter');
   await page.evaluate(() => { const d = window.__dd; d.G.inv = 99; d.piles.forEach(p => { p.done = true; }); d.G.stats.ok = 9; d.G.stats.miss = 1; d.ps = d.W.T.len - 11; });   // skipped piles would end the shift on complaints
   await page.waitForFunction(() => window.__dd.st === 'clear', null, { timeout: 30000 });

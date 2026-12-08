@@ -19,7 +19,7 @@ await page.route(/fonts\.(googleapis|gstatic)/, r => r.fulfill({ body: '', conte
 await page.goto('file://' + resolve('dist/index.html') + '?unlock=all');
 await page.waitForFunction(() => window.__dd && window.__dd.st === 'title');
 for (const i of levels){
-  await page.evaluate(([i, clear]) => { const d = window.__dd; d.G.explore = true; if (clear) d.LEVELS[i].events = []; d.startLevel(i); }, [i, !!process.env.CLEAR]);
+  await page.evaluate(([i, clear]) => { const d = window.__dd; d.G.explore = true; if (clear) d.ALL[i].events = []; d.startLevel(i); }, [i, !!process.env.CLEAR]);
   await page.waitForFunction(() => window.__dd.G.stTime > .5); await page.keyboard.press('Enter');
   await page.waitForFunction(() => window.__dd.st === 'play');
   const len = await page.evaluate(() => window.__dd.W.T.len);

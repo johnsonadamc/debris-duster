@@ -2,7 +2,7 @@
 //   {t:'claw', at:.3}    claw truck pulls in right behind you (game/trucks.js): flag the next 4 piles right within 25 s
 //                        for +500. Either way it then passes you on the left, so keep right.
 //   {t:'squall', at:.5}  a rain band: fog closes in, rain, everything slows a little for ~14 s
-// The flagger (STOP / SLOW paddle) is a road hazard instead: see world/level.js and game/update.js.
+// The flagger (SLOW paddle) is roadside scenery placed with the hazards: see world/level.js and game/update.js.
 import * as THREE from 'three';
 import { W, G } from '../state.js';
 import { scene } from '../render/renderer.js';

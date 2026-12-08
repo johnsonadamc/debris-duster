@@ -167,6 +167,24 @@ for (let i = 0; i < levels; i++){
   const ok = r0 && r.rep && r.score > r0.score && !r.bad && !r.tg; if (!ok) failed = true;
   console.log(`${ok ? 'ok  ' : 'FAIL'} downed line: red flag reported it ${r.rep}, score ${r0 && r0.score} -> ${r.score}`);
 }
+// Flaggers are scenery: riding straight past every one (phones cannot brake) costs no tire, and the paddle never reads STOP.
+for (let lv = 0; lv < levels; lv++){
+  if (!(await page.evaluate(i => !!window.__dd.LEVELS[i].haz.flagger, lv))) continue;
+  await page.evaluate(i => window.__dd.startLevel(i), lv);
+  await page.waitForFunction(() => window.__dd.st === 'intro' && window.__dd.G.stTime > .5, null, { timeout: 60000 });
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => window.__dd.st === 'play', null, { timeout: 5000 }).catch(() => {});
+  const list = await page.evaluate(() => window.__dd.W.haz.filter(h => h.t === 'flagger').map(h => h.s));
+  let hits = 0, stops = 0;
+  for (const s of list){
+    const t0 = await page.evaluate(s => { const d = window.__dd; d.G.explore = false; d.G.inv = 0; d.G.tires = 3; d.G.px = 0; d.G.ph = 0; d.ps = s - 2; return d.G.tires; }, s);
+    await page.waitForFunction(s => window.__dd.ps > s + 1.5 || window.__dd.st !== 'play', s, { timeout: 20000 }).catch(() => {});
+    const r = await page.evaluate(s => { const d = window.__dd, h = d.W.haz.find(z => z.t === 'flagger' && z.s === s); return { tires: d.G.tires, stop: h.mesh.userData.stop.visible }; }, s);
+    if (r.tires < t0) hits++; if (r.stop) stops++;
+  }
+  const name = await page.evaluate(() => window.__dd.W.level.name), ok = !hits && !stops; if (!ok) failed = true;
+  console.log(`${ok ? 'ok  ' : 'FAIL'} flaggers on ${name}: rode past ${list.length}, ${hits} cost a tire, ${stops} showed STOP`);
+}
 await browser.close();
 if (errors.length){ failed = true; console.log('Page errors:\n  ' + errors.join('\n  ')); }
 console.log(failed ? 'SMOKE FAILED' : 'SMOKE PASSED (screenshots in test-results/)');

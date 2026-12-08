@@ -1,7 +1,8 @@
 // Chase camera, bike placement, target marker/label, jets flyover, and the two-pass render (scene > low-res rt > CRT).
 import * as THREE from 'three';
 import { W, G } from '../state.js';
-import { renderer, scene, cam } from './renderer.js';
+import { renderer, scene, cam, screenEl } from './renderer.js';
+let goneWas = 0;
 import { rt, post, postScene, postCam } from './crt.js';
 import { at, tp, tf, tr, yawOf, worldAt } from '../world/track.js';
 import { target } from '../game/flow.js';
@@ -76,5 +77,7 @@ export function render(dt){
   tickPlacards(tg);
   tickJets(dt);
   post.uniforms.uTime.value = time; post.uniforms.uFlash.value = G.flash;
+  // W.gone (0 to 1): a street's picture dissolving (Jackson St's ending). The top bar, pops and banner fade with it (--gone in styles.css).
+  const gone = W.gone || 0; post.uniforms.uGone.value = gone; if (gone !== goneWas){ goneWas = gone; screenEl.style.setProperty('--gone', gone.toFixed(3)); }
   renderer.info.reset(); renderer.setRenderTarget(rt); renderer.render(scene, cam); renderer.setRenderTarget(null); renderer.render(postScene, postCam);
 }

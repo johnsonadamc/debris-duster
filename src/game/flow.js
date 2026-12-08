@@ -82,7 +82,7 @@ export function finishLevel(){
   G.score += bonus + tbonus; G.report = {acc, bonus, time, par, tbonus, grade:acc >= 95 ? 'A+' : acc >= 90 ? 'A' : acc >= 80 ? 'B' : acc >= 70 ? 'C' : acc >= 60 ? 'D' : 'F'};
   if (!W.level.bonus && W.li + 2 > G.unlocked){ G.unlocked = W.li + 2; try { localStorage.setItem('dd3_unlock', G.unlocked); } catch (e) {} }   // opens the next street in the picker
   G.run.streets.push({name:W.level.name, grade:G.report.grade, acc, time, ok:stats.ok});
-  saveHi(); setSt('clear'); jingle([523, 659, 784, 659, 784, 1047], .1);
+  saveHi(); setSt('clear'); if (!(W.gone >= 1)) jingle([523, 659, 784, 659, 784, 1047], .1);   // a street that faded out ends quietly
 }
 // Tap / Enter / any flag outside of play: move to the next screen.
 export function advance(){

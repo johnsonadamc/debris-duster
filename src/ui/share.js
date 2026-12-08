@@ -48,7 +48,7 @@ export function scoreCard(){
   g.fillStyle = '#0b0e1c'; g.fillRect(0, 0, S, S);
   // a fresh frame of the street behind the card (WebGL canvases can only be copied right after a render)
   const H = 600;
-  try { render(0); const k = Math.max(S / canvas.width, H / canvas.height), w = canvas.width * k, h = canvas.height * k; g.save(); g.beginPath(); g.rect(0, 0, S, H); g.clip(); g.drawImage(canvas, (S - w) / 2, (H - h) / 2, w, h); g.restore(); } catch (e) {}
+  try { const gone = W.gone; W.gone = 0; render(0); W.gone = gone; const k = Math.max(S / canvas.width, H / canvas.height), w = canvas.width * k, h = canvas.height * k; g.save(); g.beginPath(); g.rect(0, 0, S, H); g.clip(); g.drawImage(canvas, (S - w) / 2, (H - h) / 2, w, h); g.restore(); } catch (e) {}
   let gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#0b0e1ce0'); gr.addColorStop(.38, '#0b0e1c30'); gr.addColorStop(.75, '#0b0e1c00'); gr.addColorStop(1, '#0b0e1cff'); g.fillStyle = gr; g.fillRect(0, 0, S, H);
   line(g, 'PENSACOLA PICKUP', S / 2, 92, 62, Y, 980, '#b34a00');
   line(g, `AFTER HURRICANE ${STORM_NAME}`, S / 2, 160, 22, '#f4efe0');

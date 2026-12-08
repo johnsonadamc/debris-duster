@@ -108,12 +108,18 @@ for (let i = 0; i < levels; i++){
       d.ps = r.bikes[0].s - 30; for (let n = 0; n < 10 && !r.bikes[0].go; n++) await raf();
       return { out, tail, bikes: r.bikes.length, go: r.bikes[0].go }; });
     if (co){ const ok = co.out && co.tail > 6 && co.bikes >= 3 && co.go; if (!ok) failed = true; console.log(`${ok ? 'ok  ' : 'FAIL'} bonus company: club ${co.out ? 'rode out' : 'stayed parked'}, train's last car ${co.tail.toFixed(0)} m past the road with the rider 24 m away, ${co.bikes} cyclists, first one ${co.go ? 'riding' : 'still'}`); }
+    // its ending: from New Warrington Rd the picture loses its pixels (W.gone), nothing in that stretch can be missed or hit, and it is over before the built end
+    const fd = await page.evaluate(async () => { const d = window.__dd, L = d.W.level, raf = () => new Promise(f => requestAnimationFrame(f)); if (!L.fade) return null; const f = L.fade();
+      d.G.inv = 99; d.piles.forEach(p => { if (p.s < f.s0) p.done = true; }); d.ps = f.s0 + .5 * (f.s1 - f.s0); for (let n = 0; n < 3; n++) await raf();
+      return { mid: d.W.gone, haz: d.W.haz.filter(h => h.s > f.s0).length, open: d.piles.filter(p => p.s > f.s0 && !p.done).length, short: Math.round(d.W.T.len - f.s1) }; });
+    if (fd){ const ok = fd.mid > .2 && fd.mid < .7 && !fd.haz && !fd.open && fd.short > 30; if (!ok) failed = true; console.log(`${ok ? 'ok  ' : 'FAIL'} bonus fade-out: ${Math.round(fd.mid * 100)}% of the picture gone halfway through, ${fd.haz} hazards and ${fd.open} piles to flag in that stretch, over ${fd.short} m before the built end`); }
     // the flow is what is tested from here, so the scenery is hidden: software WebGL on CI draws the oak tunnel at the end at under a frame a second
     await page.evaluate(() => { const d = window.__dd; d.W.LG.visible = false; d.G.inv = 99; d.piles.forEach(p => { p.done = true; }); d.G.stats.ok = 9; d.ps = d.W.T.len - 11; });
     await page.waitForFunction(() => window.__dd.st === 'clear' && window.__dd.G.stTime > 1, null, { timeout: 60000 }).catch(() => {});
-    const cl = await page.evaluate(() => window.__dd.st);
+    const cl = await page.evaluate(() => window.__dd.st), goneAt = await page.evaluate(() => window.__dd.W.gone);
     await page.evaluate(() => { window.__dd.advance(); window.__dd.W.LG.visible = true; }); await page.waitForTimeout(400);
-    const end = await page.evaluate(() => ({ st: window.__dd.st, un: window.__dd.G.unlocked, li: window.__dd.W.li }));
+    const end = await page.evaluate(() => ({ st: window.__dd.st, un: window.__dd.G.unlocked, li: window.__dd.W.li, gone: window.__dd.W.gone }));
+    if (fd && !(goneAt === 1 && end.gone === 0)){ failed = true; console.log(`FAIL bonus fade-out: picture ${goneAt} gone on the cleared card (want 1), ${end.gone} back on the title (want 0)`); }
     listed = await page.evaluate(() => document.querySelectorAll('#ov [data-lv]').length);
     const ok = listed === n && mid.st === 'play' && mid.ps > before + 3 && mid.piles > 0 && cl === 'clear' && end.st === 'title' && end.un === un0 && end.li === 0;
     if (!ok) failed = true;

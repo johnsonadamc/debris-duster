@@ -125,3 +125,26 @@ export function driftCanvas(w, h){
     p[0] = p[1] = k; p[2] = k * .97; p[3] = sstep(.92, .5, d) * (d > .62 ? (R() < 1.7 - d * 1.6 ? 1 : 0) : 1);
   });
 }
+// A spray of live oak leaves for one card of a canopy cluster: hundreds of small leaves, thick in the middle and
+// breaking up into single leaves and bare twigs toward a ragged edge, on a clear ground (cut out by alpha).
+export function sprayCanvas(w, h){
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), R = rnd(81);
+  g.strokeStyle = 'rgb(96,88,70)'; g.lineWidth = 1.4;
+  for (let i = 0; i < 9; i++){ const a = R() * 6.2832, l = w * (.3 + R() * .18); g.beginPath(); g.moveTo(w / 2, h / 2); g.quadraticCurveTo(w / 2 + Math.cos(a + .5) * l * .5, h / 2 + Math.sin(a + .5) * l * .5, w / 2 + Math.cos(a) * l, h / 2 + Math.sin(a) * l); g.stroke(); }   // twigs
+  for (let i = 0; i < 820; i++){
+    const a = R() * 6.2832, d = Math.pow(R(), .62) * w * .49 * (.78 + .22 * Math.sin(a * 5 + 1)), x = w / 2 + Math.cos(a) * d, y = h / 2 + Math.sin(a) * d;
+    const v = 120 + R() * 135 | 0, lit = R() < .2;
+    g.save(); g.translate(x, y); g.rotate(R() * 6.2832); g.fillStyle = lit ? `rgb(${Math.min(255, v + 40)},255,${v * .8 | 0})` : `rgb(${v * .9 | 0},${v},${v * .78 | 0})`;
+    g.beginPath(); g.ellipse(0, 0, 2.2 + R() * 2.6, 1.1 + R() * 1.3, 0, 0, 6.2832); g.fill(); g.restore();
+  }
+  return c;
+}
+// Spanish moss: a hank of thin grey strands hanging from the top edge, ragged at the bottom.
+export function mossCanvas(w, h){
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), R = rnd(91);
+  for (let i = 0; i < 26; i++){
+    let x = w * (.2 + R() * .6), y = 0; const len = h * (.45 + R() * .55), v = 170 + R() * 85 | 0; g.strokeStyle = `rgb(${v},${v},${v * .95 | 0})`; g.lineWidth = 1.6 + R() * 2.2; g.beginPath(); g.moveTo(x, y);
+    while (y < len){ y += 5; x += (R() - .5) * 3.4 + (w / 2 - x) * .02; g.lineTo(x, y); } g.stroke();
+  }
+  return c;
+}

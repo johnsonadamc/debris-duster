@@ -6,7 +6,12 @@ import { viteSingleFile } from 'vite-plugin-singlefile';
 // Share previews (og:image) need an absolute URL. SITE_URL (or Vercel's own production URL) fills it in;
 // without one the path stays relative, which is fine for the artifact and local builds.
 const host = process.env.SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? 'https://' + process.env.VERCEL_PROJECT_PRODUCTION_URL : '');
-const site = { name: 'site-url', transformIndexHtml: html => html.replaceAll('%SITE%', host ? host.replace(/\/?$/, '/') : './') };
+// Visitor counts (Adam, Dec 2026: how many people come and from where, with no cookie banner): Vercel Web Analytics, one
+// small script that sets no cookies and stores nothing on the device. Only the public site's production build gets the tag;
+// the artifact and local builds have no /_vercel/ address to load it from, so they are left alone.
+const count = process.env.VERCEL && process.env.VERCEL_ENV === 'production'
+  ? '<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}</script><script defer src="/_vercel/insights/script.js"></script>\n</head>' : '</head>';
+const site = { name: 'site-url', transformIndexHtml: html => html.replaceAll('%SITE%', host ? host.replace(/\/?$/, '/') : './').replace('</head>', count) };
 
 // On the public site (Vercel sets VERCEL; SPLIT_MUSIC=1 does the same by hand) the three music tracks are separate
 // hashed files beside index.html, fetched when their street needs them: a visitor downloads about 0.3 MB before the title

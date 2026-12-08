@@ -1,6 +1,6 @@
 // Jackson St's fade-out ending (after a build): node scripts/fadeshots.mjs [outdir] [phone]
 // Puts the rider at steps through the last stretch and photographs the picture losing its pixels, the black beat at
-// the end and the cleared card; prints how much is gone and the music's level at each step.
+// the end and the cleared card; prints how much is gone and the music's and the static's level at each step.
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -22,11 +22,14 @@ const clip = phone ? undefined : { x: 0, y: 0, width: 1000, height: 490 };
 for (const p of [-.12, .15, .35, .55, .75, .92]){
   await page.evaluate(([p, f]) => { const d = window.__dd; d.G.pv = 0; d.G.crawl = 2; d.ps = f.s0 + p * (f.s1 - f.s0); }, [p, f]);
   await page.waitForTimeout(400); await page.evaluate(() => window.__dd.snapCam()); await page.waitForTimeout(500);
-  const info = await page.evaluate(() => { const d = window.__dd, m = d.music.debug(); return { gone: +d.W.gone.toFixed(2), music: m ? +m.level.toFixed(2) : null, hud: getComputedStyle(document.getElementById('hud')).opacity, st: d.st, tires: d.G.tires }; });
+  const info = await page.evaluate(() => { const d = window.__dd, m = d.music.debug(); return { gone: +d.W.gone.toFixed(2), music: m ? +m.level.toFixed(2) : null, hiss: +d.W.level.fade().vol.toFixed(3), hud: getComputedStyle(document.getElementById('hud')).opacity, st: d.st, tires: d.G.tires }; });
   const name = `${out}/${p < 0 ? '0-before' : 'gone-' + String(Math.round(p * 100)).padStart(2, '0')}.png`; await page.screenshot({ path: name, clip }); console.log(name, JSON.stringify(info));
 }
-await page.evaluate(f => { window.__dd.ps = f.s1 + 1; }, f); await page.waitForTimeout(700);
-await page.screenshot({ path: `${out}/black.png`, clip }); console.log(`${out}/black.png`, JSON.stringify(await page.evaluate(() => ({ gone: window.__dd.W.gone, st: window.__dd.st }))));
+await page.evaluate(f => { window.__dd.ps = f.s1 + 1; }, f); await page.waitForTimeout(300);
+await page.screenshot({ path: `${out}/black.png`, clip });
+// on black: the static swells, cuts, then quiet. Sample its level until the card comes.
+const swell = []; for (let i = 0; i < 60; i++){ const v = await page.evaluate(() => { const d = window.__dd, f = d.W.level.fade(); return d.st === 'play' ? [+f.hold.toFixed(2), +f.vol.toFixed(3)] : null; }); if (!v) break; swell.push(v.join(':')); await page.waitForTimeout(120); }
+console.log(`${out}/black.png`, 'static on black (seconds:level)', swell.join(' '));
 await page.waitForFunction(() => window.__dd.st === 'clear' && window.__dd.G.stTime > 1.2, null, { timeout: 90000 });
 await page.screenshot({ path: `${out}/card.png` }); console.log(`${out}/card.png`, JSON.stringify(await page.evaluate(() => { const d = window.__dd; const m = d.music.debug(); return { st: d.st, ps: Math.round(d.ps), len: Math.round(d.W.T.len), gone: d.W.gone, music: m ? m.level : null }; })));
 await page.evaluate(() => window.__dd.advance()); await page.waitForTimeout(600);

@@ -108,7 +108,7 @@ for (let i = 0; i < levels; i++){
       d.ps = r.bikes[0].s - 30; for (let n = 0; n < 10 && !r.bikes[0].go; n++) await raf();
       return { out, tail, bikes: r.bikes.length, go: r.bikes[0].go }; });
     if (co){ const ok = co.out && co.tail > 6 && co.bikes >= 3 && co.go; if (!ok) failed = true; console.log(`${ok ? 'ok  ' : 'FAIL'} bonus company: club ${co.out ? 'rode out' : 'stayed parked'}, train's last car ${co.tail.toFixed(0)} m past the road with the rider 24 m away, ${co.bikes} cyclists, first one ${co.go ? 'riding' : 'still'}`); }
-    // its ending: from New Warrington Rd the picture loses its pixels (W.gone), nothing in that stretch can be missed or hit, and it is over before the built end
+    // its ending: from New Warrington Rd the picture breaks up like a bad tape (W.gone), nothing in that stretch can be missed or hit, and it is over before the built end
     const fd = await page.evaluate(async () => { const d = window.__dd, L = d.W.level, raf = () => new Promise(f => requestAnimationFrame(f)); if (!L.fade) return null; const f = L.fade();
       d.G.inv = 99; d.piles.forEach(p => { if (p.s < f.s0) p.done = true; }); d.ps = f.s0 + .5 * (f.s1 - f.s0); for (let n = 0; n < 3; n++) await raf();
       return { mid: d.W.gone, haz: d.W.haz.filter(h => h.s > f.s0).length, open: d.piles.filter(p => p.s > f.s0 && !p.done).length, short: Math.round(d.W.T.len - f.s1) }; });

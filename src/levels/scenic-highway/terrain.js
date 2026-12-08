@@ -7,7 +7,7 @@ import { rng, rr, pickA } from '../../rng.js';
 import { at, tp, tr, frame } from '../../world/track.js';
 import { FR } from '../../render/batch.js';
 import { SPECIAL } from '../../render/materials.js';
-import { P, seg, fr, strip, ground, TX, flat } from '../12th-avenue/kit.js';
+import { P, seg, fr, strip, ground, TX, ROADV, flat } from '../12th-avenue/kit.js';
 import { sAt, landR, landL, BAYOU, I10 } from './route.js';
 
 export const SH = 2.2;                         // shoulder / sidewalk width beside the road
@@ -78,7 +78,7 @@ export function buildTerrain(){
 // The road itself with its markings; sidewalks on Cervantes, sandy shoulders on Scenic.
 export function buildRoad(){
   const rh = W.rh, len = W.T.len, a = -30, b = len + 30;
-  strip(a, b, -rh, rh, 0, '#ffffff', TX.asph, 2, 5);
+  strip(a, b, -rh, rh, 0, '#ffffff', TX.road, 1, ROADV);
   strip(a, b, -.2, -.08, .013, '#d8b23a'); strip(a, b, .08, .2, .013, '#d8b23a');
   strip(a, b, -rh + .3, -rh + .42, .013, '#e2e2da'); strip(a, b, rh - .42, rh - .3, .013, '#e2e2da');
   // Cervantes is four lanes: dashed lane lines, curbs and sidewalks

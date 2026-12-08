@@ -6,7 +6,7 @@ import { W } from '../../state.js';
 import { rng, rr } from '../../rng.js';
 import { at, tp, tf, tr, frame } from '../../world/track.js';
 import { FR } from '../../render/batch.js';
-import { P, seg, fr, strip, flat, TX, signMat, defMat, tex, ground } from './kit.js';
+import { P, seg, fr, strip, flat, TX, ROADV, signMat, defMat, tex, ground } from './kit.js';
 
 // Offsets from the road center (m). The real 12th Ave: ~9 m curb to curb, 2 m grass verge, 1.5 m walk.
 export const LAY = {curb:.2, verge:2.2, walk:1.5};
@@ -34,7 +34,7 @@ export const inX = (XS, s, pad = 0) => XS.find(x => Math.abs(s - x.s) < x.hw + p
 export function buildStreet(ctx){
   const {rh, len, XS, ST} = ctx, E = edge(rh), SP = spans(XS, len);
   const grass = texMat('grass'), walk = texMat('walk'), asph = texMat('asph');
-  strip(-40, len + 40, -rh, rh, 0, '#ffffff', TX.asph, 2, 5);                       // the road itself
+  strip(-40, len + 40, -rh, rh, 0, '#ffffff', TX.road, 1, ROADV);                       // the road itself
   // lawns run the whole way under everything; cross streets and lots sit on top
   for (const sd of [-1, 1]) strip(-40, len + 40, sd * E.walk1, sd * 70, .05, '#ffffff', TX.grass, 10, 10);
   for (const sp of SP) for (const sd of [-1, 1]){

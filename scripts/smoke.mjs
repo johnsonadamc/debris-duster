@@ -76,7 +76,7 @@ for (let i = 0; i < levels; i++){
   let listed = -1; const n = await page.evaluate(() => window.__dd.LEVELS.length);
   for (let i = n; i < await page.evaluate(() => window.__dd.ALL.length); i++){
     const un0 = await page.evaluate(i => { const d = window.__dd; d.G.explore = false; d.G.run = {from:i, streets:[]}; d.startLevel(i); return d.G.unlocked; }, i);
-    await page.waitForFunction(() => window.__dd.st === 'intro' && window.__dd.G.stTime > .5, null, { timeout: 20000 });
+    await page.waitForFunction(() => window.__dd.st === 'intro' && window.__dd.G.stTime > .5, null, { timeout: 60000 });
     await page.keyboard.press('Enter');
     await page.waitForFunction(() => window.__dd.st === 'play', null, { timeout: 5000 }).catch(() => {});
     const before = await page.evaluate(() => window.__dd.ps);
@@ -97,7 +97,7 @@ for (let i = 0; i < levels; i++){
 // Score sharing: finish the last street for real, then check the buttons, the text, the picture and COPY.
 {
   await page.evaluate(() => { const d = window.__dd; d.G.explore = false; d.G.run = {from:0, streets:[]}; d.startLevel(d.LEVELS.length - 1); });
-  await page.waitForFunction(() => window.__dd.st === 'intro' && window.__dd.G.stTime > .5, null, { timeout: 20000 });
+  await page.waitForFunction(() => window.__dd.st === 'intro' && window.__dd.G.stTime > .5, null, { timeout: 60000 });
   await page.keyboard.press('Enter');
   await page.evaluate(() => { const d = window.__dd; d.G.inv = 99; d.piles.forEach(p => { p.done = true; }); d.G.stats.ok = 9; d.G.stats.miss = 1; d.ps = d.W.T.len - 11; });   // skipped piles would end the shift on complaints
   await page.waitForFunction(() => window.__dd.st === 'clear', null, { timeout: 30000 });

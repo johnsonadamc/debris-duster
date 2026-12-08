@@ -33,7 +33,10 @@ try { G.unlocked = Math.max(1, +localStorage.getItem('dd3_unlock') || 1); G.hi =
 // Every street open, without saving it, for testing: inside a frame (the Claude artifact Adam tests in) or with ?unlock=all on the URL.
 // The public site, opened directly, keeps the unlock-as-you-go progression.
 // The bonus street (Jackson St) is locked behind a clue (ui/clue.js). A right answer is saved on the device; ?bonus=1 opens it for testing.
-G.bonus = false; try { G.bonus = /[?&]bonus=1\b/.test(location.search) || (window.top === window && localStorage.getItem('dd3_bonus') === '1'); } catch (e) {}
+// ?clue=1 opens the clue's question straight from the title, and asks it even on a device that has already answered
+// (Adam wanted to check the entry screen without finishing the last street); main.js shows it.
+G.clueTest = /[?&]clue=1\b/.test(location.search);
+G.bonus = false; try { G.bonus = !G.clueTest && (/[?&]bonus=1\b/.test(location.search) || (window.top === window && localStorage.getItem('dd3_bonus') === '1')); } catch (e) {}
 try { if (window.top !== window || /[?&]unlock=all\b/.test(location.search)) G.unlocked = 99; } catch (e) { G.unlocked = 99; }   // reading top across origins throws: also a frame
 
 export const keys = {}, touch = {left: false, right: false, boost: false};

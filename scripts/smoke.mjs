@@ -86,7 +86,11 @@ for (let i = 0; i < levels; i++){
     await page.screenshot({ path: `test-results/level-${i}.png` });
     // its traffic: each moving vehicle in level.trucks (lifted pickups, the sheriff, the debris truck) gets built when the rider reaches it
     const cars = await page.evaluate(async () => { const d = window.__dd, out = []; d.G.inv = 99; d.piles.forEach(p => { p.done = true; });
-      for (const r of d.W.trucks.filter(r => r.mode === 'wait' || r.mode === 'passwait')){ d.W.trucks.forEach(o => { if (o.truck && o.mode !== 'load' && !o.dead){ d.W.LG.remove(o.truck, o.trailer); o.dead = true; } }); d.ps = r.at + 1; for (let n = 0; n < 40 && !r.truck; n++) await new Promise(f => requestAnimationFrame(f)); out.push((r.kind || 'debris') + (r.truck ? '' : ' MISSING')); }
+      for (const r of d.W.trucks.filter(r => r.mode === 'wait' || r.mode === 'passwait')){ d.W.trucks.forEach(o => { if (o.truck && o.mode !== 'load' && !o.dead){ d.W.LG.remove(o.truck, o.trailer); o.dead = true; } }); d.ps = r.at + 1; for (let n = 0; n < 40 && !r.truck; n++) await new Promise(f => requestAnimationFrame(f)); let note = '';
+        // the coal roller: once its tail is past the rider it blows the cloud (the smoky layer comes up over the picture) and a sheriff SUV is built behind to chase it
+        if (r.truck && /^coal/.test(r.kind || '')){ d.G.px = d.W.rh / 2; r.s = d.ps + r.B + 2; const hz = d.W.haz.splice(0); let veil = 0, sh = null; for (let n = 0; n < 220 && !(sh && veil > .5); n++){ await new Promise(f => requestAnimationFrame(f)); const v = document.getElementById('coal'); veil = Math.max(veil, v ? +v.style.opacity : 0); sh = d.W.trucks.find(o => o.after === r && o.truck); }
+          d.W.haz.push(...hz); const ok = r.coaled && veil > .5 && sh && sh.s < r.s; note = ok ? ' (rolled coal, sheriff chasing)' : ` COAL MISSING (coaled ${!!r.coaled}, veil ${veil}, sheriff ${!!sh})`; }
+        out.push((r.kind || 'debris') + (r.truck ? '' : ' MISSING') + note); }
       d.W.trucks.forEach(o => { if (o.truck && o.mode !== 'load' && !o.dead){ d.W.LG.remove(o.truck, o.trailer); o.dead = true; } }); return out; });
     if (cars.some(c => / MISSING/.test(c))) failed = true;
     console.log(`${cars.some(c => / MISSING/.test(c)) ? 'FAIL' : 'ok  '} bonus traffic: ${cars.join(', ')}`);

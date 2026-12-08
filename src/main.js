@@ -14,7 +14,7 @@ import { startFinale } from './game/finale.js';
 import { PILES } from './config.js';
 import { worldAt } from './world/track.js';
 import { LEVELS, ALL } from './levels/index.js';
-import { setButtons } from './ui/hud.js';
+import { setButtons, showClue } from './ui/hud.js';
 import { initInput, flagPress } from './input.js';
 import * as share from './ui/share.js';
 import * as music from './music.js';
@@ -30,7 +30,7 @@ function loop(now){ const dt = Math.min(.05, (now - last) / 1000); last = now; G
 (async () => {
   try { await Promise.race([document.fonts.load('18px "Press Start 2P"'), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
   buildTextures(); buildJets(W.jets); W.marker = makeMarker(); scene.add(W.marker);
-  resize(); buildLevel(0); setButtons(); snapCam(); setSt('title');
+  resize(); buildLevel(0); setButtons(); snapCam(); setSt('title'); if (G.clueTest) showClue();
   // Test hook (used by scripts/smoke.mjs and manual console testing).
   window.__dd = {get st(){ return G.st; }, get ps(){ return G.ps; }, set ps(v){ G.ps = v; }, get score(){ return G.score; }, get tires(){ return G.tires; }, get piles(){ return W.piles; }, startLevel, flagPress, advance, land, PILES, LEVELS, ALL, worldAt, keys, touch, G, W, share, music, tutorial, snapCam, get info(){ return renderer.info; }};
   window.__dd.startFinale = startFinale;

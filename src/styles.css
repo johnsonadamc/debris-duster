@@ -27,6 +27,8 @@ body{display:flex;flex-direction:column;height:100dvh;font:11px/1.5 "Press Start
 #combo{color:var(--y)}#dia{color:#6fb6ff}
 #prog{position:absolute;left:18px;right:18px;top:6px;height:3px;background:#0008}#progf{height:100%;background:var(--y);width:0}
 .hb{pointer-events:auto;border:0;background:#0007;color:#fff;font:inherit;font-size:9px;padding:9px 10px;border-radius:6px;cursor:pointer}
+/* Coal smoke over the game picture (game/coal.js): under the pops, HUD and banner, chunky like the game. */
+#coal{position:absolute;inset:-14%;pointer-events:none;opacity:0;background-size:100% 100%;image-rendering:pixelated;will-change:opacity,transform}
 #pops{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .pop{position:absolute;transform:translate(-50%,-50%);font-size:12px;white-space:nowrap;text-shadow:0 0 8px currentColor,2px 2px 0 #000;animation:up 1s ease-out forwards}
 @keyframes up{to{transform:translate(-50%,-180%);opacity:0}}

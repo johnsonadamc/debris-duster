@@ -4,6 +4,7 @@ import { rt, post } from './crt.js';
 export const screenEl = document.getElementById('screen'), canvas = document.getElementById('c');
 export const renderer = new THREE.WebGLRenderer({canvas, antialias:false, powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+renderer.info.autoReset = false;   // camera.js resets it once per frame, so the count covers the shadow, scene and CRT passes
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;   // used by levels with shadows:true
 export const scene = new THREE.Scene();
 export const cam = new THREE.PerspectiveCamera(65, 1, .1, 420);

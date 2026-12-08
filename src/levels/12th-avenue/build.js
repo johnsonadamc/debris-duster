@@ -95,7 +95,7 @@ function endCap(len, rh, E){
 // Storm damage on top of the pre-storm street.
 function damage(E, SP, len, rh){
   // leaves, twigs and moss blown into the gutters and across the lanes
-  for (const sd of [-1, 1]) for (let s = 0; s < len; s += rr(.5, 1.4)){ if (inX(XS, s, 1)) continue; fr(s, sd * rr(rh - 1, rh - .15)); P('disc', pickA(['#5a6238', '#5e5440', '#6a6046', '#4e5832', '#6e6a58']), 0, .015, 0, rr(.25, .6), 1, rr(.3, .8), 0, rng() * 3, 0); }
+  for (const sd of [-1, 1]) for (let s = 0; s < len; s += rr(.5, 1.4)){ if (inX(XS, s, 1)) continue; fr(s, sd * rr(rh - 1, rh - .15)); P('litter', pickA(['#5a6238', '#5e5440', '#6a6046', '#4e5832', '#6e6a58']), 0, .015, 0, rr(.25, .6) * 1.6, 1, rr(.3, .8) * 1.6, 0, rng() * 3, 0); }
   // shingles and siding scraps on lawns
   for (const sd of [-1, 1]) for (let s = 0; s < len; s += rr(2, 5)){ fr(s, sd * rr(E.walk1 + 1, E.walk1 + 16)); P('box', pickA(['#3e3e42', '#4a4038', '#e8e4da', '#5a5a5e']), 0, .08, 0, rr(.25, .45), .03, rr(.2, .32), rr(-.2, .2), rng() * 3, 0); }
   // oaks the storm pulled out of the ground (in back yards and side yards, clear of the road)

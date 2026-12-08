@@ -2,11 +2,15 @@
 // 27.5" fat-ish tires, down-tube battery, hub motor, panniers and the flags in rack tubes).
 // Procedural rig: the legs and arms are solved with two-bone IK every frame, so the feet stay
 // on the pedals and the hands on the grips; a flag throw takes one hand off the bar.
+// The body is smooth-shaded (lofted torso, limbs with muscle taper, round frame tubes); hard parts
+// (rack, panniers, pedals) stay flat-shaded. About 9k triangles, merged to one mesh per color.
 // makeBike() builds it; poseBike(dt) animates it after render/camera.js has placed the group.
 // userData: body (leans/pitches), wheels (spin), head (SpotLight headlight; intensity set per level).
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { M } from '../render/materials.js';
+// Smooth-shaded version of M() for skin, cloth and round tubes.
+const SM = {}, MS = c => SM[c] || (SM[c] = new THREE.MeshLambertMaterial({color:c}));
 import { W, G, keys, touch } from '../state.js';
 import { FL } from '../config.js';
 import { tf } from '../world/track.js';
@@ -20,7 +24,8 @@ const C = {
   frame: '#2f7f86', frameDk: '#1f5c62', black: '#141417', tire: '#1b1b1e', rim: '#9aa0a8', alloy: '#c4c8cc',
   battery: '#25262c', motor: '#3a3c44', pannier: '#2b2f36', pannierDk: '#1c1f24', saddle: '#2a1f1a',
   skin: '#c98d62', shirt: '#55606e', vest: '#ff7a1a', stripe: '#e8f0a0', shorts: '#8a7a55', sock: '#ecebe4',
-  shoe: '#3a3632', sole: '#d8d4c8', glove: '#2b2b2f', helmet: '#f1f1ea', helmetDk: '#3a3d48', shades: '#101014'
+  shoe: '#3a3632', sole: '#d8d4c8', glove: '#2b2b2f', helmet: '#f1f1ea', helmetDk: '#3a3d48', shades: '#101014',
+  hair: '#3b2a1e', tape: '#c9ccd0', bottle: '#dfe6ea', strap: '#8a8f98', refl: '#ffd23a'
 };
 
 // ---- geometry helpers (all return a new, already-transformed BufferGeometry) --------------
@@ -42,14 +47,36 @@ function ringG(R, r, y, z, arc = Math.PI * 2, start = 0, radial = 5, seg = 18){
 }
 
 // Collects geometry per color, then merges it into one mesh per color (few draw calls on phones).
+// add(col, g) is flat-shaded, round(col, g) smooth.
 class Kit {
   constructor(){ this.p = {}; }
-  add(col, g){ (this.p[col] ||= []).push(g); return this; }
-  build(parent){ for (const c in this.p){ const m = new THREE.Mesh(mergeGeometries(this.p[c]), M(c)); parent.add(m); } this.p = {}; return parent; }
+  add(col, g, smooth){ (this.p[(smooth ? '~' : '') + col] ||= []).push(g.index ? g.toNonIndexed() : g); return this; }
+  round(col, g){ return this.add(col, g, true); }
+  build(parent){ for (const c in this.p){ const sm = c[0] === '~', m = new THREE.Mesh(mergeGeometries(this.p[c].map(g => { if (!sm) g.deleteAttribute('normal'), g.computeVertexNormals(); return g; })), sm ? MS(c.slice(1)) : M(c)); parent.add(m); } this.p = {}; return parent; }
+}
+// A ball stretched to (sx, sy, sz) at (x, y, z).
+function ballG(sx, sy, sz, x, y, z, w = 12, h = 9){ const g = new THREE.SphereGeometry(1, w, h); g.scale(sx, sy, sz); g.translate(x, y, z); return g; }
+// A body section lofted through rings [y, rx, rz, z offset]: smooth around and up, capped at both ends.
+// a0..a1 (radians, +z is a = PI / 2) lofts only part of the way around, with no caps (a stripe or a panel).
+function loftG(rings, sides = 14, a0 = 0, a1 = Math.PI * 2){
+  const pos = [], idx = [], full = a1 - a0 > 6.2, n = rings.length;
+  for (const [y, rx, rz, zo = 0] of rings) for (let k = 0; k <= sides; k++){ const a = a0 + (a1 - a0) * k / sides; pos.push(Math.cos(a) * rx, y, Math.sin(a) * rz + zo); }
+  for (let r = 0; r < n - 1; r++) for (let k = 0; k < sides; k++){ const a = r * (sides + 1) + k, b = a + sides + 1; idx.push(a, b, a + 1, a + 1, b, b + 1); }
+  if (full) for (const [r, flip] of [[0, false], [n - 1, true]]){ const c = pos.length / 3; pos.push(0, rings[r][0], rings[r][3] || 0); for (let k = 0; k < sides; k++){ const a = r * (sides + 1) + k; flip ? idx.push(c, a + 1, a) : idx.push(c, a, a + 1); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
+  // weld the seam so the smooth normals match across it, then drop the index so it merges with the other parts
+  const p = g.attributes.position; if (full) for (let r = 0; r < n; r++){ const a = r * (sides + 1), b = a + sides; p.setXYZ(b, p.getX(a), p.getY(a), p.getZ(a)); }
+  g.computeVertexNormals();
+  if (full){ const nm = g.attributes.normal; for (let r = 0; r < n; r++){ const a = r * (sides + 1), b = a + sides, x = nm.getX(a) + nm.getX(b), y = nm.getY(a) + nm.getY(b), z = nm.getZ(a) + nm.getZ(b), l = Math.hypot(x, y, z) || 1; nm.setXYZ(a, x / l, y / l, z / l); nm.setXYZ(b, x / l, y / l, z / l); } }
+  const out = g.toNonIndexed(); out.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(out.attributes.position.count * 2), 2)); return out;
 }
 
 // A limb segment: unit-length geometry along +y, scaled and aimed at runtime with aim().
-function limbMesh(col, ra, rb, sides = 6){ const g = new THREE.CylinderGeometry(rb, ra, 1, sides, 1); g.translate(0, .5, 0); return new THREE.Mesh(g, M(col)); }
+// prof: [[t, radius], ...] from the root (t = 0) to the tip (t = 1), so a thigh or calf can swell and taper.
+function limbMesh(col, prof, rb, sides = 10){
+  if (typeof prof === 'number') prof = [[0, prof], [1, rb]];
+  const g = new THREE.LatheGeometry(prof.map(([t, r]) => new THREE.Vector2(r, t)), sides); return new THREE.Mesh(g, MS(col));
+}
 function aim(mesh, a, b, from = 0, to = 1){
   _d.subVectors(b, a); const len = _d.length();
   mesh.position.copy(a).addScaledVector(_d, from); mesh.scale.set(1, len * (to - from), 1);
@@ -77,10 +104,14 @@ const STEER_AXIS = new THREE.Vector3().subVectors(HT, HB).normalize();
 
 function buildWheel(rear){
   const w = new THREE.Group(), k = new Kit();
-  k.add(C.tire, ringG(WR - .045, .045, 0, 0, Math.PI * 2, 0, 5, 18));
-  k.add(C.rim, ringG(WR - .085, .018, 0, 0, Math.PI * 2, 0, 3, 18));
-  for (let i = 0; i < 6; i++){ const g = new THREE.BoxGeometry(.008, (WR - .09) * 2, .008); g.rotateX(i * Math.PI / 6); k.add(C.alloy, g); }
-  if (rear) k.add(C.motor, cylX(.085, .1, 0, 0, 0, 10)); else k.add(C.alloy, cylX(.03, .1, 0, 0, 0, 6));
+  k.round(C.tire, ringG(WR - .045, .045, 0, 0, Math.PI * 2, 0, 8, 28));
+  for (let i = 0; i < 28; i++){ const a = i / 28 * Math.PI * 2, g = new THREE.BoxGeometry(.07, .012, .022); g.translate(0, WR - .004, 0); g.rotateX(a); k.add('#26262a', g); }   // tread blocks
+  k.add(C.rim, ringG(WR - .088, .017, 0, 0, Math.PI * 2, 0, 4, 28));
+  // spokes laced from each hub flange to the rim, alternating sides
+  for (let i = 0; i < 16; i++){ const a = i / 16 * Math.PI * 2, sd = i % 2 ? 1 : -1, hub = V(sd * .04, Math.sin(a + sd * .5) * .03, Math.cos(a + sd * .5) * .03); k.add(C.alloy, tubeG(hub, V(0, Math.sin(a) * (WR - .095), Math.cos(a) * (WR - .095)), .0035, .0035, 3)); }
+  k.add(C.alloy, cylX(.085, .004, -.055, 0, 0, 14)); k.add('#55565c', cylX(.03, .006, -.057, 0, 0, 8));   // brake rotor
+  if (rear){ k.round(C.motor, cylX(.085, .1, 0, 0, 0, 14)); k.add(C.alloy, cylX(.05, .03, .068, 0, 0, 10)); } else k.round(C.alloy, cylX(.03, .1, 0, 0, 0, 8));
+  k.add(C.refl, boxG(.012, .05, .02, 0, WR - .16, 0));   // spoke reflector
   k.build(w); return w;
 }
 
@@ -101,13 +132,15 @@ export function makeBike(){
 
   // frame, battery, rack, drivetrain (static parts)
   const k = new Kit();
-  k.add(C.frame, tubeG(HB, BB, .042, .036, 6));                         // down tube (holds the battery)
-  k.add(C.frame, tubeG(V(0, .86, -.41), V(0, .66, .16), .026, .024));   // low top tube (mid-step)
-  k.add(C.frame, tubeG(BB, ST, .028, .026));                            // seat tube
-  k.add(C.frame, tubeG(HB, HT, .034, .034, 7));                         // head tube
+  k.round(C.frame, tubeG(HB, BB, .042, .036, 10));                      // down tube (holds the battery)
+  k.round(C.frame, tubeG(V(0, .86, -.41), V(0, .66, .16), .026, .024, 8)); // low top tube (mid-step)
+  k.round(C.frame, tubeG(BB, ST, .028, .026, 8));                       // seat tube
+  k.round(C.frame, tubeG(HB, HT, .036, .036, 10));                      // head tube
+  k.round(C.frame, ballG(.05, .05, .05, 0, BB.y, BB.z, 8, 6)); k.round(C.frame, ballG(.034, .034, .034, 0, ST.y, ST.z, 8, 6));   // welded joints
+  k.add('#e8eef0', boxG(.03, .05, .004, 0, .85, -.462, -.25));          // head badge
   for (const x of [-.055, .055]){
-    k.add(C.frameDk, tubeG(V(x * .4, BB.y, BB.z), V(x, RA.y, RA.z), .014, .012, 5)); // chain stays
-    k.add(C.frameDk, tubeG(V(x * .4, ST.y, ST.z), V(x, RA.y, RA.z), .013, .011, 5)); // seat stays
+    k.round(C.frameDk, tubeG(V(x * .4, BB.y, BB.z), V(x, RA.y, RA.z), .014, .012, 6)); // chain stays
+    k.round(C.frameDk, tubeG(V(x * .4, ST.y, ST.z), V(x, RA.y, RA.z), .013, .011, 6)); // seat stays
     k.add(C.black, tubeG(V(x * 1.5, .76, .3), V(x * 1.5, .76, .84), .008, .008, 4));  // rack rails
     k.add(C.black, tubeG(V(x * 1.5, RA.y, RA.z), V(x * 1.5, .76, .5), .008, .008, 4)); // rack struts
     k.add(C.black, tubeG(V(x * 1.5, RA.y, RA.z), V(x * 1.5, .76, .8), .008, .008, 4));
@@ -118,8 +151,15 @@ export function makeBike(){
   k.add('#5bff7a', barG(V(.047, .6, -.3).add(nrm), V(.047, .56, -.25).add(nrm), .01, .02));
   k.add(C.motor, cylX(.045, .1, 0, BB.y, BB.z, 8));                    // mid housing
   k.add(C.alloy, tubeG(ST, SADDLE.clone().setY(SADDLE.y - .04), .015, .015, 5)); // seat post
-  k.add(C.saddle, boxG(.17, .06, .27, 0, SADDLE.y, SADDLE.z + .01, .08));
-  k.add(C.saddle, boxG(.09, .05, .1, 0, SADDLE.y, SADDLE.z - .14, .08));
+  k.round(C.saddle, ballG(.088, .034, .13, 0, SADDLE.y, SADDLE.z + .02, 10, 6));   // saddle: wide at the back,
+  k.round(C.saddle, ballG(.04, .028, .1, 0, SADDLE.y - .004, SADDLE.z - .12, 8, 6)); // narrow nose
+  k.add(C.black, boxG(.1, .012, .16, 0, SADDLE.y - .035, SADDLE.z, .04));           // rails
+  // bottle in a cage on the seat tube, kickstand, rear derailleur, wiring along the down tube
+  k.round(C.bottle, tubeG(V(0, .47, .0), V(0, .66, .075), .034, .034, 8)); k.round('#2a6fb0', tubeG(V(0, .66, .075), V(0, .7, .09), .022, .016, 8));
+  k.add(C.black, tubeG(V(0, .44, -.035), V(0, .64, .04), .006, .006, 3));
+  k.add(C.alloy, tubeG(V(-.06, .3, .34), V(-.17, .03, .5), .009, .009, 4)); k.add(C.black, boxG(.03, .012, .05, -.172, .02, .505));
+  k.add(C.black, boxG(.02, .11, .03, .078, RA.y - .09, RA.z + .01, .3)); k.add(C.alloy, cylX(.022, .012, .08, RA.y - .15, RA.z - .01, 8));
+  k.add(C.black, tubeG(V(.03, .78, -.44), V(.035, .4, -.02), .005, .005, 3));
   // chain and chainring
   k.add('#55565c', barG(V(.07, BB.y + .095, BB.z), V(.07, RA.y + .045, RA.z), .012, .012));
   k.add('#55565c', barG(V(.07, BB.y - .095, BB.z), V(.07, RA.y - .045, RA.z), .012, .012));
@@ -127,10 +167,18 @@ export function makeBike(){
   // rear fender, panniers, taillight
   k.add(C.black, ringG(WR + .03, .022, RA.y, RA.z, 2.4, .45, 3, 10));
   for (const x of [-.135, .135]){
-    k.add(C.pannier, boxG(.07, .26, .3, x, .62, .6)); k.add(C.pannierDk, boxG(.08, .07, .31, x, .73, .6));
-    k.add('#d8dcc0', boxG(.075, .02, .2, x * 1.05, .58, .72));                       // reflective strip
+    const o = Math.sign(x);
+    k.add(C.pannier, boxG(.075, .25, .3, x, .615, .6)); k.add(C.pannier, boxG(.06, .03, .26, x, .48, .6));   // bag, tucked in at the bottom
+    k.add(C.pannierDk, boxG(.085, .08, .31, x, .73, .6)); k.add(C.pannierDk, boxG(.02, .13, .31, x + o * .04, .71, .6));   // roll-top flap folded over the outside
+    for (const z of [.52, .68]){ k.add(C.strap, boxG(.008, .17, .022, x + o * .052, .64, z)); k.add('#e8742a', boxG(.012, .03, .03, x + o * .054, .6, z)); }   // straps and buckles
+    k.add('#d8dcc0', boxG(.006, .022, .26, x + o * .04, .52, .6));                    // reflective strip along the side
+    k.add('#d8dcc0', boxG(.07, .03, .006, x, .56, .752)); k.add('#ff3a2a', boxG(.04, .04, .006, x, .64, .752));   // and on the back, with a red reflector
+    k.add(C.pannierDk, boxG(.03, .1, .12, x + o * .05, .6, .49));                     // side pocket
     k.add(C.black, tubeG(V(x * .95, .55, .8), V(x * 1.1, .85, .84), .02, .02, 5));    // flag holder tube
   }
+  k.add(C.black, boxG(.3, .012, .5, 0, .768, .57));                    // rack deck
+  k.round('#3c5a7a', cylX(.06, .26, 0, .835, .52, 10)); for (const x of [-.08, .08]) k.add(C.strap, cylX(.063, .018, x, .835, .52, 10));   // rolled tarp strapped on top
+  k.add(C.black, boxG(.09, .1, .012, 0, .52, RA.z + WR + .045, .5));   // mud flap
   k.build(body);
   const tail = new THREE.Mesh(new THREE.BoxGeometry(.09, .04, .02), new THREE.MeshBasicMaterial({color: '#ff2020'})); tail.position.set(0, .74, .86); body.add(tail);
   const rackFlags = buildRackFlags(body);
@@ -142,16 +190,25 @@ export function makeBike(){
   const steer = new THREE.Group(); steer.position.copy(HB); body.add(steer);
   const rel = v => v.clone().sub(HB);
   const ks = new Kit();
-  for (const x of [-.05, .05]) ks.add(C.alloy, tubeG(V(x * .7, 0, 0), rel(V(x, FA.y, FA.z)), .02, .014, 5)); // fork legs
-  ks.add(C.alloy, boxG(.12, .04, .05, 0, 0, 0));
+  for (const x of [-.05, .05]){                                           // suspension fork: slim stanchions into fat lowers
+    const top = V(x * .9, 0, 0), ax = rel(V(x, FA.y, FA.z)), midp = top.clone().lerp(ax, .42);
+    ks.round(C.alloy, tubeG(top, midp, .015, .015, 8)); ks.round(C.black, tubeG(midp, ax, .023, .019, 8));
+  }
+  ks.add(C.black, boxG(.13, .035, .055, 0, 0, 0)); ks.add(C.black, boxG(.12, .02, .03, 0, -.19, -.068, -.3));   // crown and brace
+  ks.add('#ffffff', boxG(.012, .03, .02, .058, -.2, -.07));              // side reflector
   ks.add(C.black, ringG(WR + .03, .022, FA.y - HB.y, FA.z - HB.z, 2.1, .55, 3, 10));
   const BC = V(0, 1.06, -.46);
   ks.add(C.black, tubeG(rel(HT), rel(BC), .018, .016, 5));             // stem riser
   for (const s of [-1, 1]){
-    ks.add(C.black, tubeG(rel(BC), rel(V(s * .2, 1.09, -.44)), .013, .013, 5));
-    ks.add(C.black, tubeG(rel(V(s * .2, 1.09, -.44)), rel(V(s * .34, 1.1, -.39)), .013, .013, 5));
-    ks.add(C.glove, tubeG(rel(V(s * .25, 1.095, -.425)), rel(V(s * .34, 1.1, -.39)), .02, .02, 6)); // grips
+    ks.round(C.black, tubeG(rel(BC), rel(V(s * .2, 1.09, -.44)), .013, .013, 6));
+    ks.round(C.black, tubeG(rel(V(s * .2, 1.09, -.44)), rel(V(s * .34, 1.1, -.39)), .013, .013, 6));
+    ks.round(C.glove, tubeG(rel(V(s * .25, 1.095, -.425)), rel(V(s * .34, 1.1, -.39)), .02, .02, 8)); // grips
+    ks.add(C.alloy, tubeG(rel(V(s * .22, 1.085, -.45)), rel(V(s * .33, 1.08, -.47)), .006, .006, 3));   // brake lever
+    ks.add(C.black, tubeG(rel(V(s * .21, 1.09, -.45)), rel(V(s * .04, .95, -.5)), .004, .004, 3));     // cable down to the frame
   }
+  // mirror on the left bar end, bell on the right
+  ks.add(C.black, tubeG(rel(V(.34, 1.1, -.39)), rel(V(.4, 1.2, -.4)), .005, .005, 3)); ks.add(C.black, cylX(.045, .012, 0, 0, 0, 10).rotateY(Math.PI / 2).translate(.4, 1.23 - HB.y, -.4 - HB.z)); ks.add('#b8d0dc', cylX(.038, .004, 0, 0, 0, 10).rotateY(Math.PI / 2).translate(.4, 1.23 - HB.y, -.392 - HB.z));
+  ks.round(C.alloy, ballG(.02, .016, .02, -.17, 1.105 - HB.y, -.44 - HB.z, 8, 5));
   ks.add(C.black, boxG(.07, .04, .05, 0, 1.08 - HB.y, -.47 - HB.z, -.5));  // display
   ks.add('#4fd8ff', boxG(.05, .025, .01, 0, 1.095 - HB.y, -.49 - HB.z, -.5));
   ks.add(C.black, new THREE.CylinderGeometry(.045, .04, .08, 8).rotateX(Math.PI / 2).translate(0, .98 - HB.y, -.53 - HB.z)); // lamp housing
@@ -165,46 +222,69 @@ export function makeBike(){
   const kc = new Kit();
   kc.add(C.black, boxG(.022, CRANK, .035, .1, -CRANK / 2, 0)); kc.add(C.black, boxG(.022, CRANK, .035, -.1, CRANK / 2, 0));
   kc.add(C.alloy, cylX(.018, .22, 0, 0, 0, 6)); kc.build(crank);
-  const pedals = [1, -1].map(() => { const p = new THREE.Mesh(new THREE.BoxGeometry(.1, .022, .07), M(C.black)); body.add(p); return p; });
+  const pedals = [1, -1].map(() => { const p = new THREE.Group(), kp = new Kit(); kp.add(C.black, boxG(.1, .022, .07, 0, 0, 0)); for (const z of [-.036, .036]) kp.add(C.refl, boxG(.06, .014, .004, 0, 0, z)); kp.build(p); body.add(p); return p; });
 
   // ---- rider ----
   const rider = new THREE.Group(); body.add(rider);
   // pelvis + torso group (pivots at the hips)
   const torso = new THREE.Group(); rider.add(torso);
-  const kt = new Kit(), TL = .52;
-  const torsoG = (r0, r1, y0, y1, sides = 7) => { const tg = new THREE.CylinderGeometry(r1, r0, y1 - y0, sides, 1); tg.translate(0, (y0 + y1) / 2, 0); tg.scale(1, 1, .62); return tg; };
-  kt.add(C.shorts, torsoG(.155, .15, -.06, .1));
-  kt.add(C.shirt, torsoG(.15, .17, .08, TL - .02));
-  kt.add(C.vest, torsoG(.158, .182, .12, TL - .09));
-  kt.add(C.stripe, torsoG(.161, .166, .2, .235)); kt.add(C.stripe, torsoG(.169, .176, .34, .375));
-  kt.add(C.shirt, torsoG(.17, .09, TL - .03, TL + .02));              // shoulders slope to the neck
-  kt.add(C.skin, tubeG(V(0, TL - .02, -.01), V(0, TL + .08, -.03), .045, .042, 6)); // neck
+  const kt = new Kit(), TL = .52, BACK = Math.PI / 2;
+  // hips and shorts, shirt up to the collar, the hi-vis vest over it (open at the sides), reflective tape
+  kt.round(C.shorts, loftG([[-.08, .1, .08], [-.05, .155, .108], [.02, .168, .115], [.11, .158, .104]]));
+  kt.round(C.shirt, loftG([[.09, .152, .098], [.2, .146, .094], [.33, .168, .108], [.43, .186, .112], [.485, .16, .095], [.515, .085, .07, -.005], [.535, .055, .055, -.01]]));
+  const vest = [[.13, .16, .106], [.2, .154, .102], [.33, .177, .117], [.43, .194, .121], [.475, .17, .104]];
+  for (const mid of [BACK, -BACK]) kt.round(C.vest, loftG(vest, 9, mid - 1.22, mid + 1.22));
+  const tape = vest.map(([y, rx, rz]) => [y, rx + .004, rz + .004]);
+  for (const mid of [BACK, -BACK]){
+    for (const o of [-.52, .52]) kt.round(C.stripe, loftG(tape, 2, mid + o - .1, mid + o + .1));                      // two braces up each side
+    kt.round(C.stripe, loftG([[.2, .158, .106], [.24, .162, .109]], 9, mid - 1.22, mid + 1.22));                       // belt
+  }
+  kt.round(C.tape, loftG([[.205, .159, .107], [.235, .163, .11]], 9, BACK - 1.22, BACK + 1.22).translate(0, 0, .001)); // the silver center of the belt, on the back
+  for (const x of [-.19, .19]) kt.round(C.shirt, ballG(.062, .06, .062, x, TL - .045, 0, 10, 7));                      // shoulders
+  kt.round(C.skin, tubeG(V(0, TL - .02, -.01), V(0, TL + .09, -.03), .046, .042, 10));                                 // neck
   kt.build(torso);
   const shoulderL = V(.19, TL - .04, 0), shoulderR = V(-.19, TL - .04, 0);
   // head (counter-rotated to stay upright, turns to look at the marked pile)
   const head = new THREE.Group(); head.position.set(0, TL + .08, -.03); torso.add(head);
   const kh = new Kit();
-  const skull = new THREE.SphereGeometry(1, 8, 6); skull.scale(.095, .115, .105); skull.translate(0, .1, -.01); kh.add(C.skin, skull);
-  const shell = new THREE.SphereGeometry(1, 8, 5, 0, Math.PI * 2, 0, Math.PI * .55); shell.scale(.118, .12, .145); shell.translate(0, .13, .01); kh.add(C.helmet, shell);
-  kh.add(C.helmetDk, boxG(.03, .02, .24, 0, .238, .01));               // vent ridge
-  kh.add(C.helmetDk, boxG(.2, .015, .05, 0, .16, -.14, .3));            // visor
-  kh.add(C.shades, boxG(.18, .035, .03, 0, .115, -.105));
-  kh.add(C.helmetDk, boxG(.012, .1, .012, .09, .06, -.01)); kh.add(C.helmetDk, boxG(.012, .1, .012, -.09, .06, -.01)); // straps
+  kh.round(C.skin, ballG(.092, .112, .102, 0, .1, -.01, 14, 10));                                                      // skull
+  kh.round(C.skin, ballG(.07, .06, .06, 0, .045, -.045, 10, 6));                                                       // jaw and chin
+  kh.round(C.skin, ballG(.016, .026, .022, 0, .09, -.112, 6, 5));                                                      // nose
+  for (const x of [-.092, .092]) kh.round(C.skin, ballG(.012, .026, .018, x, .095, .0, 6, 5));                         // ears
+  kh.round(C.hair, ballG(.094, .075, .09, 0, .085, .025, 12, 7));                                                      // hair showing under the helmet at the back
+  // helmet: a long shell with dark vents, a visor, a red rear light and chin straps
+  const shell = new THREE.SphereGeometry(1, 16, 8, 0, Math.PI * 2, 0, Math.PI * .56); shell.scale(.118, .118, .15); shell.translate(0, .135, .012); kh.round(C.helmet, shell);
+  for (const x of [-.06, 0, .06]) for (const z of [-.06, .04]) kh.add(C.helmetDk, boxG(.026, .012, .07, x, .236 - Math.abs(x) * .32 - Math.abs(z - .0) * .12, z + .01, z < 0 ? -.3 : .32));
+  kh.add(C.helmetDk, boxG(.2, .012, .055, 0, .165, -.145, .3));                                                        // visor
+  kh.add('#ff3a2a', boxG(.045, .022, .01, 0, .13, .158, -.25));                                                        // rear light
+  kh.add(C.helmetDk, boxG(.12, .03, .012, 0, .095, .152, -.1));                                                        // fit dial band
+  kh.round(C.shades, loftG([[.1, .096, .108, -.012], [.132, .098, .11, -.012]], 8, -BACK - 1.25, -BACK + 1.25));        // wraparound sunglasses
+  for (const x of [-.088, .088]){ kh.add(C.helmetDk, boxG(.008, .1, .012, x, .05, -.03, .35)); kh.add(C.helmetDk, boxG(.008, .1, .012, x, .05, .012, -.3)); }   // straps, a V under each ear
   kh.build(head);
 
   // limbs (posed by IK each frame)
   const legs = [1, -1].map(s => ({ s,
-    thigh: limbMesh(C.skin, .062, .05), shortsLeg: limbMesh(C.shorts, .078, .072, 7), shin: limbMesh(C.skin, .05, .036),
-    sock: limbMesh(C.sock, .04, .038), knee: new THREE.Mesh(new THREE.SphereGeometry(.054, 6, 4), M(C.skin)),
+    thigh: limbMesh(C.skin, [[0, .066], [.3, .07], [.7, .058], [1, .048]]), shortsLeg: limbMesh(C.shorts, [[0, .08], [.5, .082], [.97, .074], [1, .066]]),
+    shin: limbMesh(C.skin, [[0, .046], [.14, .05], [.3, .056], [.5, .05], [.8, .036], [1, .033]]),   // calf swells below the knee
+    sock: limbMesh(C.sock, .04, .039), knee: new THREE.Mesh(new THREE.SphereGeometry(.052, 10, 7), MS(C.skin)),
     shoe: new THREE.Group() }));
   for (const L of legs){
     rider.add(L.thigh, L.shortsLeg, L.shin, L.sock, L.knee, L.shoe);
-    const ks2 = new Kit(); ks2.add(C.shoe, boxG(.085, .065, .24, 0, .0, -.05)); ks2.add(C.sole, boxG(.09, .02, .25, 0, -.04, -.05)); ks2.build(L.shoe);
+    const ks2 = new Kit();
+    ks2.round(C.shoe, ballG(.044, .04, .075, 0, -.006, -.105, 10, 6)); ks2.round(C.shoe, ballG(.043, .05, .09, 0, .004, .0, 10, 6));   // toe box and heel cup
+    ks2.add(C.sole, boxG(.088, .02, .255, 0, -.04, -.05)); ks2.add(C.sole, boxG(.05, .012, .1, 0, .03, -.09, .32));                  // sole, laces
+    ks2.round(C.sock, tubeG(V(0, .02, .03), V(0, .075, .04), .04, .038, 8)); ks2.add(C.refl, boxG(.04, .03, .006, 0, .01, .088));     // ankle cuff, heel reflector
+    ks2.build(L.shoe);
   }
   const arms = [1, -1].map(s => ({ s,
-    upper: limbMesh(C.skin, .045, .04), sleeve: limbMesh(C.shirt, .058, .054), fore: limbMesh(C.skin, .04, .032),
-    elbow: new THREE.Mesh(new THREE.SphereGeometry(.041, 6, 4), M(C.skin)), hand: new THREE.Mesh(new THREE.BoxGeometry(.07, .05, .09), M(C.glove)) }));
-  for (const A of arms) rider.add(A.upper, A.sleeve, A.fore, A.elbow, A.hand);
+    upper: limbMesh(C.skin, [[0, .046], [.35, .049], [1, .04]]), sleeve: limbMesh(C.shirt, [[0, .06], [.9, .056], [1, .05]]), fore: limbMesh(C.skin, [[0, .039], [.25, .043], [.7, .033], [1, .03]]),
+    elbow: new THREE.Mesh(new THREE.SphereGeometry(.041, 10, 7), MS(C.skin)), hand: new THREE.Group() }));
+  for (const A of arms){
+    // glove: palm, fingers curled over the grip, thumb, a cuff at the wrist (built along the forearm's axis, +y toward the fingers)
+    const kg = new Kit(); kg.round(C.glove, ballG(.04, .05, .03, 0, .01, 0, 8, 6)); kg.round(C.glove, ballG(.036, .03, .028, 0, .05, -.018, 8, 5)); kg.round(C.glove, ballG(.014, .028, .014, -A.s * .04, .015, -.012, 6, 4));
+    kg.round('#55565c', tubeG(V(0, -.05, 0), V(0, -.02, 0), .034, .036, 8)); kg.build(A.hand);
+    rider.add(A.upper, A.sleeve, A.fore, A.elbow, A.hand);
+  }
 
   // blob shadow (unlit, under the whole bike)
   const shadow = new THREE.Mesh(new THREE.CircleGeometry(1, 14).rotateX(-Math.PI / 2).scale(.42, 1, 1.05),

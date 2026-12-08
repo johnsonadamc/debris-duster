@@ -41,5 +41,5 @@ export function render(dt){
   tickPlacards(tg);
   tickJets(dt);
   post.uniforms.uTime.value = time; post.uniforms.uFlash.value = G.flash;
-  renderer.setRenderTarget(rt); renderer.render(scene, cam); renderer.setRenderTarget(null); renderer.render(postScene, postCam);
+  renderer.info.reset(); renderer.setRenderTarget(rt); renderer.render(scene, cam); renderer.setRenderTarget(null); renderer.render(postScene, postCam);
 }

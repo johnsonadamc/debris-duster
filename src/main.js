@@ -1,7 +1,7 @@
 // Entry point: builds the scene in a fixed order, waits for the pixel font, then runs the loop.
 import './styles.css';
 import { W, G, keys, touch } from './state.js';
-import { scene, resize } from './render/renderer.js';
+import { scene, resize, renderer } from './render/renderer.js';
 import { buildTextures } from './render/materials.js';
 import { render, snapCam } from './render/camera.js';
 import { initWorld, buildLevel } from './world/level.js';
@@ -30,6 +30,6 @@ function loop(now){ const dt = Math.min(.05, (now - last) / 1000); last = now; G
   buildTextures(); buildJets(W.jets); W.marker = makeMarker(); scene.add(W.marker);
   resize(); buildLevel(0); setButtons(); snapCam(); setSt('title');
   // Test hook (used by scripts/smoke.mjs and manual console testing).
-  window.__dd = {get st(){ return G.st; }, get ps(){ return G.ps; }, set ps(v){ G.ps = v; }, get score(){ return G.score; }, get tires(){ return G.tires; }, get piles(){ return W.piles; }, startLevel, flagPress, advance, land, PILES, LEVELS, worldAt, keys, touch, G, W, share, music};
+  window.__dd = {get st(){ return G.st; }, get ps(){ return G.ps; }, set ps(v){ G.ps = v; }, get score(){ return G.score; }, get tires(){ return G.tires; }, get piles(){ return W.piles; }, startLevel, flagPress, advance, land, PILES, LEVELS, worldAt, keys, touch, G, W, share, music, snapCam, get info(){ return renderer.info; }};
   requestAnimationFrame(loop);
 })();

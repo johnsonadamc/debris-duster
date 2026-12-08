@@ -7,6 +7,7 @@ import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferG
 import { W } from '../../state.js';
 import { FR } from '../../render/batch.js';
 import { frame, at, tp, tf, tr } from '../../world/track.js';
+import { carGeo, busGeo, utilTruckGeo, CAR_KINDS, paintMat } from '../../world/models.js';
 import { roadCanvas, asphCanvas, sandCanvas, grassCanvas, walkCanvas, leafCanvas, barkCanvas, litterCanvas, driftCanvas, sprayCanvas, mossCanvas } from './surfaces.js';
 
 export const CH = 80;                         // chunk length along the track (m)
@@ -85,20 +86,10 @@ function mossGeo(){
 }
 const SHAPES = {
   // vehicles, nose toward -z, wheels on y = 0
-  bus: prof([[5.25, .55], [5.25, 1.35], [4.05, 1.5], [3.8, 2.95], [3.6, 3.05], [-5.15, 3.05], [-5.25, 2.85], [-5.25, .55]], 2.45),
-  busGlass: prof([[4.07, 1.55], [3.83, 2.75], [3.6, 2.75], [3.6, 1.55]], 2.2),
-  utilCab: prof([[1.6, .5], [1.62, 1.15], [1.45, 1.35], [.55, 1.45], [.15, 2.25], [-1.2, 2.25], [-1.2, .5]], 2.3),
-  utilGlass: prof([[.57, 1.46], [.19, 2.15], [-.5, 2.15], [-.5, 1.46]], 2.34),
+  bus: busGeo(),
+  util: utilTruckGeo(0),                                    // parked bucket truck
   bin: new THREE.CylinderGeometry(.5, .4, 1, 4, 1).rotateY(Math.PI / 4),   // wheelie-bin body: square, wider at the top
-  sedan: prof([[2.3, .3], [2.32, .62], [2.2, .8], [.95, .93], [-1.55, .95], [-2.25, .88], [-2.3, .55], [-2.28, .3]], 1.84),
-  sedanGlass: prof([[.98, .92], [.3, 1.4], [-.95, 1.4], [-1.6, .94]], 1.64),
-  sedanRoof: prof([[.42, 1.33], [.3, 1.44], [-.95, 1.44], [-1.1, 1.33]], 1.56),
-  suv: prof([[2.38, .34], [2.4, .78], [2.25, 1], [1.05, 1.08], [-2.36, 1.08], [-2.4, .7], [-2.38, .34]], 1.9),
-  suvGlass: prof([[1.08, 1.07], [.5, 1.6], [-2.1, 1.6], [-2.3, 1.07]], 1.7),
-  suvRoof: prof([[.62, 1.5], [.5, 1.65], [-2.1, 1.65], [-2.16, 1.5]], 1.62),
-  pickup: prof([[2.72, .38], [2.75, .85], [2.6, 1.04], [1.5, 1.1], [-2.72, 1.1], [-2.75, .8], [-2.72, .38]], 1.94),
-  pickupGlass: prof([[1.52, 1.09], [1.02, 1.62], [-.3, 1.62], [-.42, 1.09]], 1.72),
-  pickupRoof: prof([[1.14, 1.52], [1.02, 1.67], [-.3, 1.67], [-.34, 1.52]], 1.64),
+  ...Object.fromEntries(CAR_KINDS.map(k => [k, carGeo(k)])),   // sedan, hatch, suv, van, pickup (world/models.js)
   box: new THREE.BoxGeometry(1, 1, 1),
   cyl: new THREE.CylinderGeometry(1, 1, 1, 8),
   cyl5: new THREE.CylinderGeometry(1, 1, 1, 5),
@@ -130,7 +121,8 @@ export const GEO = SHAPES;
 const base = new THREE.MeshLambertMaterial({color:'#ffffff', flatShading:true});
 const MATS = {'#': base};
 // Shapes that bring their own look when placed with a plain '#hex' color (the color still tints each one).
-const GEOMAT = {};                  // near the rider these shapes are drawn with the finer geometry
+const GEOMAT = {};
+for (const k of [...CAR_KINDS, 'bus', 'util']) GEOMAT[k] = paintMat();   // cars: one geometry each, painted by the instance color                  // near the rider these shapes are drawn with the finer geometry
 export const defMat = (name, m) => { MATS[name] = m; return m; };
 const _e = new THREE.Euler(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _v = new THREE.Vector3(), _m = new THREE.Matrix4(), _c = new THREE.Color();
 let BAT = new Map(), curChunk = 0;
@@ -258,3 +250,4 @@ export function buildKitTextures(){
 // A text sign material (cached by key).
 export function signMat(key, w, h, draw){ if (MATS[key]) return key; defMat(key, new THREE.MeshLambertMaterial({map:tex(w, h, draw), flatShading:true})); return key; }
 export const yawFrame = () => Math.atan2(-tf.x, -tf.z);
+W.kit = { P, fr, flushKit };   // test hook: scripts/modelshots.mjs lines models up on the road for close-ups

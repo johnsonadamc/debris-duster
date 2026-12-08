@@ -61,7 +61,7 @@ export function buildScenic(){
   W.sv = {sAt, R};                              // test hook: screenshot scripts place the camera by route mile
   farShores(len);
   if (DMG) damage(E, len, rh);
-  setLift(null); makeSky('#c3d2dc');             // below the horizon is bay haze, not lawn
+  setLift(null); makeSky('#c3d2dc', { cover:.4 });            // below the horizon is bay haze, not lawn
   flushKit(W.LG); showChunks(-80, 380);
 }
 

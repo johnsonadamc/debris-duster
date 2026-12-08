@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { rng, rr, pickA } from '../../rng.js';
 import { P, seg, fr, tex, defMat, signMat } from './kit.js';
+import { FR } from '../../render/batch.js';
 import { quad, texMat } from './street.js';
 import { liveOak, crape, sabal, magnolia, pine, cedar, shrub, hedge } from './flora.js';
 import { STORM_NAME } from '../../config.js';
@@ -122,30 +123,12 @@ export function house(o){
 
 // ---------- yard props ----------
 const CARS = ['#e8e8e6', '#b8bcc0', '#26282c', '#6a6e74', '#24365c', '#8a1e22', '#c8c2b4', '#3a4a3a', '#e8e8e6'];
-// Parked car at local (x, z), nose toward local -z before the ry turn: sedan, SUV or pickup. The bodies are extruded
-// side profiles (raked windshield, sloped hood, roof), with a glass cabin, pillars, bumpers, grille, lights, mirrors,
-// dark wheel arches and tires with hubcaps.
+// Parked car at local (x, z), nose toward local -z before the ry turn. One shaped, painted model each (world/models.js):
+// a sedan or hatchback, an SUV or van, or a pickup. The rng picks pickup / SUV / car as it always has; the body style
+// within each comes from where the car stands, so the streets did not move.
 export function car(x, z, ry = 0, col = pickA(CARS), truck = rng() < .3){
-  const suv = !truck && rng() < .4, kind = truck ? 'pickup' : suv ? 'suv' : 'sedan', l = truck ? 5.5 : suv ? 4.8 : 4.6, hw = truck ? .97 : suv ? .95 : .92, sy = Math.sin(ry), cy = Math.cos(ry);
-  const B = (c, u, y, v, sx, h, sz, g = 'box') => P(g, c, x + u * cy + v * sy, y, z - u * sy + v * cy, sx, h, sz, 0, ry, 0);
-  B(col, 0, 0, 0, 1, 1, 1, kind); B('glass', 0, 0, 0, 1, 1, 1, kind + 'Glass'); B(col, 0, 0, 0, 1, 1, 1, kind + 'Roof');
-  const belt = truck || suv ? 1.08 : .93, top = truck ? 1.6 : suv ? 1.6 : 1.4, zf = truck ? -1.5 : suv ? -1.05 : -.95, zr = truck ? .4 : suv ? 2.25 : 1.55;
-  // pillars: door posts between the side windows
-  for (const v of truck ? [-.55] : suv ? [-.1, 1.1] : [.3]) B(col, 0, (belt + top) / 2, v, hw * 2 - .18, top - belt, .1);
-  // bumpers, grille, lights, plate
-  B('#26282c', 0, .46, -l / 2 + .02, hw * 2 + .02, .2, .16); B('#26282c', 0, .46, l / 2 - .02, hw * 2 + .02, .2, .16); B('#141517', 0, .68, -l / 2 + .03, hw * 1.1, .2, .06);
-  for (const u of [-hw + .3, hw - .3]){ B('#f6f2dc', u, .72, -l / 2 + .05, .4, .13, .08); B('#c4201c', u, belt - .16, l / 2 - .03, .34, .16, .06); }
-  B('#e8e8e2', 0, .56, l / 2 - .01, .5, .14, .04);
-  // mirrors
-  for (const u of [-hw - .07, hw + .07]) B(col, u, belt + .1, zf + .25, .16, .12, .1);
-  if (truck){ B('#141517', 0, 1.105, 1.6, hw * 2 - .24, .02, 2.1); for (const u of [-hw + .05, hw - .05]) B(col, u, 1.2, 1.6, .1, .2, 2.2); B(col, 0, 1.2, 2.68, hw * 2, .2, .1); B(col, 0, 1.2, .5, hw * 2, .2, .1); }
-  else if (suv){ for (const u of [-.6, .6]) B('#3a3c40', u, 1.69, .7, .05, .05, 2.2); }
-  // wheel arches and wheels
-  for (const [u, v] of [[-1, l * .31], [1, l * .31], [-1, -l * .31], [1, -l * .31]]){
-    const px = x + u * (hw - .1) * cy + v * sy, pz = z - u * (hw - .1) * sy + v * cy, r = truck || suv ? .38 : .33;
-    P('cyl', '#101112', x + u * (hw - .05) * cy + v * sy, r + .02, z - u * (hw - .05) * sy + v * cy, r + .1, .14, r + .1, 0, ry, Math.PI / 2);
-    P('cyl', '#17181a', px, r, pz, r, .26, r, 0, ry, Math.PI / 2); P('cyl', '#aeb2b6', px, r, pz, r * .52, .29, r * .52, 0, ry, Math.PI / 2);
-  }
+  const suv = !truck && rng() < .4, e = FR.elements, h = Math.abs(Math.sin(e[12] * 12.9898 + e[14] * 78.233 + x * 3.7 + z * 1.3) * 43758.5453) % 1;
+  P(truck ? 'pickup' : suv ? (h < .3 ? 'van' : 'suv') : (h < .35 ? 'hatch' : 'sedan'), col, x, 0, z, 1, 1, 1, 0, ry, 0);
 }
 export const drive = (X, z, xEnd, w = 3) => P('box', '#bdb9ae', (-X + C.rh + xEnd) / 2, .132, z, xEnd + X - C.rh, .03, w);
 function mailbox(X, z){ const x = -X + C.E.walk1 + .4, c = pickA(['#222222', '#e8e8e8', '#2a3a5a']); P('box', '#6a5a48', x, .55, z, .1, 1.1, .1); P('box', '#6a5a48', x - .12, .95, z, .3, .06, .08); P('box', c, x, 1.16, z, .46, .16, .22); P('cyl', c, x, 1.24, z, .11, .46, .11, 0, 0, Math.PI / 2); P('box', '#c4201c', x + .05, 1.3, z + .13, .14, .08, .02); }
@@ -155,28 +138,14 @@ export function bin(x, z, tipped = false, col = pickA(['#2b5a3a', '#2b5a3a', '#2
   else { P('bin', col, x, .34, z, .66, 1, .7, 0, 0, Math.PI / 2); P('box', col, x + .62, .2, z, .07, .5, .76, 0, 0, .5); P('ico', '#1c1c1e', x + 1.1, .22, z + .2, .3, .22, .3); P('ico', '#e8e8e2', x + 1.5, .16, z - .25, .22, .16, .22); }
 }
 function bins(x, z){ if (rng() < .5){ bin(x, z); if (rng() < .5) bin(x, z + .85, false, '#2a4a7a'); } else bin(x, z, true); }
-// School bus (nose toward local -z): hooded cab, window band, black rub rails, stop arm, roof hatches, red and amber flashers.
+// School bus (nose toward local -z): one shaped model (hood, raked windshield, window posts, rub rails, stop arm, flashers).
 export function schoolBus(x, z, flip = false){
-  const k = flip ? -1 : 1, Y = '#e8b020', ry = flip ? Math.PI : 0;
-  P('bus', Y, x, 0, z, 1, 1, 1, 0, ry, 0); P('busGlass', 'glass', x, 0, z, 1, 1, 1, 0, ry, 0);
-  for (const u of [-1.235, 1.235]){ P('box', 'glass', x + u, 2.25, z + k * .7, .03, .72, 8.4); for (let i = 0; i < 11; i++) P('box', Y, x + u * 1.002, 2.25, z + k * (-3.4 + i * .82), .03, .76, .09); for (const y of [1.25, 1.62, 1.82]) P('box', '#1a1a1a', x + u * 1.004, y, z + k * .9, .03, .07, 8.6); }
-  P('box', 'glass', x, 2.3, z + k * 5.26, 1.5, .7, .03); P('box', '#1a1a1a', x, .6, z - k * 5.27, 2.3, .26, .1); P('box', '#1a1a1a', x, .6, z + k * 5.27, 2.47, .26, .1); P('box', '#1a1a1a', x, 1.05, z - k * 5.26, 1.3, .5, .04);
-  for (const u of [-.85, .85]){ P('box', '#f6f2dc', x + u, 1.1, z - k * 5.27, .3, .22, .04); P('box', '#c4201c', x + u, 1.3, z + k * 5.27, .3, .3, .04); P('sph', '#c4201c', x + u, 2.85, z - k * 3.72, .11, .11, .06); P('sph', '#e8a020', x + u * .6, 2.85, z - k * 3.72, .11, .11, .06); P('sph', '#c4201c', x + u, 2.85, z + k * 5.26, .11, .11, .06); }
-  P('cyl', '#c4201c', x - k * 1.3, 2, z - k * 2.9, .26, .04, .26, 0, 0, Math.PI / 2); P('box', '#f2f2ee', x - k * 1.33, 2, z - k * 2.9, .01, .1, .3);
-  for (const v of [-1.5, 2.5]) P('box', '#f2f2ee', x, 3.08, z + k * v, .8, .07, .8);
-  for (const v of [-3.5, 3.2]) for (const u of [-1.08, 1.08]){ P('cyl', '#17181a', x + u, .5, z + k * v, .5, .32, .5, 0, 0, Math.PI / 2); P('cyl', Y, x + u, .5, z + k * v, .2, .35, .2, 0, 0, Math.PI / 2); }
-  P('box', sign('SCHOOL BUS', '#e8b020', '#1a1a1a', 'bold 20px Arial, sans-serif'), x, 2.84, z - k * 3.82, 1.4, .2, .02);
+  const k = flip ? -1 : 1;
+  P('bus', '#ffffff', x, 0, z, 1, 1, 1, 0, flip ? Math.PI : 0, 0);
+  P('box', sign('SCHOOL BUS', '#e8b020', '#1a1a1a', 'bold 20px Arial, sans-serif'), x, 2.9, z - k * 3.76, 1.4, .2, .02, -.5 * k);
 }
-// Utility bucket truck (nose toward local -z): cab, service body with bins, outriggers, folded boom and bucket, amber beacon.
-export function bucketTruck(x = 0, z = 0){
-  const Wt = '#f2f2ee';
-  P('utilCab', Wt, x, 0, z - 3.2, 1, 1, 1); P('utilGlass', 'glass', x, 0, z - 3.2, 1, 1, 1); for (const u of [-1.16, 1.16]) P('box', 'glass', x + u, 1.82, z - 3.75, .03, .6, .9);
-  P('box', '#26282c', x, .62, z - 4.85, 2.34, .3, .14); for (const u of [-.8, .8]) P('box', '#f6f2dc', x + u, 1, z - 4.83, .34, .2, .05); P('box', '#141517', x, 1, z - 4.83, 1, .3, .05); P('box', '#e8b020', x, 2.33, z - 3.7, .9, .12, .3);
-  P('box', Wt, x, 1.35, z + .7, 2.4, 1.3, 6.2); P('box', '#26282c', x, .6, z + .7, 2.2, .3, 6.2); for (const u of [-1.21, 1.21]) for (let i = 0; i < 4; i++){ P('box', '#d8d8d2', x + u, 1.4, z - 1.6 + i * 1.5, .03, .95, 1.3); P('box', '#3a3c40', x + u * 1.01, 1.45, z - 1.6 + i * 1.5, .03, .06, .3); }
-  for (const u of [-1.5, 1.5]){ P('box', '#e8b020', x + u * .9, .7, z + 2.4, .5, .16, .16); P('box', '#3a3c40', x + u, .35, z + 2.4, .14, .7, .14); P('box', '#3a3c40', x + u, .03, z + 2.4, .5, .06, .5); }
-  P('cyl', '#d8d8d2', x, 2.3, z + 2.2, .45, .7, .45); seg(Wt, x, 2.6, z + 2.2, x, 7.4, z - 1.4, .2, .16); seg(Wt, x, 7.4, z - 1.4, x, 7.9, z - 2.4, .14, .12); P('box', Wt, x, 8, z - 2.9, .95, 1.05, .95); P('box', '#3a3c40', x, 8.55, z - 2.9, 1, .06, 1);
-  for (const v of [-3.9, .9, 2.1]) for (const u of [-1.08, 1.08]){ P('cyl', '#17181a', x + u, .48, z + v, .48, .3, .48, 0, 0, Math.PI / 2); P('cyl', '#d8d8d2', x + u, .48, z + v, .2, .33, .2, 0, 0, Math.PI / 2); }
-}
+// Utility bucket truck, parked (nose toward local -z): the shaped model from world/models.js with its boom folded over the cab.
+export function bucketTruck(x = 0, z = 0){ P('util', '#ffffff', x, 0, z - .6, 1.12, 1.12, 1.12); }
 // Alpha-textured fences are laid in short panels so the bars, pickets and mesh keep their real spacing
 // (one long box would stretch a single texture over the whole run and read as a solid wall).
 const PANEL = {picket:1.6, iron:1.6, chain:2};

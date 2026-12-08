@@ -1,6 +1,7 @@
 // Small dynamic objects: rolling trash can, power-up pickups, thrown flags, the target marker.
 import * as THREE from 'three';
 import { mk } from '../render/materials.js';
+import { Solid, paintMat, person as personModel } from '../world/models.js';
 import { FL } from '../config.js';
 import { TREATS, makeTreat } from './treats.js';
 
@@ -25,16 +26,19 @@ export function makeDragger(person){
   g.userData = { person, br }; return g;
 }
 
-// Road crew flagger with a STOP / SLOW paddle (street 4). The paddle flips on a timer.
+// Road crew flagger with a STOP / SLOW paddle (street 4). The paddle flips on a timer. A hi-vis worker from
+// world/models.js, paddle arm up, facing the rider. `person` is the jogger this used to dress up: it is still made by
+// the caller so the street's rng runs as it always has, and dropped here.
 export function makeFlagger(person, stop, slow){
-  const g = new THREE.Group(); g.add(person); person.rotation.y = Math.PI;
-  mk('box', '#d4ff3a', .52, .56, .34, 0, 1.2, 0, person); mk('box', '#f2f2ec', .53, .05, .35, 0, 1.1, 0, person);   // hi-vis vest
-  mk('sph', '#ffd23a', .14, .08, .15, 0, 1.76, 0, person);                                                       // hard hat
-  mk('cyl', '#9a9aa2', .03, 2, .03, .35, 1, 0, g);
-  const red = mk('cyl', '#d8262a', .36, .03, .36, .35, 2.15, 0, g); red.rotation.x = Math.PI / 2;
-  const org = mk('box', '#ff9a1a', .5, .5, .03, .35, 2.15, 0, g); org.rotation.z = Math.PI / 4;
-  stop.position.set(.35, 2.75, 0); slow.position.copy(stop.position); stop.scale.set(2.6, .49, 1); slow.scale.copy(stop.scale); g.add(stop, slow);
-  g.userData = { stop, slow, red, org }; return g;
+  person.traverse(o => { if (o.isMesh) o.geometry.dispose(); });
+  const g = new THREE.Group(), S = new Solid(); personModel(S, { pose:'flag', hat:'#f4f4ee' });
+  const [hx, hy, hz] = S.hands[0], px = -hx, pz = -hz;                                                          // the model is turned to face up the street
+  const body = new THREE.Mesh(S.geometry(), paintMat()); body.rotation.y = Math.PI; g.add(body);
+  mk('cyl', '#9a9aa2', .025, 2.1, .025, px, 1.1, pz, g);
+  const red = mk('cyl', '#d8262a', .36, .03, .36, px, 2.2, pz, g); red.rotation.x = Math.PI / 2;
+  const org = mk('box', '#ff9a1a', .5, .5, .03, px, 2.2, pz, g); org.rotation.z = Math.PI / 4;
+  stop.position.set(px, 2.8, pz); slow.position.copy(stop.position); stop.scale.set(2.6, .49, 1); slow.scale.copy(stop.scale); g.add(stop, slow);
+  g.userData = { stop, slow, red, org, hy }; return g;
 }
 
 // Pickups: battery (boost charge), jet (Blue Angels diamond), and the landmark food and drink in entities/treats.js.

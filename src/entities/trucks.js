@@ -5,37 +5,32 @@
 // Both face local -z. Everything static is merged into one vertex-colored mesh per group; the boom
 // (slew > main boom > jib > grapple) stays articulated so it can load.
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { GEO, SPECIAL, mk } from '../render/materials.js';
+import { Solid, paintMat, cab, person } from '../world/models.js';
 
-const VCOL = new THREE.MeshLambertMaterial({ vertexColors:true, flatShading:true });
 const LIT = {};   // unlit colors for lamps
 const lit = c => LIT[c] || (LIT[c] = new THREE.MeshBasicMaterial({ color:c }));
-const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _c = new THREE.Color();
+const _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3();
 
-// Collects primitives and merges them into one mesh: B.add(geo, color, sx, sy, sz, x, y, z, rx, ry, rz).
+// Collects primitives into one Solid (world/models.js: smooth round parts, baked colors, a little gloss):
+// B.add(shape, color, sx, sy, sz, x, y, z, rx, ry, rz, paint). B.S is the Solid itself, for the shaped parts.
 function builder(){
-  const gs = [];
-  return {
-    add(geo, col, sx, sy, sz, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0){
-      const g = GEO[geo].clone().toNonIndexed(); g.deleteAttribute('uv');
-      _m.compose(_p.set(x, y, z), _q.setFromEuler(_e.set(rx, ry, rz)), _s.set(sx, sy, sz)); g.applyMatrix4(_m);
-      _c.set(col); const n = g.attributes.position.count, a = new Float32Array(n * 3);
-      for (let i = 0; i < n; i++){ a[i * 3] = _c.r; a[i * 3 + 1] = _c.g; a[i * 3 + 2] = _c.b; }
-      g.setAttribute('color', new THREE.BufferAttribute(a, 3)); gs.push(g);
+  const S = new Solid();
+  return { S,
+    add(geo, col, sx, sy, sz, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, k = 0){
+      if (geo === 'box') S.box(col, sx, sy, sz, x, y, z, rx, ry, rz, k);
+      else if (geo === 'cyl'){ _p.set(0, sy / 2, 0).applyQuaternion(_q.setFromEuler(_e.set(rx, ry, rz))); S.cyl(col, sx, sx, [x - _p.x, y - _p.y, z - _p.z], [x + _p.x, y + _p.y, z + _p.z], 8, k); }
+      else S.ball(col, sx, sy, sz, x, y, z, 6, 4, k);
     },
-    mesh(parent){ const m = new THREE.Mesh(mergeGeometries(gs), VCOL); for (const g of gs) g.dispose(); if (parent) parent.add(m); return m; }
+    mesh(parent){ const m = new THREE.Mesh(S.geometry(), paintMat()); if (parent) parent.add(m); return m; }
   };
 }
 
 const BLK = '#1d1e22', RIB = '#2c2d33', RAIL = '#0f0f12', WHT = '#eeeeea', CHR = '#c4c8d0', TIRE = '#141416', HUB = '#dcdfe4', RED = '#d8262a', BOOM = '#cfd2d8', DARK = '#33353b';
 
 function wheel(B, x, z, dual){
-  const w = dual ? .62 : .34, sx = Math.sign(x);
-  B.add('cyl', TIRE, .53, w, .53, x, .53, z, 0, 0, Math.PI / 2);
-  B.add('cyl', HUB, .3, w + .04, .3, x, .53, z, 0, 0, Math.PI / 2);
-  B.add('cyl', '#8a8e96', .12, .1, .12, x + sx * (w / 2 + .03), .53, z, 0, 0, Math.PI / 2);
-  if (dual) B.add('cyl', TIRE, .54, .05, .54, x, .53, z, 0, 0, Math.PI / 2);   // groove between the duals
+  const sx = Math.sign(x), w = dual ? .62 : .34; B.S.wheel(x, z, .53, w, sx, HUB, 12, 6);
+  if (dual) B.S.cyl('#0c0c0e', .535, .535, [x - .03, .53, z], [x + .03, .53, z], 12, 0, 0);   // groove between the duals
 }
 
 // The tall black box. z0..z1 = front..back (front is smaller z), bottom at y0. Ribs, rails, stripe, reflective tape.
@@ -83,13 +78,8 @@ function rearLamps(g, z, y0 = 1.15, h = 3, w = 2.5){
   L(red, .36, .08, 0, y0 + h - .1);
 }
 
-// One hi-vis worker bust for the loader seat.
-function operator(B, x, y, z){
-  B.add('box', '#2a3550', .34, .2, .4, x, y + .1, z - .08);                                     // legs
-  B.add('box', '#d4ff3a', .4, .5, .26, x, y + .45, z); B.add('box', '#f2f2ee', .41, .05, .27, x, y + .4, z);
-  B.add('sph', '#a8714a', .12, .14, .12, x, y + .84, z); B.add('sph', '#ffd23a', .15, .09, .16, x, y + .95, z);
-  for (const sx of [-1, 1]) B.add('box', '#d4ff3a', .1, .1, .36, x + sx * .22, y + .5, z - .2);
-}
+// The loader's operator, seated.
+function operator(B, x, y, z){ B.S.at(x, y - .9, z + .1, 0, 0, 0, () => person(B.S, { pose:'seat' })); }
 
 // userData: { boom:{slew, main, jib, claw, tines, load}, loaderSide, pose(t), stow() }
 export function makeGrappleTruck(){
@@ -98,22 +88,18 @@ export function makeGrappleTruck(){
   B.add('box', DARK, .95, .26, 9.3, 0, .98, .1);
   for (const sx of [-1, 1]){ wheel(B, sx * 1.05, -3.75, false); wheel(B, sx * .95, 1.55, true); wheel(B, sx * .95, 2.85, true); }
   for (const z of [-3.75, 1.55, 2.85]) B.add('cyl', '#22242a', .11, 2, .11, 0, .53, z, 0, 0, Math.PI / 2);
-  // hood, fenders, grille, bumper, lamps
-  B.add('box', WHT, 1.75, .78, 1.55, 0, 1.6, -4); B.add('box', WHT, 1.6, .16, 1.45, 0, 2.03, -3.98, .06, 0, 0);
-  for (const sx of [-1, 1]){ B.add('box', WHT, .5, .3, 1.35, sx * 1.02, 1.2, -3.75); B.add('box', WHT, .5, .2, .5, sx * 1.02, 1.02, -4.5, .5, 0, 0);
-    B.add('box', '#fff6c0', .3, .2, .06, sx * .98, 1.32, -4.8); B.add('box', '#ffb020', .12, .12, .06, sx * 1.2, 1.32, -4.78); }
-  B.add('box', CHR, 1.3, .86, .08, 0, 1.58, -4.8); for (let i = 0; i < 6; i++) B.add('box', '#5a5e66', .05, .76, .03, -.5 + i * .2, 1.58, -4.85);
-  B.add('box', CHR, 2.45, .3, .3, 0, .78, -4.9); B.add('box', '#1c1c1e', .5, .12, .05, 0, .78, -5.06);
-  // cab
-  B.add('box', WHT, 2.2, 1.55, 1.6, 0, 2.05, -2.55); B.add('box', WHT, 2.1, .14, 1.5, 0, 2.88, -2.5);
-  B.add('box', '#1e2a36', 1.9, .68, .06, 0, 2.38, -3.36, -.14, 0, 0); B.add('box', '#3d5268', 1.9, .16, .05, 0, 2.62, -3.37, -.14, 0, 0);
-  B.add('box', WHT, .07, .7, .08, 0, 2.38, -3.38, -.14, 0, 0);
+  // conventional cab: a shaped hood, raked windshield and doors (world/models.js), curved fenders, chrome grille and bumper
+  cab(B.S, { z0:-4.84, zc:-3.4, zw:-3.12, zb:-1.75, hw:1.1, hood:.84, y0:1.22, hoodY:2.0, beltY:2.12, roofY:2.9 }, WHT, 1);
+  for (const sx of [-1, 1]){ B.S.fender(WHT, sx * .74, sx * 1.3, .53, -3.75, .72, .35, Math.PI - .5, 7);
+    B.add('box', '#fff6c0', .3, .2, .06, sx * .98, 1.32, -4.8, 0, 0, 0, 2); B.add('box', '#ffb020', .12, .12, .06, sx * 1.2, 1.32, -4.78, 0, 0, 0, 2); B.add('box', WHT, .5, .34, .4, sx * 1.02, 1.36, -4.62); }
+  B.add('box', CHR, 1.3, .86, .08, 0, 1.58, -4.84, 0, 0, 0, 2); for (let i = 0; i < 6; i++) B.add('box', '#5a5e66', .05, .76, .03, -.5 + i * .2, 1.58, -4.89);
+  B.add('box', CHR, 2.45, .3, .3, 0, .78, -4.9, 0, 0, 0, 2); B.add('box', '#1c1c1e', .5, .12, .05, 0, .78, -5.06);
   for (const sx of [-1, 1]){
-    B.add('box', '#1e2a36', .04, .62, .9, sx * 1.11, 2.42, -2.72); B.add('box', '#c9ccd0', .03, 1.4, .04, sx * 1.11, 2.02, -2.12);   // window, door seam
-    B.add('box', '#2a6fb8', .03, .26, .5, sx * 1.115, 1.86, -2.7); B.add('box', '#8a8e96', .04, .05, .16, sx * 1.12, 2.05, -2.3);    // hauler logo, handle
-    B.add('box', '#18181a', .1, .5, .22, sx * 1.42, 2.42, -3.3); B.add('box', '#18181a', .34, .04, .04, sx * 1.26, 2.62, -3.3); B.add('box', '#18181a', .34, .04, .04, sx * 1.26, 2.22, -3.3);
-    B.add('cyl', CHR, .3, 1.15, .3, sx * .98, .86, -2.35, Math.PI / 2, 0, 0); B.add('box', '#3a3c42', .36, .06, .8, sx * 1.02, 1.22, -2.4);   // tank + step
-    B.add('cyl', CHR, .075, 2.1, .075, sx * .98, 2.75, -1.62); B.add('cyl', '#3a3c42', .1, .7, .1, sx * .98, 2.3, -1.62);             // stacks
+    B.add('box', '#c9ccd0', .03, 1.3, .04, sx * 1.11, 1.9, -2.12);                                                                   // door seam
+    B.add('box', '#2a6fb8', .03, .26, .5, sx * 1.115, 1.76, -2.7); B.add('box', '#8a8e96', .04, .05, .16, sx * 1.12, 1.98, -2.3);    // hauler logo, handle
+    B.add('box', '#18181a', .1, .5, .22, sx * 1.42, 2.42, -3.2); B.add('box', '#18181a', .34, .04, .04, sx * 1.26, 2.62, -3.2); B.add('box', '#18181a', .34, .04, .04, sx * 1.26, 2.22, -3.2);
+    B.add('cyl', CHR, .3, 1.15, .3, sx * .98, .86, -2.35, Math.PI / 2, 0, 0, 2); B.add('box', '#3a3c42', .36, .06, .8, sx * 1.02, 1.22, -2.4);   // tank + step
+    B.add('cyl', CHR, .075, 2.1, .075, sx * .98, 2.75, -1.62, 0, 0, 0, 2); B.add('cyl', '#3a3c42', .1, .7, .1, sx * .98, 2.3, -1.62);             // stacks
   }
   for (let i = 0; i < 5; i++) B.add('box', '#ffb020', .1, .07, .1, -.8 + i * .4, 2.98, -3.1);
   // box with the cab shield reaching forward over the cab

@@ -2,22 +2,24 @@
 // Coordinates are local to the current frame: x across, y up, z along the street (-z = forward).
 import * as THREE from 'three';
 import { put } from '../render/batch.js';
-import { SPECIAL, texMat, ctex } from '../render/materials.js';
+import { SPECIAL, GEO, GEOSET, texMat, ctex } from '../render/materials.js';
+import { paintMat, coneGeo, drumGeo, workerGeo } from './models.js';
+
+// Shaped models (world/models.js) go through put() like any primitive: put(model(name, make), 'paint', x, 0, z, 1, 1, 1, 0, ry).
+SPECIAL.paint = paintMat();
+export const model = (name, make) => { if (!GEO[name]){ GEO[name] = make(); GEOSET.add(GEO[name]); } return name; };
 
 // Deterministic visual noise that does not touch the level rng (so props can vary without moving a street).
 let vs = 1;
 export const vseed = s => { vs = (Math.abs(s * 7919) | 0) % 2147483647 || 1; };
 export const vr = (a = 0, b = 1) => a + ((vs = (vs * 16807) % 2147483647) / 2147483647) * (b - a);
 
-// 28" traffic cone: black base, orange body, two white reflective collars. tip = knocked over.
+// 28" traffic cone: black foot, orange body, two white reflective collars. tip = knocked over.
 export function cone(x, z, tip = 0){
-  if (tip){ put('box', '#141416', x - .33, .21, z, .42, .04, .42, 0, 0, Math.PI / 2); put('cone', '#ff6a14', x + .02, .2, z, .17, .7, .17, 0, 0, -Math.PI / 2); put('cyl', '#f6f6f0', x - .06, .2, z, .115, .08, .115, 0, 0, Math.PI / 2); return; }
-  put('box', '#141416', x, .02, z, .42, .04, .42);
-  put('cone', '#ff6a14', x, .39, z, .17, .7, .17);
-  put('cyl', '#f6f6f0', x, .31, z, .115, .08, .115); put('cyl', '#f6f6f0', x, .49, z, .075, .07, .075);
+  if (tip) put(model('tcone', coneGeo), 'paint', x - .3, .16, z, 1, 1, 1, 0, 0, -Math.PI / 2 + .12); else put(model('tcone', coneGeo), 'paint', x, 0, z, 1, 1, 1);
 }
 // Orange drum with white bands.
-export function drum(x, z){ put('cyl', '#ff6a14', x, .5, z, .28, 1, .24); put('cyl', '#f6f6f0', x, .68, z, .275, .12, .26); put('cyl', '#f6f6f0', x, .4, z, .285, .12, .27); put('cyl', '#141416', x, .03, z, .36, .06, .36); }
+export function drum(x, z){ put(model('tdrum', drumGeo), 'paint', x, 0, z, 1, 1, 1); }
 // Type III barricade across x, width w: three striped rails on two legs, amber lamps on top.
 export function barricade(x, z, w = 2.4, ry = 0){
   const c = Math.cos(ry), s = Math.sin(ry);
@@ -33,13 +35,8 @@ export function workSign(side = 1, key = 'signwork'){
 }
 // A wheel lying on the frame's x axis (axle across the street).
 export function wheel(x, z, r = .45, w = .3, hub = '#c9ccd2'){ put('cyl', '#141416', x, r, z, r, w, r, 0, 0, Math.PI / 2); put('cyl', hub, x, r, z, r * .55, w + .03, r * .55, 0, 0, Math.PI / 2); }
-// Hi-vis worker standing at (x, z), facing ry. Optional hard hat color.
-export function worker(x, z, ry = 0, hat = '#ffd23a'){
-  for (const k of [-.1, .1]) put('box', '#2a3550', x + Math.cos(ry) * k, .45, z - Math.sin(ry) * k, .15, .9, .17, 0, ry, 0);
-  put('box', '#d4ff3a', x, 1.2, z, .44, .6, .26, 0, ry, 0); put('box', '#f2f2ee', x, 1.12, z, .45, .06, .27, 0, ry, 0); put('box', '#ff8a1f', x, 1.32, z, .45, .05, .27, 0, ry, 0);
-  for (const k of [-.28, .28]) put('box', '#d4ff3a', x + Math.cos(ry) * k, 1.18, z - Math.sin(ry) * k, .1, .56, .12, 0, ry, 0);
-  put('sph', '#a8714a', x, 1.66, z, .12, .14, .12); put('sph', hat, x, 1.77, z, .15, .08, .16); put('cyl', hat, x, 1.73, z, .17, .02, .19);
-}
+// Hi-vis worker at (x, z), facing local -z turned by ry. pose: 'stand', 'saw' (chainsaw in hand), 'feed' (a branch held out).
+export function worker(x, z, ry = 0, hat = '#ffd23a', pose = 'stand'){ put(model('wk' + pose + hat, () => workerGeo(pose, hat)), 'paint', x, 0, z, 1, 1, 1, 0, ry, 0); }
 
 // A rod (cable, pipe, boom) between two local points.
 const _a = new THREE.Vector3(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), UP = new THREE.Vector3(0, 1, 0);

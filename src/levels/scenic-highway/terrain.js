@@ -15,7 +15,7 @@ export const edge = rh => ({curb:rh + .2, walk0:rh + .4, walk1:rh + SH});
 export let R = null;                           // ranges in track meters, set by initTerrain
 export function initTerrain(){
   const o = sAt(I10);
-  R = {br0:sAt(BAYOU[0]), br1:sAt(BAYOU[1]), ov:o, ov0:o - 27, ov1:o + 27, ramp0:sAt(7.13), ramp1:sAt(7.35), cerv:sAt(.99), grade:0};
+  R = {br0:sAt(BAYOU[0]), br1:sAt(BAYOU[1]), ov:o, ov0:o - 27, ov1:o + 27, ramp0:sAt(7.13), ramp1:sAt(7.35), sigS:sAt(7.127), sigN:sAt(7.362), cerv:sAt(.99), grade:0};
   at(R.ramp0); R.grade = tp.y;
 }
 export const onBayou = (s, pad = 0) => s > R.br0 - pad && s < R.br1 + pad;

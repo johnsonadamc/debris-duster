@@ -8,6 +8,7 @@ import { at, tp, tf } from '../world/track.js';
 import { trackPoints } from './scenic-highway/route.js';
 import { buildScenic, NOPILE, PEANUTS, showChunks } from './scenic-highway/build.js';
 import { sAt } from './scenic-highway/route.js';
+import { R } from './scenic-highway/terrain.js';
 import { tickSky, HORIZON } from './12th-avenue/sky.js';
 
 // Midday sun from the south-southeast, high: storefronts on both sides of the road catch light, as in the photos.
@@ -20,7 +21,7 @@ export default {
   events:[{t:'claw', at:.2}, {t:'squall', at:.6}], trucks:[{t:'load', at:.42, side:1}, {t:'oncoming', at:.5}, {t:'oncoming', at:.8}], pg:[26,40], hg:[38,58], singers:0, joggers:0,
   pups:[null,'battery','jet',null,null],
   // one bag of boiled peanuts at the roadside stand on the gravel pull-off, one soft serve at the dairy bar by I-10 (both on the right)
-  treats(){ const x = W.rh - 1.5; return [['peanuts', sAt(PEANUTS) + 3, x], ['softserve', sAt(7.085) + 40, x]]; },
+  treats(){ const x = W.rh - 1.5; return [['peanuts', sAt(PEANUTS) + 3, x], ['softserve', R.gas + 40, x]]; },
   brag:'The bluffs are clear.',
   learn:'LIMBS AND JUNK IN ONE PILE? NO FLAG, RIDE PAST IT. KEEP RIGHT FOR TRUCKS.',
   scenery: buildScenic,

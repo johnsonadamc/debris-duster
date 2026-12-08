@@ -1,5 +1,6 @@
 // Assembles W Jackson St: the street, what the Street View drive saw on each side stop by stop, the trees,
 // the neighborhood beyond, then Hurricane Isaias on top (the imagery is from before the storm).
+import { buildCameras } from './cameras.js';
 import { W } from '../../state.js';
 import { rng, rr, pickA } from '../../rng.js';
 import { P, seg, fr, flushKit, buildKitTextures, showChunks, withOffset } from '../12th-avenue/kit.js';
@@ -57,6 +58,7 @@ export function buildJackson(){
     if (!inX(XS, s, 3) && rng() < .4){ fr(s, sd * rr(42, 50), 0, rr(-.2, .2)); const w = rr(7, 11), d = rr(8, 11), c = pickA(['#d9d3c2', '#c9c2ae', '#b8c4b4', '#a85a48', '#d2c3a8']); P('box', c, 0, 1.6, 0, d, 3.2, w); P('cone4', pickA(['#4a4a4e', '#5a4a40', '#6a6a6e']), 0, 4.1, 0, (d + 1) / 1.414, 1.8, (w + 1) / 1.414); if (rng() < .5) P('box', 'tarp', -d * .2, 4.2, 0, d * .5, .06, w * .5, 0, 0, .5); }
     backdrop(s, sd * rr(54, 70));
   }
+  buildCameras(rh);
   endCap(len, rh, E);
   damage(E, len, rh);
   makeSky(undefined, { cover:.5 });

@@ -25,6 +25,7 @@ export function gameOver(why){ G.report = {why}; saveHi(); setSt('over'); jingle
 // The pile currently marked for flagging: nearest unflagged pile from 1 m behind to 24 m ahead.
 export function target(){ let b = null, bd = 1e9; for (const p of W.piles){ if (p.tg || p.done) continue; const d = p.s - G.ps; if (d < -1 || d > 24) continue; if (d < bd){ bd = d; b = p; } } return b; }
 export function throwFlag(c){
+  if (W.level.throwHook && W.level.throwHook(c)) return;   // a street's own use of a button (Jackson St's trash bag)
   if (!W.level.flags.includes(c)) return; flashBtn(c); if (G.cd > 0) return; G.cd = .22;
   const rh = W.rh, ps = G.ps, px = G.px;
   let p = target(); const fg = makeFlag(c); W.LG.add(fg);

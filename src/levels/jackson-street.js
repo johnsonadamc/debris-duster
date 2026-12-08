@@ -16,6 +16,7 @@ import { trackPoints } from './jackson-street/route.js';
 import { buildJackson, XS, NOPILE, showChunks } from './jackson-street/build.js';
 import { tickRiders, riderState } from './jackson-street/riders.js';
 import { throwBag, tickCameras, nearCamera, camStat, CAMS } from './jackson-street/cameras.js';
+import { buildFade, tickFade, fading, fadeState } from './jackson-street/fadeout.js';
 
 const SUN = new THREE.Vector3(.2, .8, .56).normalize();   // midday, from the south: the rider heads west with the sun on the left
 export default {
@@ -28,12 +29,13 @@ export default {
   pups:[null, 'battery', 'jet', null],
   brag:'Jackson Street got its turn.',
   learn:'THE PILES ARE BIGGER OUT HERE. SAME TWO FLAGS.',
-  scenery: buildJackson,
+  scenery(){ buildJackson(); buildFade(); },
   pileOk: p => !inX(XS.filter(x => !x.side || x.side === p.side), p.s, 6) && !NOPILE.some(([a, b]) => p.s > a && p.s < b) && !nearCamera(p.s, p.side),
-  throwHook: throwBag, stat: camStat, cams: () => CAMS, riders: riderState,
+  throwHook: throwBag, stat: camStat, cams: () => CAMS, riders: riderState, fade: fadeState,
   // Bigger piles (Adam: "bigger and somewhat spilling out into the streets"): a second heap of the same kind right behind
   // the first, and loose pieces of it off the curb into the edge of the lane. The spill is the same stuff as the pile.
   pileBuilt(p){
+    if (fading(p.s)) p.done = true;   // the street fades out from here (fadeout.js): the pile is still there, but nobody is asked to flag it
     buildPile({...p, s:p.s + 2.7}); const f = PILES[p.t].f, side = p.side, rh = W.rh;
     for (let i = 0; i < 7; i++){
       frame(p.s + rr(-2.2, 4.6), side * (rh + rr(-1.25, .7)));
@@ -41,5 +43,5 @@ export default {
       else put('box', ['#d8c39a', '#e8e4da', '#8a6a46', '#3e3e42', '#f2a7b8'][i % 5], 0, .05, 0, rr(.3, .9), .05, rr(.15, .5), 0, rr(0, 3), 0);
     }
   },
-  tick(dt){ tickSky(SUN); showChunks(G.ps - 60, G.ps + 330, G.ps - 30, G.ps + 66); tickCameras(dt); tickRiders(dt); }
+  tick(dt){ tickSky(SUN); showChunks(G.ps - 60, G.ps + 330, G.ps - 30, G.ps + 66); tickCameras(dt); tickRiders(dt); tickFade(dt); }
 };

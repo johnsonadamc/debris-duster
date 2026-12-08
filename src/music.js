@@ -84,7 +84,7 @@ export function musicTick(){
     old.g.gain.setValueAtTime(1, c.next); old.g.gain.linearRampToValueAtTime(0, c.next + x); old.src.stop(c.next + x + .05);
     c.voices = [old, voice(ac, c.buf, c.next, x)]; c.next += pass(song);
   }
-  const [level, cut] = mix(G.st);
+  const [lv, cut] = mix(G.st), level = lv * (1 - (W.gone || 0));   // W.gone: a street fading out takes its music with it (Jackson St's ending)
   if (level !== lvl){ lvl = level; master.gain.cancelScheduledValues(now); master.gain.setTargetAtTime(VOL * level, now, .25); }
   if (cut !== far){ const first = far === null; far = cut; tone.frequency.cancelScheduledValues(now); if (first) tone.frequency.setValueAtTime(cut, now); else tone.frequency.setTargetAtTime(cut, now, cut === OPEN ? .18 : .35); }
 }

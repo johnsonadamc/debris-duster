@@ -14,6 +14,7 @@ import { inX } from './12th-avenue/street.js';
 import { tickSky, HORIZON } from './12th-avenue/sky.js';
 import { trackPoints } from './jackson-street/route.js';
 import { buildJackson, XS, NOPILE, showChunks } from './jackson-street/build.js';
+import { tickRiders, riderState } from './jackson-street/riders.js';
 import { throwBag, tickCameras, nearCamera, camStat, CAMS } from './jackson-street/cameras.js';
 
 const SUN = new THREE.Vector3(.2, .8, .56).normalize();   // midday, from the south: the rider heads west with the sun on the left
@@ -29,7 +30,7 @@ export default {
   learn:'THE PILES ARE BIGGER OUT HERE. SAME TWO FLAGS.',
   scenery: buildJackson,
   pileOk: p => !inX(XS.filter(x => !x.side || x.side === p.side), p.s, 6) && !NOPILE.some(([a, b]) => p.s > a && p.s < b) && !nearCamera(p.s, p.side),
-  throwHook: throwBag, stat: camStat, cams: () => CAMS,
+  throwHook: throwBag, stat: camStat, cams: () => CAMS, riders: riderState,
   // Bigger piles (Adam: "bigger and somewhat spilling out into the streets"): a second heap of the same kind right behind
   // the first, and loose pieces of it off the curb into the edge of the lane. The spill is the same stuff as the pile.
   pileBuilt(p){
@@ -40,5 +41,5 @@ export default {
       else put('box', ['#d8c39a', '#e8e4da', '#8a6a46', '#3e3e42', '#f2a7b8'][i % 5], 0, .05, 0, rr(.3, .9), .05, rr(.15, .5), 0, rr(0, 3), 0);
     }
   },
-  tick(dt){ tickSky(SUN); showChunks(G.ps - 60, G.ps + 330, G.ps - 30, G.ps + 66); tickCameras(dt); }
+  tick(dt){ tickSky(SUN); showChunks(G.ps - 60, G.ps + 330, G.ps - 30, G.ps + 66); tickCameras(dt); tickRiders(dt); }
 };

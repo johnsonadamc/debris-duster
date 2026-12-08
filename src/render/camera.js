@@ -40,7 +40,7 @@ export function heroShot(size = 1080, {yaw = .32, pitch = -.25, dist = 5.6, fov 
     cam.position.copy(desiredCam()); cam.lookAt(desiredLook(_v)); cam.aspect = 1 / (1 + rise); cam.fov = fov; cam.setViewOffset(size, size * (1 + rise), 0, size * rise, size, size); cam.updateProjectionMatrix();
     W.marker.visible = false; tickPlacards(null); showFireworks(false);
     if (jets != null && W.launchJets){ W.launchJets(0); G.jetT = jets; } tickJets(0);
-    if (jets != null){ W.jets.rotation.y += yaw * 1.5; W.jets.position.y -= 11.5; W.jets.updateMatrixWorld(true); thinSmoke(.3); }   // the real pass is too high for a square frame: bring it down into the sky beside the rider
+    if (jets != null){ W.jets.rotation.y += yaw * 1.5; W.jets.position.y -= 13.4; W.jets.updateMatrixWorld(true); thinSmoke(.3); }   // the real pass is too high for a square frame: bring it down into the sky beside the rider
     renderer.setRenderTarget(a); renderer.render(scene, cam);
     post.uniforms.tDiffuse.value = a.texture; post.uniforms.uLow.value.set(low, low); post.uniforms.uRes.value.set(size, size); post.uniforms.uFlash.value = 0;
     renderer.setRenderTarget(b); renderer.render(postScene, postCam);

@@ -30,11 +30,18 @@
 //                       do not use the rng, and list the extra types in parkPiles so smoke.mjs checks their flags
 //   hazOk(h)            return false to drop a generated hazard (e.g. a parked truck that would hide a landmark)
 //   treats()            landmark food and drink, [[type, s, x, name?], ...] (name = what the pickup is called when grabbed) (types in entities/treats.js); called after scenery(). ONE item per place, right where the rider passes it
+//   pileBuilt(p)        called after a pile is built: add to it (Jackson St doubles its piles and spills them off the curb)
 //   shadows             sun casts shadows (the level positions W.sun around the rider in tick)
 import twelfthAvenue from './12th-avenue.js';
 import scenicHighway from './scenic-highway.js';
 import pensacolaBeach from './pensacola-beach.js';
+import jacksonStreet from './jackson-street.js';
 
 // Shelved for the beta (Adam, Dec 2026: "remove for now"): gadsden-street.js and bayview-park.js. They still work;
 // import one and add it to the list to bring it back. Unlisted files are left out of the build.
 export const LEVELS = [twelfthAvenue, scenicHighway, pensacolaBeach];
+// Bonus streets come after the game is won and are not part of it: they are not counted in "ALL 3 STREETS", the finale
+// still follows the last street of LEVELS, and the picker only lists them when G.bonus is set (state.js). ALL is every
+// street that can be built; a bonus street's index is its place in ALL.
+export const BONUS = [jacksonStreet];
+export const ALL = [...LEVELS, ...BONUS];

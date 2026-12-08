@@ -2,7 +2,7 @@
 // NPCs and pickups. Seeded per level index, so the same street comes out every run.
 import * as THREE from 'three';
 import { W } from '../state.js';
-import { LEVELS } from '../levels/index.js';
+import { ALL as LEVELS } from '../levels/index.js';
 import { setSeed, rng, rr, pickW, pickA } from '../rng.js';
 import { scene } from '../render/renderer.js';
 import { M, GEOSET, SPECIAL, texMat, ctex, mk } from '../render/materials.js';
@@ -104,7 +104,7 @@ export function buildLevel(i){
   // gameplay objects
   setupTrucks();   // debris trucks from level.trucks: parked ones reserve their stretch of curb and lane
   let s = 22; const sidesP = L.kind === 'scenic' && !custom ? [1] : [-1, 1];
-  while (s < len - 18){ const p = {t:pickW(L.piles), s, side:pickA(sidesP), tg:false, done:false}; if ((!L.pileOk || L.pileOk(p)) && !truckBlocks(p.s, p.side)){ if (L.pileSwap) L.pileSwap(p); piles.push(p); buildPile(p); } s += rr(L.pg[0], L.pg[1]); }
+  while (s < len - 18){ const p = {t:pickW(L.piles), s, side:pickA(sidesP), tg:false, done:false}; if ((!L.pileOk || L.pileOk(p)) && !truckBlocks(p.s, p.side)){ if (L.pileSwap) L.pileSwap(p); piles.push(p); buildPile(p); if (L.pileBuilt) L.pileBuilt(p); } s += rr(L.pg[0], L.pg[1]); }
   s = 45; const laneEdge = truckLaneEdge();
   while (s < len - 20){
     const t = pickW(L.haz), h = {t, s, w:1, d:1};

@@ -18,21 +18,31 @@ import { makeLifted, makeSheriff } from '../entities/streetcars.js';
 import { showBanner } from '../ui/hud.js';
 import { tone, noise } from '../audio.js';
 import { crash } from './flow.js';
+import { rollCoal, tickCoal, resetCoal } from './coal.js';
 
-const call = (r, vol) => r.K === KINDS.sheriff ? siren(vol) : r.K ? revs(vol) : horn(vol);
+const call = (r, vol) => r.K === KINDS.sheriff ? siren(vol && vol * .2) : r.K ? revs(vol) : horn(vol);
 export function horn(vol = .05){ tone(233, .55, 'sawtooth', 0, vol); tone(277, .55, 'sawtooth', 0, vol); }
 
 // Other traffic that uses the same lane rules (Jackson St; models in entities/streetcars.js). kind on a level.trucks
-// entry: 'lift' (a lifted pickup; a number after it picks the neon, 'lift2') or 'sheriff' (lights and siren).
+// entry: 'lift' (a lifted pickup; a number after it picks the neon, 'lift2'), 'sheriff' (lights and siren) or 'coal'
+// (Adam: a lifted pickup that rolls coal on the rider as it goes by, and "immediately after" a sheriff comes up behind
+// "as if the police car were chasing down that pickup"). The coal truck has two exhaust stacks; once its tail is past
+// the rider it blows the cloud (game/coal.js) and runs, and the sheriff SUV is built behind the rider and goes after
+// it, holding a gap so the two are seen together down the street. The cloud waits a moment for a gap in the hazards,
+// since nobody can dodge what they cannot see.
 const KINDS = {
   lift:    { v:13, come:['LIFTED TRUCK COMING!', 'KEEP RIGHT.'], pass:['LIFTED TRUCK ON YOUR LEFT.', 'HE IS NOT SLOWING DOWN.'], honk:['HONK! MOVE RIGHT.', 'HE WANTS THE WHOLE ROAD.'], hit:'lift' },
+  coal:    { v:13, coal:true, come:['LIFTED TRUCK COMING!', 'KEEP RIGHT.'], pass:['LIFTED TRUCK ON YOUR LEFT.', 'HE IS NOT SLOWING DOWN.'], honk:['HONK! MOVE RIGHT.', 'HE WANTS THE WHOLE ROAD.'], hit:'lift' },
   sheriff: { v:17, come:['SHERIFF COMING THROUGH!', 'KEEP RIGHT.'], pass:['SHERIFF BEHIND YOU!', 'KEEP RIGHT, LET HIM BY.'], honk:['WHOOP WHOOP! MOVE RIGHT.', 'LET THE SHERIFF BY.'], hit:'sheriff' },
 };
 const kindOf = k => KINDS[(k || '').replace(/\d+$/, '')];
 function revs(vol = .05){ tone(62, .7, 'sawtooth', 96, vol); tone(124, .5, 'square', 180, vol * .5); noise(.5, vol * 1.2, 300); }
-function siren(vol = .035){ tone(660, .32, 'square', 940, vol); tone(940, .32, 'square', 660, vol, .32); }
+// Adam found the siren "too loud and annoying" and asked for it to be toned down "a lot": a soft sine now instead of a
+// square wave, at about a fifth of the old level, and only while the SUV is close.
+function siren(vol = .007){ tone(660, .32, 'sine', 940, vol); tone(940, .32, 'sine', 660, vol, .32); }
+const clearAhead = d => !(W.haz || []).some(h => h.s + h.d / 2 > G.ps && h.s - h.d / 2 < G.ps + d);
 function makeRig(dir, kind){
-  const K = kindOf(kind), truck = !K ? makeGrappleTruck() : K === KINDS.sheriff ? makeSheriff() : makeLifted(+(kind.match(/\d+$/) || [0])[0]), trailer = K ? new THREE.Group() : makeDebrisTrailer(); W.LG.add(truck, trailer);
+  const K = kindOf(kind), truck = !K ? makeGrappleTruck() : K === KINDS.sheriff ? makeSheriff() : makeLifted(+(kind.match(/\d+$/) || [0])[0], !!K.coal), trailer = K ? new THREE.Group() : makeDebrisTrailer(); W.LG.add(truck, trailer);
   if (K){ const d = truck.userData.dims; Object.assign(truck.userData, { K }); const sh = !!W.level.shadows; truck.traverse(o => { if (o.isMesh && !o.userData.noShadow) o.castShadow = o.receiveShadow = sh; }); return { truck, trailer, dir, s:0, x:0, v:0, K, F:d.front, B:d.back, Wd:d.width }; }
   const sh = !!W.level.shadows; for (const g of [truck, trailer]) g.traverse(o => { if (o.isMesh && !o.userData.noShadow) o.castShadow = o.receiveShadow = sh; });
   return { truck, trailer, dir, s:0, x:0, v:0, F:FRONT, B:BACK, Wd:WIDTH };
@@ -52,7 +62,7 @@ export const truckLaneEdge = () => hasMovers(W.level) ? lane() + WIDTH / 2 + .35
 
 // Called from buildLevel before piles and hazards are generated (static cones go through put()).
 export function setupTrucks(){
-  const L = W.level, len = W.T.len, rh = W.rh; W.trucks = []; W.truckZones = [];
+  const L = W.level, len = W.T.len, rh = W.rh; W.trucks = []; W.truckZones = []; resetCoal();
   for (const d of L.trucks || []){
     if (d.t === 'load'){
       const side = d.side || 1, r = makeRig(1); r.mode = 'load'; r.side = side; r.s = d.at * len; r.x = side * (rh - WIDTH / 2 - .15); r.ph = d.at * 40;
@@ -81,7 +91,7 @@ export function spawnChaser(){ W.trucks.push({ mode:'pending' }); }
 function remove(r){ W.LG.remove(r.truck, r.trailer); r.dead = true; }
 
 export function tickTrucks(dt){
-  const time = G.time, play = G.st === 'play', len = W.T.len;
+  const time = G.time, play = G.st === 'play', len = W.T.len; tickCoal(dt);
   for (const r of W.trucks || []){
     if (r.dead) continue;
     if (r.mode === 'load'){
@@ -116,15 +126,24 @@ export function tickTrucks(dt){
       const inLane = Math.abs(G.px - r.x) < r.Wd / 2 + .9, gap = G.ps - (r.s + r.F);
       let tv;
       if (r.mode === 'follow') tv = G.pv + (gap - 12) * 1.2;
-      else { tv = gap < -r.B - r.F - 20 ? 24 : Math.max(G.pv + (r.K ? 7.5 : 5.5), W.level.speed * 1.35); if (inLane && gap > 0) tv = Math.min(tv, G.pv + (gap - 3.5) * 1.5); }
+      else {
+        tv = gap < -r.B - r.F - 20 ? 24 : Math.max(G.pv + (r.K ? 7.5 : 5.5), W.level.speed * 1.35);
+        if (r.coaled) tv = G.pv + 9;                                                             // he runs for it
+        if (r.after){ tv = G.pv + 12.5; if (!r.after.dead) tv = Math.min(tv, r.after.v + (r.after.s - r.s - 17) * 1.2); }   // the sheriff closes on him, then sits on his tail
+        if (inLane && gap > 0) tv = Math.min(tv, G.pv + (gap - 3.5) * 1.5);
+      }
       tv = Math.max(0, Math.min(24, tv)); r.v += (tv - r.v) * Math.min(1, 3 * dt); r.s += r.v * dt;
       r.honk -= dt; if (r.honk <= 0 && (r.mode === 'follow' ? gap < 20 : inLane && gap > 0 && gap < 9)){ r.honk = r.mode === 'follow' ? 6 : 1.6; call(r, .04); if (r.mode === 'pass') showBanner(r.K ? r.K.honk : ['HONK! MOVE RIGHT.', 'LET THE CLAW TRUCK BY.'], '#ffb020', 1.6); }
       front = r.s + r.F; back = r.s - r.B;
+      if (r.K && r.K.coal && r.mode === 'pass'){
+        if (!r.coaled && back > G.ps + 1.5 && (back > G.ps + 30 || clearAhead(28))){ r.coaled = true; r.ct = 0; rollCoal(r); showBanner(['HE ROLLED COAL ON YOU.', 'SHERIFF IS AFTER HIM. KEEP RIGHT.'], '#ffd23a', 3); tone(50, 1.1, 'sawtooth', 120, .04); noise(1.2, .07, 520); }
+        if (r.coaled && !r.chased && (r.ct += dt) > .8){ r.chased = true; const m = makeRig(1, 'sheriff'); W.trucks.push({ ...m, kind:'sheriff', mode:'pass', s:Math.max(m.F, G.ps - 36), x:lane(), v:G.pv + 9, honk:1.4, after:r }); siren(); }
+      }
       if (back > G.ps + 110 || front > len - 6){ remove(r); continue; }
       // never a rear-end: only counts once its nose is past your back wheel
       if (G.inv <= 0 && G.ps < front - 1 && G.ps > back - .7 && Math.abs(G.px - r.x) < r.Wd / 2 + .35){ crash({ t:r.K ? r.K.hit : 'grapple' }); if (G.st !== 'play') return; }
     }
-    if (r.K){ r.truck.userData.tick(time); if (r.K === KINDS.sheriff && Math.abs(r.s - G.ps) < 70){ r.wail = (r.wail || 0) - dt; if (r.wail <= 0){ r.wail = .66; siren(.012 + .03 * Math.max(0, 1 - Math.abs(r.s - G.ps) / 70)); } } }
+    if (r.K){ r.truck.userData.tick(time); if (r.K === KINDS.sheriff && Math.abs(r.s - G.ps) < 55){ r.wail = (r.wail || 0) - dt; if (r.wail <= 0){ r.wail = .66; siren(.002 + .006 * Math.max(0, 1 - Math.abs(r.s - G.ps) / 55)); } } }
     placeRig(r, Math.sin(time * 9 + r.s) * .012);
   }
 }

@@ -1,6 +1,6 @@
 // Jackson St's moving traffic (behavior: game/trucks.js). Both are built from Adam's reference photos, with no real
 // badges, agency names or unit numbers:
-//   makeLifted(n)   a white crew-cab pickup on a huge lift: tall tires on neon wheels, the axles, links and shocks
+//   makeLifted(n, stacks)   a white crew-cab pickup on a huge lift: tall tires on neon wheels, the axles, links and shocks
 //                   in the same neon, a matching slash on the doors, a light bar, and underglow on the road.
 //   makeSheriff()   a full-size patrol SUV: dark green with white doors, gold SHERIFF lettering and a gold star,
 //                   black push bumper and wheels, a roof light bar that flashes red and blue (userData.tick(time)).
@@ -18,7 +18,7 @@ const flat = (w, d, mat, x, y, z) => { const m = new THREE.Mesh(new THREE.PlaneG
 
 export const NEON = ['#b6ff1a', '#ff7a12', '#ff2fa0', '#19d8ff'];
 
-export function makeLifted(n = 0){
+export function makeLifted(n = 0, stacks = false){
   const g = new THREE.Group(), S = new Solid(), ac = NEON[n % NEON.length], W = '#f4f4f0';
   const L = 5.9, h = L / 2, hw = 1.04, lift = .95, R = .66, tw = .5, zf = -L * .3, zr = L * .3;
   const c = { belt:1.1, roof:1.72, cowl:-1.5, wt:-1.0, rt:.72, db:.86, deck:1.16, hood:[.98, 1.1], pil:[-.16], gEnd:.7 };
@@ -58,6 +58,8 @@ export function makeLifted(n = 0){
     for (const sx of [-1, 1]){ S.cyl(ac, .05, .05, [sx * .5, R + .05, z], [sx * .62, lift + .32, z + (z < 0 ? .9 : -.9)], 6, 2); S.cyl(ac, .06, .045, [sx * .7, R + .05, z + .18], [sx * .66, lift + .5, z + .22], 6, 2); S.cyl('#d9dce2', .035, .035, [sx * .7, R + .3, z + .18], [sx * .67, lift + .36, z + .21], 6, 2); }
   }
   S.cyl(ac, .05, .05, [0, R, zf], [0, R + .08, zr], 6, 2);
+  // the coal roller's two exhaust stacks, up through the bed behind the cab, sooty at the tip (game/coal.js blows the smoke from STACKS)
+  if (stacks) for (const sx of [-1, 1]){ S.cyl('#c9ccd2', .085, .085, [sx * .74, lift + 1.0, 1.14], [sx * .74, lift + 2.12, 1.14], 8, 2); S.cyl('#c9ccd2', .085, .1, [sx * .74, lift + 2.12, 1.14], [sx * .74, lift + 2.27, 1.2], 8, 2); S.cyl('#0c0c0d', .075, .09, [sx * .74, lift + 2.2, 1.17], [sx * .74, lift + 2.28, 1.205], 8); S.box('#17181b', .1, .08, .26, sx * .74, lift + 1.2, 1.02); }
   for (const z of [zf, zr]) for (const sx of [-1, 1]) S.wheel(sx * (hw + .06), z, R, tw, sx, ac, 12, 6);
   g.add(new THREE.Mesh(S.geometry(), paintMat()));
   const ug = flat(hw * 2 + 2.6, L + 2.2, glow(ac, .5), 0, .03, 0); g.add(ug);

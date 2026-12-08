@@ -24,7 +24,7 @@ export default {
   sky:'#9cc0e0', fog:[HORIZON, 70, 340], hemi:['#d8e6f2', '#5a6a40', 1.12], sun:['#fff0d8', 2.1],
   piles:{limbs:4, fronds:2, logs:2, shrubs:1, fence:2, drywall:2, roofing:3, furniture:3, fridge:2, washer:1, awning:1, mixed:2}, haz:{pothole:4, limb:3, puddle:1, nails:2, flood:1},
   pg:[24, 34], hg:[30, 46], singers:0, joggers:0,
-  trucks:[{t:'oncoming', at:.07, kind:'lift'}, {t:'pass', at:.2, kind:'lift1'}, {t:'load', at:.36, side:1}, {t:'pass', at:.46, kind:'sheriff'}, {t:'oncoming', at:.58}, {t:'oncoming', at:.7, kind:'lift2'}, {t:'pass', at:.8, kind:'lift3'}],
+  trucks:[{t:'oncoming', at:.07, kind:'lift'}, {t:'pass', at:.2, kind:'lift3'}, {t:'load', at:.36, side:1}, {t:'pass', at:.44, kind:'coal1'}, {t:'oncoming', at:.58}, {t:'oncoming', at:.7, kind:'lift2'}, {t:'pass', at:.8, kind:'lift'}],
   pups:[null, 'battery', 'jet', null],
   brag:'Jackson Street got its turn.',
   learn:'THE PILES ARE BIGGER OUT HERE. SAME TWO FLAGS.',

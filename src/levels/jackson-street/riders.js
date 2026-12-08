@@ -127,9 +127,9 @@ function tickTrain(dt){
   if (!on) return;
   train.cars.forEach((m, i) => { m.position.set(0, Math.sin(G.time * 7 + i) * .012, -(u - GAP / 2 - i * GAP)); });
   if (G.st !== 'play') return;
-  if (!st.horn && d < 185 && d > 60){ st.horn = true; for (const [t, L] of [[0, .9], [1.1, .9], [2.2, .3], [2.7, 1.3]]) for (const f of [311, 370, 466]) tone(f, L, 'sawtooth', 0, .028, t); }
+  if (!st.horn && d < 185 && d > 60){ st.horn = true; for (const [t, L] of [[0, .9], [1.1, .9], [2.2, .3], [2.7, 1.3]]) for (const f of [311, 370, 466]) tone(f, L, 'sawtooth', 0, .011, t); }   // Adam: the train was too loud; horn, bell and rumble are at about 40% of the first version
   if (!st.told && d < 150 && d > 40){ st.told = true; showBanner(['FREIGHT TRAIN ON THE CROSSING.', 'IT CLEARS JUST IN TIME. KEEP RIDING.'], '#ffd23a', 3); }
-  if (crossing && d > -20 && d < 150){ st.bell -= dt; if (st.bell <= 0){ st.bell = .38; tone(fl ? 880 : 740, .16, 'triangle', 0, .03 * (1 - d / 190)); } st.rumble -= dt; if (st.rumble <= 0){ st.rumble = .5; noise(.5, .05 * Math.max(.15, 1 - d / 150), 180); } }
+  if (crossing && d > -20 && d < 150){ st.bell -= dt; if (st.bell <= 0){ st.bell = .38; tone(fl ? 880 : 740, .16, 'triangle', 0, .012 * (1 - d / 190)); } st.rumble -= dt; if (st.rumble <= 0){ st.rumble = .5; noise(.5, .02 * Math.max(.15, 1 - d / 150), 180); } }
 }
 
 export function tickRiders(dt){

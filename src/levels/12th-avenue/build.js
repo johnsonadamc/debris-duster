@@ -6,7 +6,7 @@ import { P, seg, fr, flushKit, buildKitTextures, showChunks, withOffset } from '
 import { stops, crossings } from './route.js';
 import { buildStreet, signTextures, spans, inX, edge, LAY } from './street.js';
 import { SOUTH } from './blocks-south.js';
-import { ZONES, initBuildings, buildingTextures, lotFrame, car, sign, bucketTruck } from './buildings.js';
+import { ZONES, initBuildings, buildingTextures, lotFrame, car, sign, bucketTruck, BREW } from './buildings.js';
 import { liveOak, uprooted, crape, sabal, magnolia, cedar, backdrop, shrub } from './flora.js';
 import { makeSky } from './sky.js';
 
@@ -15,13 +15,14 @@ const COMMERCIAL = new Set(['pubcorner', 'cornerOff', 'stripRed', 'lotOffices', 
 export const DMG = 1;                         // storm damage level for this street (0 = Street View as-is)
 export let XS = [], ST = [], CANOPY = [];
 
-// The food and drink spots (Adam: one item right as you pass the real place): [pickup, s, x, sign words].
-// A beer at the bar just past Gonzalez (left), a beer at the brewery between Scott and Hatton (right),
-// a taco at the cafe past Barcia (right), a beer at the tavern where the oak tunnel ends at Fairfield (left). Generic signs, no real names.
+// The beer spots (Adam, Dec 2026): [pickup, s, x, name shown when you grab it, sign words or ''].
+// PAVED WAVES on the right at the castle by Gonzalez St, EAST HILLSNER in front of the brewery on the corner of Scott St (left),
+// and a last beer on the right about 100 yards before the end, by the tavern sign. No taco (Adam removed it).
 export function spots(){
-  const x = W.rh - 1.5, at = (name, d = 0) => ST.find(st => st.x === name).s + d, mid = (a, b) => (at(a) + at(b)) / 2;
-  return [['ipa', at('E GONZALEZ ST', 16), -x, 'BEER GARDEN'], ['ale', mid('E SCOTT ST', 'E HATTON ST'), x, 'BREWERY'], ['taco', mid('BARCIA DR', 'STOW AVE'), x, 'TACOS'], ['ipa', at('E FAIRFIELD DR', -26), -x, 'TAVERN']];
+  const x = W.rh - 1.5, at = (name, d = 0) => ST.find(st => st.x === name).s + d;
+  return [['ipa', at('E GONZALEZ ST', CASTLE_D), x, 'PAVED WAVES', ''], ['ale', BREW.s + 5, BREW.sd * x, 'EAST HILLSNER', ''], ['ipa', W.T.len - 100, x, 'COLD IPA', 'TAVERN']];
 }
+const CASTLE_D = -30;   // beside the castle's north end, just before the Gonzalez corner
 
 export function buildTwelfth(){
   const T = W.T, rh = W.rh, len = T.len, E = edge(rh);
@@ -75,7 +76,7 @@ export function buildTwelfth(){
   if (DMG) damage(E, SP, len, rh);
   makeSky();
   // a sign board at each food and drink spot, facing the rider
-  for (const [t, s, x, words] of spots()){ fr(s + 4, Math.sign(x) * (E.walk0 + .1), 0, Math.PI / 2); P('box', '#3a3c40', 0, 1.5, 0, .12, 3, .12); P('box', sign(words, t === 'taco' ? '#e8641a' : '#1f4a34', '#fff6d8'), 0, 3, 0, .14, 1.1, 3); }
+  for (const [, s, x, , words] of spots()) if (words){ fr(s + 4, Math.sign(x) * (E.walk0 + .1), 0, Math.PI / 2); P('box', '#3a3c40', 0, 1.5, 0, .12, 3, .12); P('box', sign(words, '#1f4a34', '#fff6d8'), 0, 3, 0, .14, 1.1, 3); }
   CANOPY = ST.map(st => [st.s, st.oak / 3]); W.stops = ST;   // test hook: photo stops by index (stop N in the zip = W.stops[N - 1])
   flushKit(W.LG); showChunks(-60, 300);
 }

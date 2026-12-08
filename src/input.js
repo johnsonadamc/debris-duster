@@ -2,7 +2,8 @@
 // Keys: arrows steer, Up/Space boost, Down brake, A S D (or 1-3) flags, P/Esc pause, M sound (all > no music > mute), X explore mode, Enter continue.
 import { W, G, keys, touch } from './state.js';
 import { au, cycleSound, soundLabel } from './audio.js';
-import { ov, flagBtns, overlay, hud, crawlBtn } from './ui/hud.js';
+import { ov, flagBtns, overlay, hud, crawlBtn, showClue } from './ui/hud.js';
+import { initClue } from './ui/clue.js';
 import { throwFlag, advance, setSt, startGame } from './game/flow.js';
 import { doShare, doCopy } from './ui/share.js';
 
@@ -26,8 +27,9 @@ export function initInput(){
   }
   // overlay: street-picker buttons jump to a level, anywhere else advances
   ov.addEventListener('pointerdown', e => { if (e.target.closest('.sh,[data-keep]')) return;   // share buttons act on click (the share sheet needs a real click)
-    e.preventDefault(); au(); if (e.target.closest('[data-explore]')){ toggleExplore(); return; } const b = e.target.closest('[data-lv]'); if (b && 'locked' in b.dataset) return;   // locked street: finish the one before it first
+    e.preventDefault(); au(); if (e.target.closest('[data-clue]')){ showClue(); return; } if (e.target.closest('[data-explore]')){ toggleExplore(); return; } const b = e.target.closest('[data-lv]'); if (b && 'locked' in b.dataset) return;   // locked street: finish the one before it first
     if (b){ startGame(+b.dataset.lv); return; } advance(); });
+  initClue(ov, overlay);
   ov.addEventListener('click', e => { if (e.target.closest('[data-share]')) doShare(); else if (e.target.closest('[data-copy]')) doCopy(); });
   crawlBtn.addEventListener('pointerdown', e => { e.preventDefault(); au(); if (G.st === 'play') cycleCrawl(); else advance(); });
   // explore mode: drag the game screen to look around, wheel to zoom, double-tap to reset

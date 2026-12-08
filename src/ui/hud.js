@@ -10,6 +10,7 @@ import { shareRow, winPic } from './share.js';
 import { allStreets } from '../game/finale.js';
 import { punch, gag } from './gags.js';
 import { installHint } from './fullscreen.js';
+import { bonusButtons, clueBlock, clueCard } from './clue.js';
 
 const $ = id => document.getElementById(id);
 export const ov = $('ov');
@@ -49,7 +50,7 @@ const howRow = () => `<div class="fl"><span class="arw"></span><span>A WHITE ARR
 const boostRow = () => `<div class="fl"><svg class="blt" width="18" height="22" viewBox="0 0 9 13"><path d="M6 0 0 7h3.5L2.5 13 9 5H5z" fill="#7dff8a"/></svg><span>HOLD BOOST<span class="key"> (UP OR SPACE)</span> TO GO FAST.<br><span class="dim">IT USES BATTERY. GREEN PICKUPS RECHARGE IT.</span></span></div>`;
 const LOCK = '<svg width="9" height="10" viewBox="0 0 9 10" style="vertical-align:-1px"><path d="M2 4V3a2.5 2.5 0 0 1 5 0v1h1v6H1V4zm1.5 0h2V3a1 1 0 0 0-2 0z" fill="currentColor"/></svg>';
 function showOv(html){ ov.innerHTML = `<div class="card">${html}</div>`; ov.classList.remove('off'); }
-const streetPicker = () => `<div class="lv">${LEVELS.map((L, i) => i < G.unlocked ? `<button data-lv="${i}">${i + 1}. ${L.name}</button>` : `<button data-lv="${i}" data-locked class="lock" aria-disabled="true" title="Finish ${LEVELS[i - 1].name} to unlock">${LOCK} ${i + 1}. ${L.name}</button>`).join('')}${G.bonus ? BONUS.map((L, i) => `<button data-lv="${LEVELS.length + i}">BONUS: ${L.name}</button>`).join('') : ''}${G.st === 'title' ? `<button data-explore title="Tour a street: no crashes, no complaints, no score" style="${G.explore ? 'background:#1f6a3a;color:#fff' : ''}">EXPLORE: ${G.explore ? 'ON, NO SCORE' : 'OFF'}</button>` : ''}</div>${G.st !== 'title' && G.explore ? '<p class="dim">EXPLORE MODE: SCORE NOT COUNTED</p>' : ''}`;
+const streetPicker = () => `<div class="lv">${LEVELS.map((L, i) => i < G.unlocked ? `<button data-lv="${i}">${i + 1}. ${L.name}</button>` : `<button data-lv="${i}" data-locked class="lock" aria-disabled="true" title="Finish ${LEVELS[i - 1].name} to unlock">${LOCK} ${i + 1}. ${L.name}</button>`).join('')}${G.st === 'title' ? bonusButtons() : ''}${G.st === 'title' ? `<button data-explore title="Tour a street: no crashes, no complaints, no score" style="${G.explore ? 'background:#1f6a3a;color:#fff' : ''}">EXPLORE: ${G.explore ? 'ON, NO SCORE' : 'OFF'}</button>` : ''}</div>${G.st !== 'title' && G.explore ? '<p class="dim">EXPLORE MODE: SCORE NOT COUNTED</p>' : ''}`;
 export function overlay(){
   const st = G.st, li = W.li, {stats, report, hi, score} = G;
   if (st === 'title') showOv(`<h1>PENSACOLA<br>PICKUP</h1><p><span class="beta">BETA</span></p><p>NOTICE TO RESIDENTS:<br>HURRICANE ${STORM_NAME} DEBRIS PICKUP HAS BEGUN.<br>PLEASE DO NOT ASK WHEN IT WILL END.</p><p class="blink">TAP TO START</p>${streetPicker()}<p class="dim">HI ${hi}</p>${installHint()}`);
@@ -61,8 +62,11 @@ export function overlay(){
   else if (st === 'finale'){ ov.innerHTML = `<div class="fin"><h1 class="f1">PENSACOLA<br>IS PICKED UP</h1><p class="f2" style="margin-top:auto">${allStreets() ? `ALL ${LEVELS.length} STREETS FLAGGED` : 'THE LAST STREET IS FLAGGED'}.<br>THE CLAW TRUCKS ARE ROLLING.</p>${G.explore || G.run.explored ? '<p class="f3 dim">EXPLORE MODE: NO SCORE</p>' : `<p class="f3">FINAL SCORE<br><span id="fsc">000000</span></p>`}<p class="f5">${punch()}</p><p class="f4 blink">TAP TO CONTINUE</p></div>`; ov.classList.remove('off'); }
   // The win card: for a scored run it is mostly the winner picture (ui/share.js), which carries the numbers.
   else if (st === 'win'){ const pic = winPic(), top = pic && score >= hi && score > 0;
-    showOv(`<h1 style="font-size:clamp(18px,5.4vw,26px)">PENSACOLA THANKS YOU</h1>${pic ? `<div class="winpic" data-keep><img class="shot" src="${pic}" alt="Your winner picture: the rider at the end of the road at sunset, with your score, each street's grade and time"></div>${top ? '<p class="grn">NEW HIGH SCORE!</p>' : `<p class="dim">HI ${hi}</p>`}` : `<p>ALL STREETS FLAGGED.<br>THE CLAW TRUCKS ARE ROLLING.</p><p style="color:#ffc21a">FINAL ${score}</p><p>TOTAL TIME ${fmtTime(G.run.time)}</p><p class="dim">HI ${hi}</p>`}<p class="gag">${gag()}</p>${shareRow()}${pic ? `<div data-keep><a class="mb" download="pensacola-pickup-winner.jpg" href="${pic}">SAVE PICTURE</a></div>` : ''}<p class="blink">TAP TO PLAY AGAIN</p>`); }
+    showOv(`<h1 style="font-size:clamp(18px,5.4vw,26px)">PENSACOLA THANKS YOU</h1>${pic ? `<div class="winpic" data-keep><img class="shot" src="${pic}" alt="Your winner picture: the rider at the end of the road at sunset, with your score, each street's grade and time"></div>${top ? '<p class="grn">NEW HIGH SCORE!</p>' : `<p class="dim">HI ${hi}</p>`}` : `<p>ALL STREETS FLAGGED.<br>THE CLAW TRUCKS ARE ROLLING.</p><p style="color:#ffc21a">FINAL ${score}</p><p>TOTAL TIME ${fmtTime(G.run.time)}</p><p class="dim">HI ${hi}</p>`}<p class="gag">${gag()}</p>${shareRow()}${clueBlock()}${pic ? `<div data-keep><a class="mb" download="pensacola-pickup-winner.jpg" href="${pic}">SAVE PICTURE</a></div>` : ''}<p class="blink">TAP TO PLAY AGAIN</p>`); }
   else ov.classList.add('off');
   ov.classList.toggle('clr', st === 'finale');
   hudEl.classList.toggle('on', st !== 'title' && st !== 'finale' && st !== 'win');
 }
+
+// The title screen's clue card for the bonus street (ui/clue.js): the state stays 'title'.
+export function showClue(){ showOv(clueCard()); const i = document.getElementById('clueIn'); if (i) try { i.focus({ preventScroll:true }); } catch (e) {} }

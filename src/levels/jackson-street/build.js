@@ -11,7 +11,7 @@ import { liveOak, uprooted, sabal, backdrop } from '../12th-avenue/flora.js';
 import { makeSky } from '../12th-avenue/sky.js';
 import { initRoute, sAt, stopAt, crossings, RAIL, LAST } from './route.js';
 import { buildStreet, sideSpans } from './street.js';
-import { ZONES, jacksonTextures, clubTextures, board, boatTrailer, chicken, plySign } from './zones.js';
+import { ZONES, jacksonTextures, clubTextures, board, bigBoard, boatTrailer, chicken, plySign } from './zones.js';
 
 export const DMG = 1.25;                       // storm damage: this side of town took it harder and is getting fixed slower
 // [from stop, to stop, south side (rider's left), north side (rider's right)]
@@ -32,6 +32,14 @@ const TABLE = [
 ];
 // Canopy by stretch: [from stop, to stop, 0 open sky .. 3 oaks arching over the road]. Trees the zones plant are on top of this.
 const OAKS = [[1, 9, 1], [9, 17, 1], [17, 23, 0], [23, 29, 1], [29, 31, 0], [31, 33, 2], [37, 45, 3], [49, 61, 3], [65, 69, 2], [77, 93, 2], [93, 95, 2], [99.5, 101.8, 3], [104.6, 108, 1]];
+// [stop, side, headline, small lines, bottom strip, background, lettering, accent]. Every name and office is made up
+// (the county has five districts, so there is no District 6), and none of it is about a real person.
+const BILLBOARDS = [
+  [24.5, 1, 'RE-ELECT BUCK MULLET', ['COUNTY COMMISSION, DISTRICT 6', '"THE DEBRIS IS ON THE SCHEDULE."'], 'PAID FOR BY FRIENDS OF THE SCHEDULE', '#12325c', '#ffffff', '#e8b21a'],
+  [35, -1, 'CITY HALL IS LISTENING', ['PLEASE HOLD. YOUR CALL IS IMPORTANT.', 'ESTIMATED WAIT: 6 TO 8 WEEKS'], 'A MESSAGE FROM THE OFFICE OF MESSAGES', '#f2efe6', '#1a1a1a', '#b8322a'],
+  [71.5, 1, 'PAT A. BACK FOR MAYOR', ['"I WILL FORM A COMMITTEE', 'TO STUDY THE POTHOLE."'], 'BOLD LEADERSHIP, PENDING REVIEW', '#7a1418', '#ffffff', '#f2efe6'],
+  [102.8, -1, 'YOUR TAX DOLLARS AT REST', ['THIS ROAD: RESURFACING SOON SINCE 2009'], 'COUNTY ROAD DEPARTMENT', '#e8b21a', '#1a1a1a', '#1a1a1a'],
+];
 export let XS = [], NOPILE = [];
 
 export function buildJackson(){
@@ -60,6 +68,12 @@ export function buildJackson(){
     backdrop(s, sd * rr(54, 70));
   }
   buildCameras(rh); buildRiders(rh);
+  // billboards (no rng, so adding one moves nothing else): two steel posts and a face turned toward the oncoming rider
+  for (const [k, sd, head, sub, tag, bg, fg, ac] of BILLBOARDS){
+    lotFrame(sAt(k), sd, E.walk1 + 7.5); const ry = sd * .62;
+    for (const z of [-2.3, 2.3]) P('cyl', '#5a5e66', Math.sin(ry) * z * 0, 3.1, z, .16, 6.2, .16);
+    P('box', '#3a3c40', 0, 6.3, 0, .3, .2, 8.4, 0, ry, 0); P('box', bigBoard(head, sub, tag, bg, fg, ac), -.2, 8.1, 0, .12, 3.5, 8, 0, ry, 0); P('box', '#2a2c30', -.06, 8.1, 0, .14, 3.7, 8.2, 0, ry, 0);
+  }
   endCap(len, rh, E);
   damage(E, len, rh);
   makeSky(undefined, { cover:.5 });

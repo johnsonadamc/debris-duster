@@ -200,6 +200,24 @@ for (let i = 0; i < levels; i++){
   if (n) failed = true;
   console.log(`${n ? 'FAIL' : 'ok  '} street unlocks: ?unlock=all leaves ${n} locked`);
 }
+// The bonus street's clue: offered once the game has been finished, wrong answers get a hint, JACKSON opens the street,
+// and letters typed into the answer box never reach the game's own keys (A S D, X, M, Enter).
+{
+  await page.evaluate(() => localStorage.removeItem('dd3_bonus'));
+  const before = await page.evaluate(() => ({ btn: document.querySelectorAll('#ov [data-clue]').length, lv: document.querySelectorAll('#ov [data-lv]').length, ex: window.__dd.G.explore }));
+  await page.dispatchEvent('#ov [data-clue]', 'pointerdown'); await page.waitForSelector('#clueIn', { timeout: 5000 });
+  await page.click('#clueIn'); await page.keyboard.type('max sadx'); await page.keyboard.press('Enter');
+  const wrong = await page.evaluate(() => ({ msg: document.getElementById('clueMsg').textContent, st: window.__dd.st, ex: window.__dd.G.explore, bonus: window.__dd.G.bonus }));
+  await page.fill('#clueIn', ' Andrew  jackson '); await page.keyboard.press('Enter');
+  await page.screenshot({ path: 'test-results/clue.png' });
+  const right = await page.evaluate(() => ({ bonus: window.__dd.G.bonus, saved: localStorage.getItem('dd3_bonus'), go: document.querySelectorAll('#clue [data-lv]').length, st: window.__dd.st }));
+  await page.dispatchEvent('#clue [data-lv]', 'pointerdown'); await page.waitForFunction(() => window.__dd.st === 'intro', null, { timeout: 30000 }).catch(() => {});
+  const ride = await page.evaluate(() => window.__dd.W.level.name);
+  const ok = before.btn === 1 && /HINT/.test(wrong.msg) && wrong.st === 'title' && wrong.ex === before.ex && !wrong.bonus && right.bonus && right.saved === '1' && right.go === 1 && right.st === 'title' && ride === 'JACKSON STREET';
+  if (!ok) failed = true;
+  console.log(`${ok ? 'ok  ' : 'FAIL'} bonus clue: button ${before.btn ? 'offered' : 'missing'} after finishing, wrong answer says "${wrong.msg}" (state ${wrong.st}), JACKSON ${right.bonus ? 'unlocks' : 'does not unlock'} (saved ${right.saved}), the button starts ${ride}`);
+  await page.evaluate(() => { const d = window.__dd; d.startLevel(0); });   // back on street 1 for the checks below
+}
 // Downed power lines take the red flag: thrown just before one, it flies to the pole and pays, and the next pile is left alone.
 {
   await page.evaluate(() => window.__dd.startLevel(1));

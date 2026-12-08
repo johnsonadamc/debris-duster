@@ -4,7 +4,6 @@
 // washouts, tree crews and a flagger (the debris, hazard and event lists below are from that work).
 import * as THREE from 'three';
 import { W, G } from '../state.js';
-import { at, tp, tf } from '../world/track.js';
 import { trackPoints } from './scenic-highway/route.js';
 import { buildScenic, NOPILE, PEANUTS, showChunks } from './scenic-highway/build.js';
 import { sAt } from './scenic-highway/route.js';
@@ -12,7 +11,7 @@ import { R } from './scenic-highway/terrain.js';
 import { tickSky, HORIZON } from './12th-avenue/sky.js';
 
 // Midday sun from the south-southeast, high: storefronts on both sides of the road catch light, as in the photos.
-const SUN = new THREE.Vector3(.34, .78, .52).normalize(), _t = new THREE.Vector3();
+const SUN = new THREE.Vector3(.34, .78, .52).normalize();
 export default {
   name:'SCENIC HIGHWAY', hood:'CERVANTES TO US 90, ON THE BLUFFS', kind:'scenic', seed:3, rh:5, speed:12, flags:[0,1,2], labels:true, shadows:true,
   pts:trackPoints(),
@@ -26,5 +25,5 @@ export default {
   learn:'LIMBS AND JUNK IN ONE PILE? NO FLAG, RIDE PAST IT. KEEP RIGHT FOR TRUCKS.',
   scenery: buildScenic,
   pileOk: p => !NOPILE.some(([a, b, sd]) => p.s > a && p.s < b && (!sd || sd === p.side)),
-  tick(){ tickSky(); at(G.ps); _t.copy(tp).addScaledVector(tf, 18); W.sun.position.copy(_t).addScaledVector(SUN, 70); showChunks(G.ps - 80, G.ps + 420, G.ps - 30, G.ps + 70); }
+  tick(){ tickSky(SUN); showChunks(G.ps - 80, G.ps + 420, G.ps - 30, G.ps + 70); }
 };

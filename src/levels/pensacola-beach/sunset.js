@@ -1,62 +1,83 @@
-// The ride into Fort Pickens ends in a sunset (Adam: "riding into a beautiful sunset... right to the end of the level").
-// A second sky dome fades in over the day sky as the rider nears the fort, the light turns low and gold and comes from
-// ahead, the haze warms, and the sun lays a path of light on the water. The sun keeps to the rider's heading, so it is
-// still ahead after the road turns north to the bay.
+// The ride into Fort Pickens ends in a sunset (Adam: "riding into a beautiful sunset... right to the end of the level";
+// later: start it earlier, "maybe 1/3 to 1/2 through the gulf islands seashore section... a more gradual sunset, but
+// higher rendering quality"). So the afternoon now runs down over the last kilometer and more of the island: the sun
+// leaves the south and sinks toward the road ahead, the light goes gold, the clouds pick up color from underneath,
+// and by the fort gate it is the full sunset, with the sun on the horizon at the pier.
+// Nothing is cross-faded: the one sky shader (12th-avenue/sky.js) is steered through the stages in KEYS, along with
+// the fog, the two lights, the sea and a path of glitter on the water. The sun keeps to the rider's heading at the
+// end, so it is still ahead after the road turns north to the bay.
 import * as THREE from 'three';
 import { W, G } from '../../state.js';
 import { cam, scene } from '../../render/renderer.js';
-import { at, tp, tf } from '../../world/track.js';
-import { tex } from '../12th-avenue/kit.js';
-import { sAt } from './route.js';
+import { at, tf } from '../../world/track.js';
+import { sAt, stopS } from './route.js';
+import { look, setLook, tickSky, skyNoise } from '../12th-avenue/sky.js';
 
-const EL = .2;                                  // sun height above the horizon at full sunset (radians)
-let dome = null, path = null, s0 = 0, s1 = 1, base = null;
-const az = new THREE.Vector3(), _d = new THREE.Vector3(), _t = new THREE.Vector3(), _c = new THREE.Color();
-const COL = { fog:new THREE.Color('#efb288'), sky:new THREE.Color('#ffd4b0'), gnd:new THREE.Color('#9a8488'), sun:new THREE.Color('#ffb066'), sea:new THREE.Color('#3c5c84'), glow:new THREE.Color('#5c3226') };
+// Stages of the evening, by k (0 = the day sky the street starts with, filled in by makeSunset). el = how high the sun is (radians).
+const KEYS = [
+  { k:0 },
+  { k:.22, under:.0, el:.62, zen:'#2463b2', mid:'#78a9da', warm:'#fff0d0', anti:'#d8dfe8', band:.35, glow:'#fff0d0', glowK:.42, sunCol:'#fff6da', disc:.024, lit:'#fffaf0', dark:'#93a0b8', below:'#b9d0d4', cover:.34, cirrus:.55,
+    fog:'#dcdfe0', sky:'#f2f0ea', gnd:'#e6dcc4', hi:1.6, sun:'#fff0d2', si:2.5, sea:'#2f80a0', seaGlow:'#113a4a' },
+  { k:.45, under:.15, el:.36, zen:'#2f62a8', mid:'#8fb0d2', warm:'#ffdca0', anti:'#dcd6e2', band:.7, glow:'#ffe2b0', glowK:.62, sunCol:'#ffeab8', disc:.032, lit:'#fff0d4', dark:'#8e94b2', below:'#c8cfd0', cover:.34, cirrus:.6,
+    fog:'#ead8c4', sky:'#fbe8cc', gnd:'#dcc8b0', hi:1.6, sun:'#ffdda6', si:2.6, sea:'#35789c', seaGlow:'#1c3848' },
+  { k:.64, under:.6, el:.2, zen:'#365096', mid:'#b8a2b8', warm:'#ffc070', anti:'#d8b4cc', band:.95, glow:'#ffb866', glowK:.85, sunCol:'#ffd890', disc:.044, lit:'#ffd0a0', dark:'#7c6c9a', below:'#d8bcb0', cover:.28, cirrus:.7,
+    fog:'#f0c4a0', sky:'#ffdcb8', gnd:'#b89c98', hi:1.55, sun:'#ffc27c', si:2.5, sea:'#3a6690', seaGlow:'#3a3238' },
+  { k:.8, under:.9, el:.125, zen:'#3a3f86', mid:'#e08c84', warm:'#ffb04e', anti:'#c890b4', band:1, glow:'#ffa040', glowK:1, sunCol:'#ffd27a', disc:.058, lit:'#ffa878', dark:'#644a80', below:'#e0a488', cover:.2, cirrus:.8,
+    fog:'#efb288', sky:'#ffd4b0', gnd:'#9a8488', hi:1.5, sun:'#ffb066', si:2.4, sea:'#3c5c84', seaGlow:'#5c3226' },
+  { k:1, under:1, el:.075, zen:'#262a68', mid:'#cc6a78', warm:'#ff9438', anti:'#a878a8', band:1, glow:'#ff8436', glowK:1.05, sunCol:'#ffb85c', disc:.066, lit:'#ff8c6c', dark:'#4c3a70', below:'#d88c74', cover:.2, cirrus:.8,
+    fog:'#e8a07c', sky:'#f8c0a4', gnd:'#8c7890', hi:1.4, sun:'#ffa058', si:2.3, sea:'#3a5078', seaGlow:'#6a3428' },
+];
+const COLS = ['zen', 'mid', 'warm', 'anti', 'glow', 'sunCol', 'lit', 'dark', 'below', 'fog', 'sky', 'gnd', 'sun', 'sea', 'seaGlow'], NUMS = ['under', 'el', 'band', 'glowK', 'disc', 'cover', 'cirrus', 'hi', 'si'];
+const LIGHT_EL = .17;                           // the light never comes from lower than this, or flat ground would go dark
+let path = null, PU = null, ready = false, sA = 0, sB = 1, sC = 2;
+const az = new THREE.Vector3(), dayAz = new THREE.Vector3(), _a = new THREE.Vector3(), _dir = new THREE.Vector3(), _light = new THREE.Vector3(), _c = new THREE.Color(), cur = {};
 
 export function makeSunset(day, daySun){
-  const t = tex(1024, 512, (g, w, h) => {
-    const H = h / 2, gr = g.createLinearGradient(0, 0, 0, H);
-    for (const [k, c] of [[0, '#1b2350'], [.3, '#3f3874'], [.55, '#8a4a80'], [.72, '#d8607a'], [.86, '#f58e4c'], [.95, '#ffc56a'], [1, '#ffe3a2']]) gr.addColorStop(k, c);
-    g.fillStyle = gr; g.fillRect(0, 0, w, H);
-    const side = g.createLinearGradient(0, 0, w, 0);                                      // away from the sun the sky stays cool
-    for (const [k, a] of [[0, .62], [.24, .3], [.4, 0], [.6, 0], [.76, .3], [1, .62]]) side.addColorStop(k, `rgba(34,40,92,${a})`);
-    g.fillStyle = side; g.fillRect(0, 0, w, H);
-    const sy = H - 21, glow = g.createRadialGradient(w / 2, sy, 4, w / 2, sy, 190);
-    for (const [k, c] of [[0, 'rgba(255,250,220,1)'], [.12, 'rgba(255,224,150,.85)'], [.4, 'rgba(255,170,90,.42)'], [1, 'rgba(255,140,90,0)']]) glow.addColorStop(k, c);
-    g.fillStyle = glow; g.fillRect(w / 2 - 200, sy - 190, 400, 380);
-    // long flat clouds: plum on top, lit rose and gold from underneath, brighter toward the sun
-    for (let i = 0; i < 150; i++){
-      const cx = Math.random() * w, cy = H * (.34 + Math.random() * .6), s = (2 + Math.random() * 4.5) * (1.5 - cy / H), near = Math.max(0, 1 - Math.abs(cx - w / 2) / (w * .34));
-      for (let k = 0; k < 6; k++){ const x = cx + (Math.random() - .5) * s * 11, y = cy + (Math.random() - .5) * s * .7, rx = s * (2.6 + Math.random() * 3), ry = s * .42;
-        g.fillStyle = near > .5 ? 'rgba(150,84,112,.5)' : 'rgba(84,70,124,.5)'; g.beginPath(); g.ellipse(x, y - ry * .35, rx, ry, 0, 0, 7); g.fill();
-        g.fillStyle = `rgba(255,${150 + near * 70 | 0},${96 + near * 50 | 0},${.5 + near * .4})`; g.beginPath(); g.ellipse(x, y + ry * .45, rx * .92, ry * .5, 0, 0, 7); g.fill(); }
-    }
-    g.fillStyle = '#fff8dc'; g.beginPath(); g.ellipse(w / 2, sy, 11, 8, 0, 0, 7); g.fill();
-    const low = g.createLinearGradient(0, H, 0, h); low.addColorStop(0, '#eeb088'); low.addColorStop(.25, '#a8809a'); low.addColorStop(1, '#4a4c72'); g.fillStyle = low; g.fillRect(0, H, w, H);
-  });
-  t.wrapS = THREE.RepeatWrapping;
-  dome = new THREE.Mesh(new THREE.SphereGeometry(372, 32, 16), new THREE.MeshBasicMaterial({map:t, side:THREE.BackSide, fog:false, depthWrite:false, transparent:true, opacity:0}));
-  dome.renderOrder = -.5; dome.frustumCulled = false; dome.userData.noShadow = true; dome.visible = false; W.LG.add(dome);
-  const pt = tex(64, 256, (g, w, h) => { g.clearRect(0, 0, w, h); for (let y = 0; y < h; y += 2){ const k = y / h, n = 5 + k * 8; for (let i = 0; i < n; i++){ const half = w * (.07 + (1 - k) * .4), x = w / 2 + (Math.random() - .5) * 2 * half; g.fillStyle = `rgba(255,${205 + Math.random() * 40 | 0},150,${(.16 + k * .6) * Math.random()})`; g.fillRect(x, y, 2 + Math.random() * 7, 1.5); } } });
-  path = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({map:pt, transparent:true, opacity:0, blending:THREE.AdditiveBlending, depthWrite:false, fog:false}));
-  path.scale.set(46, 1, 400); path.renderOrder = 2; path.frustumCulled = false; path.userData.noShadow = true; path.visible = false; W.LG.add(path);
-  s0 = sAt(8.72); s1 = sAt(9.14); az.set(0, 0, 0);
+  // stage 0 is the street's own daytime: the sky as makeSky left it and the level's fog and lights
   const sea = W.pbWater && W.pbWater.material;
-  base = { fog:new THREE.Color(day.fog), sky:new THREE.Color(day.hemi[0]), gnd:new THREE.Color(day.hemi[1]), hi:day.hemi[2], sun:new THREE.Color(day.sun[0]), si:day.sun[1], dir:daySun.clone(), sea:sea && sea.color.clone(), glow:sea && sea.emissive.clone() };
+  Object.assign(KEYS[0], { under:0, el:Math.asin(daySun.y), zen:look.zen.clone(), mid:look.mid.clone(), warm:look.warm.clone(), anti:look.anti.clone(), band:look.band, glow:look.glow.clone(), glowK:look.glowK, sunCol:look.sunCol.clone(), disc:look.disc,
+    lit:look.lit.clone(), dark:look.dark.clone(), below:look.below.clone(), cover:look.cover, cirrus:look.cirrus, fog:day.fog[0], sky:day.hemi[0], gnd:day.hemi[1], hi:day.hemi[2], sun:day.sun[0], si:day.sun[1],
+    sea:sea ? sea.color.clone() : '#2f86a4', seaGlow:sea ? sea.emissive.clone() : '#0f3a4c' });
+  for (const K of KEYS) for (const c of COLS) if (!K[c].isColor) K[c] = new THREE.Color(K[c]);
+  for (const c of COLS) cur[c] = new THREE.Color();
+  dayAz.set(daySun.x, 0, daySun.z).normalize(); az.set(0, 0, 0);
+  // glitter on the water under the sun: two layers of noise sliding against each other, a narrow bright streak far out that widens toward you
+  PU = { uN:{value:skyNoise()}, uCol:{value:new THREE.Color()}, uK:{value:0}, uT:{value:0} };
+  path = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ uniforms:PU, transparent:true, blending:THREE.AdditiveBlending, depthWrite:false, fog:false,
+    vertexShader:`varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader:`precision highp float; varying vec2 vUv; uniform sampler2D uN; uniform vec3 uCol; uniform float uK, uT;
+      void main(){ float f = 1.0 - vUv.y, x = abs(vUv.x - .5) * 2.0, half_ = mix(.95, .1, pow(f, .6));
+        vec2 q = vec2(vUv.x * 7.0, pow(f, .45) * 26.0);
+        float a = texture2D(uN, q * vec2(.9, .5) + vec2(uT * .013, uT * .05)).r, b = texture2D(uN, q * vec2(1.7, .8) - vec2(uT * .021, uT * .034)).g;
+        float sp = smoothstep(.2, .46, a * b * 1.9) + smoothstep(.1, .5, a) * .25;
+        float m = smoothstep(half_, half_ * .2, x) * smoothstep(0.0, .06, vUv.y) * smoothstep(1.0, .8, vUv.y) * mix(.35, 1.0, f);
+        gl_FragColor = vec4(uCol * sp * m * uK, 1.0);
+        #include <colorspace_fragment>
+      }` }));
+  path.scale.set(64, 1, 420); path.renderOrder = 2; path.frustumCulled = false; path.userData.noShadow = true; path.visible = false; W.LG.add(path);
+  // the evening starts about 36% of the way through the national seashore (Battery Langdon), is a full sunset at the
+  // gate in the fort's outer wall, and the sun is on the horizon from the north road to the pier
+  const park = sAt(2.76); sA = park + (W.T.len - park) * .36; sB = sAt(9.14); sC = stopS(33); ready = true;
 }
-// 0 = day, 1 = full sunset, by where the rider is.
-export const sunsetAt = s => { const k = Math.min(1, Math.max(0, (s - s0) / Math.max(1, s1 - s0))); return k * k * (3 - 2 * k); };
+// 0 = day, 1 = last light, by where the rider is: .8 (the full sunset) at the fort gate.
+export const sunsetAt = s => { if (s <= sA) return 0; if (s < sB){ const t = (s - sA) / (sB - sA); return .8 * (t * .55 + .45 * t * t * (3 - 2 * t)); } const t = Math.min(1, (s - sB) / Math.max(1, sC - sB)); return .8 + .2 * t * t * (3 - 2 * t); };
 
 export function tickSunset(dt = .016){
-  if (!dome || !base) return; const k = W.sv && W.sv.day ? 0 : sunsetAt(G.ps), hemi = W.hemi, sun = W.sun;
-  at(G.ps); if (az.lengthSq() < .5) az.set(tf.x, 0, tf.z); else az.lerp(_t.set(tf.x, 0, tf.z), 1 - Math.exp(-Math.min(.1, dt) * 2.4)); az.y = 0; az.normalize();
-  dome.visible = path.visible = k > .002; dome.material.opacity = k; dome.position.copy(cam.position); dome.rotation.y = Math.atan2(-az.z, az.x);
-  path.material.opacity = k * .85; path.position.set(cam.position.x + az.x * 214, .16, cam.position.z + az.z * 214); path.rotation.y = Math.atan2(az.x, az.z);
-  if (scene.fog) scene.fog.color.copy(base.fog).lerp(COL.fog, k);
-  hemi.color.copy(base.sky).lerp(COL.sky, k); hemi.groundColor.copy(base.gnd).lerp(COL.gnd, k); hemi.intensity = base.hi + (1.5 - base.hi) * k;
-  sun.color.copy(base.sun).lerp(COL.sun, k); sun.intensity = base.si + (2.4 - base.si) * k;
-  _d.set(az.x * Math.cos(EL), Math.sin(EL), az.z * Math.cos(EL)).multiplyScalar(k).addScaledVector(base.dir, 1 - k).normalize();
-  _t.copy(tp).addScaledVector(tf, 18); sun.position.copy(_t).addScaledVector(_d, 70);
-  const sea = W.pbWater && W.pbWater.material; if (sea && base.sea){ sea.color.copy(base.sea).lerp(COL.sea, k); sea.emissive.copy(base.glow).lerp(COL.glow, k); }
+  if (!ready) return; const k = W.sv && W.sv.day ? 0 : sunsetAt(G.ps), hemi = W.hemi, sun = W.sun;
+  let i = 0; while (i < KEYS.length - 2 && k > KEYS[i + 1].k) i++;
+  const A = KEYS[i], B = KEYS[i + 1], t = Math.min(1, Math.max(0, (k - A.k) / (B.k - A.k)));
+  for (const c of COLS) cur[c].copy(A[c]).lerp(B[c], t); for (const n of NUMS) cur[n] = A[n] + (B[n] - A[n]) * t;
+  setLook({ zen:cur.zen, mid:cur.mid, warm:cur.warm, anti:cur.anti, band:cur.band, glow:cur.glow, glowK:cur.glowK, sunCol:cur.sunCol, disc:cur.disc, lit:cur.lit, dark:cur.dark, below:cur.below, cover:cur.cover, cirrus:cur.cirrus, under:cur.under });
+  if (scene.fog && !(G.rain > 0)) scene.fog.color.copy(cur.fog);
+  hemi.color.copy(cur.sky); hemi.groundColor.copy(cur.gnd); hemi.intensity = cur.hi; sun.color.copy(cur.sun); sun.intensity = cur.si;
+  const sea = W.pbWater && W.pbWater.material; if (sea){ sea.color.copy(cur.sea); sea.emissive.copy(cur.seaGlow); }
+  // where the sun is: from its daytime place in the south it swings round to the road ahead as it sinks
+  at(G.ps); if (az.lengthSq() < .5) az.set(tf.x, 0, tf.z); else az.lerp(_a.set(tf.x, 0, tf.z), 1 - Math.exp(-Math.min(.1, dt) * 2.4)); az.y = 0; az.normalize();
+  const turn = Math.min(1, k / .55), tw = turn * turn * (3 - 2 * turn); _a.copy(dayAz).lerp(az, tw); if (_a.lengthSq() < 1e-4) _a.copy(az); _a.normalize();
+  const el = cur.el, le = Math.max(el, LIGHT_EL);
+  _dir.set(_a.x * Math.cos(el), Math.sin(el), _a.z * Math.cos(el)); _light.set(_a.x * Math.cos(le), Math.sin(le), _a.z * Math.cos(le));
+  tickSky(_dir, _light);
+  const g = Math.min(1, Math.max(0, (k - .3) / .45)); path.visible = g > .002;
+  if (path.visible){ PU.uK.value = g * g * (3 - 2 * g) * 1.15; PU.uT.value = G.time % 1000; PU.uCol.value.copy(_c.copy(cur.sunCol).lerp(cur.glow, .35));
+    path.position.set(cam.position.x + _a.x * 222, .16, cam.position.z + _a.z * 222); path.rotation.y = Math.atan2(_a.x, _a.z); }
 }

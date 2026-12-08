@@ -1,7 +1,7 @@
 // Rider's-view screenshots down each street, from the real chase camera (after a build):
 //   node scripts/rideshots.mjs [outdir] [level,level...] [every-N-meters | s,s,s]
 // Also prints how many triangles and draw calls are on screen at each stop (phone budget check).
-// VIEW=phone uses a portrait phone screen. DSF sets the device scale factor.
+// VIEW=phone uses a portrait phone screen. DSF sets the device scale factor. CLEAR=1 leaves out the rain squall and claw rush.
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -19,7 +19,7 @@ await page.route(/fonts\.(googleapis|gstatic)/, r => r.fulfill({ body: '', conte
 await page.goto('file://' + resolve('dist/index.html') + '?unlock=all');
 await page.waitForFunction(() => window.__dd && window.__dd.st === 'title');
 for (const i of levels){
-  await page.evaluate(i => { const d = window.__dd; d.G.explore = true; d.startLevel(i); }, i);
+  await page.evaluate(([i, clear]) => { const d = window.__dd; d.G.explore = true; if (clear) d.LEVELS[i].events = []; d.startLevel(i); }, [i, !!process.env.CLEAR]);
   await page.waitForFunction(() => window.__dd.G.stTime > .5); await page.keyboard.press('Enter');
   await page.waitForFunction(() => window.__dd.st === 'play');
   const len = await page.evaluate(() => window.__dd.W.T.len);

@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { rng, rr, pickA } from '../../rng.js';
 import { P, seg, fr, tex, defMat, signMat } from './kit.js';
+import { FR } from '../../render/batch.js';
 import { quad, texMat } from './street.js';
 import { liveOak, crape, sabal, magnolia, pine, cedar, shrub, hedge } from './flora.js';
 import { STORM_NAME } from '../../config.js';
@@ -29,12 +30,20 @@ export function buildingTextures(){
   defMat('shing', new THREE.MeshLambertMaterial({map:shing}));
   const msgs = [['GO AWAY', STORM_NAME], ["WE'RE", 'OK'], ['PCOLA', 'STRONG'], ['', '']];
   msgs.forEach((m, i) => signMat('ply' + i, 64, 64, g => { g.fillStyle = '#c9a46a'; g.fillRect(0, 0, 64, 64); g.fillStyle = '#b08a52'; for (let y = 3; y < 64; y += 6) g.fillRect(0, y, 64, 1); g.fillStyle = i === 0 ? '#c0301a' : '#1a1a1a'; g.font = 'bold 12px Impact, "Arial Black", sans-serif'; g.textAlign = 'center'; g.fillText(m[0], 32, 28); g.fillText(m[1], 32, 44); }));
-  signMat('mural', 256, 96, (g, w, h) => {
-    const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#5bb8e8'); gr.addColorStop(1, '#f4d78a'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
-    g.fillStyle = '#2e8a3a'; g.fillRect(0, h - 18, w, 18); g.fillStyle = '#f2e6c4'; g.fillRect(0, h - 26, w, 8);
-    g.font = 'italic bold 16px Georgia, serif'; g.fillStyle = '#ffffff'; g.fillText('Greetings from', 12, 24);
-    g.font = 'bold 40px Impact, "Arial Black", sans-serif'; g.lineWidth = 4; g.strokeStyle = '#1b3a6a'; g.strokeText('PENSACOLA', 24, 66); g.fillStyle = '#ffcf3a'; g.fillText('PENSACOLA', 24, 66);
+  // the brewery corner at Scott St (Adam's reference photo; the name is made up)
+  signMat('mural', 512, 256, (g, w, h) => {
+    g.fillStyle = '#c9a56a'; g.fillRect(0, 0, w, h); g.fillStyle = '#16233c'; g.fillRect(12, 12, w - 24, h - 24);
+    const sky = g.createLinearGradient(0, 12, 0, h - 12); sky.addColorStop(0, '#1d3a66'); sky.addColorStop(.6, '#2f6fa8'); sky.addColorStop(1, '#e8c98a'); g.fillStyle = sky; g.fillRect(12, 12, w - 24, h - 24);
+    g.fillStyle = '#f2e6c4'; g.fillRect(12, h - 50, w - 24, 38); g.fillStyle = '#3f9ab8'; g.fillRect(12, h - 62, w - 24, 14);
+    g.fillStyle = '#f6efe0'; g.beginPath(); g.moveTo(330, 44); g.lineTo(400, 30); g.lineTo(392, 42); g.lineTo(430, 40); g.lineTo(396, 52); g.closePath(); g.fill(); g.fillStyle = '#ffffff90'; g.fillRect(250, 48, 90, 4);
+    g.textBaseline = 'alphabetic'; g.font = 'italic bold 34px Georgia, serif'; g.fillStyle = '#ffd84a'; g.fillText('Greetings', 30, 56); g.font = 'bold 15px Arial, sans-serif'; g.fillStyle = '#ffffff'; g.fillText('FROM', 208, 56);
+    g.font = 'bold 118px Impact, "Arial Black", sans-serif'; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 12; g.strokeStyle = '#f6f2e6'; g.strokeText('PENSACOLA', w / 2, 182, w - 56); g.lineWidth = 5; g.strokeStyle = '#16233c'; g.strokeText('PENSACOLA', w / 2, 182, w - 56);
+    const fl = g.createLinearGradient(0, 90, 0, 184); fl.addColorStop(0, '#9fd8f0'); fl.addColorStop(.55, '#58aee0'); fl.addColorStop(.56, '#f0c060'); fl.addColorStop(1, '#e8804a'); g.fillStyle = fl; g.fillText('PENSACOLA', w / 2, 182, w - 56);
+    g.font = 'bold 30px Georgia, serif'; g.fillStyle = '#ffd84a'; g.textAlign = 'right'; g.fillText('FLA.', w - 30, 228);
   });
+  signMat('ehletters', 512, 64, (g, w, h) => { g.fillStyle = '#f1efe8'; g.fillRect(0, 0, w, h); g.fillStyle = '#5c5022'; g.fillRect(0, 2, w, 6); g.fillRect(0, h - 8, w, 6); g.font = 'bold 36px "Arial Black", Impact, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('EAST HILL BEER COMPANY', w / 2, h / 2 + 2, w - 16); });
+  signMat('ehwin', 64, 96, (g, w, h) => { g.fillStyle = '#1b282c'; g.fillRect(0, 0, w, h); g.fillStyle = '#263c40'; g.fillRect(4, 50, 22, 40); g.fillRect(38, 58, 20, 32); g.fillStyle = '#f4f2ec'; g.fillRect(29, 0, 6, h); g.fillStyle = '#cfe2d2'; for (const x of [14, 49]) g.fillRect(x, 0, 2, h); });
+  signMat('ehhex', 128, 64, (g, w, h) => { g.fillStyle = '#f1efe8'; g.fillRect(0, 0, w, h); g.beginPath(); g.moveTo(4, 32); g.lineTo(24, 5); g.lineTo(104, 5); g.lineTo(124, 32); g.lineTo(104, 59); g.lineTo(24, 59); g.closePath(); g.fillStyle = '#ffffff'; g.fill(); g.lineWidth = 6; g.strokeStyle = '#4a1c2a'; g.stroke(); g.fillStyle = '#4a1c2a'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = 'bold 24px "Arial Black", Impact, sans-serif'; g.fillText('EAST HILL', 64, 25, 86); g.font = 'bold 13px "Arial Black", Arial, sans-serif'; g.fillText('BEER CO.', 64, 46); });
 }
 const SIGNS = {};
 export function sign(text, bg = '#f4f1e8', fg = '#1b2a44', font = 'bold 22px Arial, Helvetica, sans-serif'){
@@ -114,30 +123,12 @@ export function house(o){
 
 // ---------- yard props ----------
 const CARS = ['#e8e8e6', '#b8bcc0', '#26282c', '#6a6e74', '#24365c', '#8a1e22', '#c8c2b4', '#3a4a3a', '#e8e8e6'];
-// Parked car at local (x, z), nose toward local -z before the ry turn: sedan, SUV or pickup. The bodies are extruded
-// side profiles (raked windshield, sloped hood, roof), with a glass cabin, pillars, bumpers, grille, lights, mirrors,
-// dark wheel arches and tires with hubcaps.
+// Parked car at local (x, z), nose toward local -z before the ry turn. One shaped, painted model each (world/models.js):
+// a sedan or hatchback, an SUV or van, or a pickup. The rng picks pickup / SUV / car as it always has; the body style
+// within each comes from where the car stands, so the streets did not move.
 export function car(x, z, ry = 0, col = pickA(CARS), truck = rng() < .3){
-  const suv = !truck && rng() < .4, kind = truck ? 'pickup' : suv ? 'suv' : 'sedan', l = truck ? 5.5 : suv ? 4.8 : 4.6, hw = truck ? .97 : suv ? .95 : .92, sy = Math.sin(ry), cy = Math.cos(ry);
-  const B = (c, u, y, v, sx, h, sz, g = 'box') => P(g, c, x + u * cy + v * sy, y, z - u * sy + v * cy, sx, h, sz, 0, ry, 0);
-  B(col, 0, 0, 0, 1, 1, 1, kind); B('glass', 0, 0, 0, 1, 1, 1, kind + 'Glass'); B(col, 0, 0, 0, 1, 1, 1, kind + 'Roof');
-  const belt = truck || suv ? 1.08 : .93, top = truck ? 1.6 : suv ? 1.6 : 1.4, zf = truck ? -1.5 : suv ? -1.05 : -.95, zr = truck ? .4 : suv ? 2.25 : 1.55;
-  // pillars: door posts between the side windows
-  for (const v of truck ? [-.55] : suv ? [-.1, 1.1] : [.3]) B(col, 0, (belt + top) / 2, v, hw * 2 - .18, top - belt, .1);
-  // bumpers, grille, lights, plate
-  B('#26282c', 0, .46, -l / 2 + .02, hw * 2 + .02, .2, .16); B('#26282c', 0, .46, l / 2 - .02, hw * 2 + .02, .2, .16); B('#141517', 0, .68, -l / 2 + .03, hw * 1.1, .2, .06);
-  for (const u of [-hw + .3, hw - .3]){ B('#f6f2dc', u, .72, -l / 2 + .05, .4, .13, .08); B('#c4201c', u, belt - .16, l / 2 - .03, .34, .16, .06); }
-  B('#e8e8e2', 0, .56, l / 2 - .01, .5, .14, .04);
-  // mirrors
-  for (const u of [-hw - .07, hw + .07]) B(col, u, belt + .1, zf + .25, .16, .12, .1);
-  if (truck){ B('#141517', 0, 1.105, 1.6, hw * 2 - .24, .02, 2.1); for (const u of [-hw + .05, hw - .05]) B(col, u, 1.2, 1.6, .1, .2, 2.2); B(col, 0, 1.2, 2.68, hw * 2, .2, .1); B(col, 0, 1.2, .5, hw * 2, .2, .1); }
-  else if (suv){ for (const u of [-.6, .6]) B('#3a3c40', u, 1.69, .7, .05, .05, 2.2); }
-  // wheel arches and wheels
-  for (const [u, v] of [[-1, l * .31], [1, l * .31], [-1, -l * .31], [1, -l * .31]]){
-    const px = x + u * (hw - .1) * cy + v * sy, pz = z - u * (hw - .1) * sy + v * cy, r = truck || suv ? .38 : .33;
-    P('cyl', '#101112', x + u * (hw - .05) * cy + v * sy, r + .02, z - u * (hw - .05) * sy + v * cy, r + .1, .14, r + .1, 0, ry, Math.PI / 2);
-    P('cyl', '#17181a', px, r, pz, r, .26, r, 0, ry, Math.PI / 2); P('cyl', '#aeb2b6', px, r, pz, r * .52, .29, r * .52, 0, ry, Math.PI / 2);
-  }
+  const suv = !truck && rng() < .4, e = FR.elements, h = Math.abs(Math.sin(e[12] * 12.9898 + e[14] * 78.233 + x * 3.7 + z * 1.3) * 43758.5453) % 1;
+  P(truck ? 'pickup' : suv ? (h < .3 ? 'van' : 'suv') : (h < .35 ? 'hatch' : 'sedan'), col, x, 0, z, 1, 1, 1, 0, ry, 0);
 }
 export const drive = (X, z, xEnd, w = 3) => P('box', '#bdb9ae', (-X + C.rh + xEnd) / 2, .132, z, xEnd + X - C.rh, .03, w);
 function mailbox(X, z){ const x = -X + C.E.walk1 + .4, c = pickA(['#222222', '#e8e8e8', '#2a3a5a']); P('box', '#6a5a48', x, .55, z, .1, 1.1, .1); P('box', '#6a5a48', x - .12, .95, z, .3, .06, .08); P('box', c, x, 1.16, z, .46, .16, .22); P('cyl', c, x, 1.24, z, .11, .46, .11, 0, 0, Math.PI / 2); P('box', '#c4201c', x + .05, 1.3, z + .13, .14, .08, .02); }
@@ -147,28 +138,14 @@ export function bin(x, z, tipped = false, col = pickA(['#2b5a3a', '#2b5a3a', '#2
   else { P('bin', col, x, .34, z, .66, 1, .7, 0, 0, Math.PI / 2); P('box', col, x + .62, .2, z, .07, .5, .76, 0, 0, .5); P('ico', '#1c1c1e', x + 1.1, .22, z + .2, .3, .22, .3); P('ico', '#e8e8e2', x + 1.5, .16, z - .25, .22, .16, .22); }
 }
 function bins(x, z){ if (rng() < .5){ bin(x, z); if (rng() < .5) bin(x, z + .85, false, '#2a4a7a'); } else bin(x, z, true); }
-// School bus (nose toward local -z): hooded cab, window band, black rub rails, stop arm, roof hatches, red and amber flashers.
+// School bus (nose toward local -z): one shaped model (hood, raked windshield, window posts, rub rails, stop arm, flashers).
 export function schoolBus(x, z, flip = false){
-  const k = flip ? -1 : 1, Y = '#e8b020', ry = flip ? Math.PI : 0;
-  P('bus', Y, x, 0, z, 1, 1, 1, 0, ry, 0); P('busGlass', 'glass', x, 0, z, 1, 1, 1, 0, ry, 0);
-  for (const u of [-1.235, 1.235]){ P('box', 'glass', x + u, 2.25, z + k * .7, .03, .72, 8.4); for (let i = 0; i < 11; i++) P('box', Y, x + u * 1.002, 2.25, z + k * (-3.4 + i * .82), .03, .76, .09); for (const y of [1.25, 1.62, 1.82]) P('box', '#1a1a1a', x + u * 1.004, y, z + k * .9, .03, .07, 8.6); }
-  P('box', 'glass', x, 2.3, z + k * 5.26, 1.5, .7, .03); P('box', '#1a1a1a', x, .6, z - k * 5.27, 2.3, .26, .1); P('box', '#1a1a1a', x, .6, z + k * 5.27, 2.47, .26, .1); P('box', '#1a1a1a', x, 1.05, z - k * 5.26, 1.3, .5, .04);
-  for (const u of [-.85, .85]){ P('box', '#f6f2dc', x + u, 1.1, z - k * 5.27, .3, .22, .04); P('box', '#c4201c', x + u, 1.3, z + k * 5.27, .3, .3, .04); P('sph', '#c4201c', x + u, 2.85, z - k * 3.72, .11, .11, .06); P('sph', '#e8a020', x + u * .6, 2.85, z - k * 3.72, .11, .11, .06); P('sph', '#c4201c', x + u, 2.85, z + k * 5.26, .11, .11, .06); }
-  P('cyl', '#c4201c', x - k * 1.3, 2, z - k * 2.9, .26, .04, .26, 0, 0, Math.PI / 2); P('box', '#f2f2ee', x - k * 1.33, 2, z - k * 2.9, .01, .1, .3);
-  for (const v of [-1.5, 2.5]) P('box', '#f2f2ee', x, 3.08, z + k * v, .8, .07, .8);
-  for (const v of [-3.5, 3.2]) for (const u of [-1.08, 1.08]){ P('cyl', '#17181a', x + u, .5, z + k * v, .5, .32, .5, 0, 0, Math.PI / 2); P('cyl', Y, x + u, .5, z + k * v, .2, .35, .2, 0, 0, Math.PI / 2); }
-  P('box', sign('SCHOOL BUS', '#e8b020', '#1a1a1a', 'bold 20px Arial, sans-serif'), x, 2.84, z - k * 3.82, 1.4, .2, .02);
+  const k = flip ? -1 : 1;
+  P('bus', '#ffffff', x, 0, z, 1, 1, 1, 0, flip ? Math.PI : 0, 0);
+  P('box', sign('SCHOOL BUS', '#e8b020', '#1a1a1a', 'bold 20px Arial, sans-serif'), x, 2.9, z - k * 3.76, 1.4, .2, .02, -.5 * k);
 }
-// Utility bucket truck (nose toward local -z): cab, service body with bins, outriggers, folded boom and bucket, amber beacon.
-export function bucketTruck(x = 0, z = 0){
-  const Wt = '#f2f2ee';
-  P('utilCab', Wt, x, 0, z - 3.2, 1, 1, 1); P('utilGlass', 'glass', x, 0, z - 3.2, 1, 1, 1); for (const u of [-1.16, 1.16]) P('box', 'glass', x + u, 1.82, z - 3.75, .03, .6, .9);
-  P('box', '#26282c', x, .62, z - 4.85, 2.34, .3, .14); for (const u of [-.8, .8]) P('box', '#f6f2dc', x + u, 1, z - 4.83, .34, .2, .05); P('box', '#141517', x, 1, z - 4.83, 1, .3, .05); P('box', '#e8b020', x, 2.33, z - 3.7, .9, .12, .3);
-  P('box', Wt, x, 1.35, z + .7, 2.4, 1.3, 6.2); P('box', '#26282c', x, .6, z + .7, 2.2, .3, 6.2); for (const u of [-1.21, 1.21]) for (let i = 0; i < 4; i++){ P('box', '#d8d8d2', x + u, 1.4, z - 1.6 + i * 1.5, .03, .95, 1.3); P('box', '#3a3c40', x + u * 1.01, 1.45, z - 1.6 + i * 1.5, .03, .06, .3); }
-  for (const u of [-1.5, 1.5]){ P('box', '#e8b020', x + u * .9, .7, z + 2.4, .5, .16, .16); P('box', '#3a3c40', x + u, .35, z + 2.4, .14, .7, .14); P('box', '#3a3c40', x + u, .03, z + 2.4, .5, .06, .5); }
-  P('cyl', '#d8d8d2', x, 2.3, z + 2.2, .45, .7, .45); seg(Wt, x, 2.6, z + 2.2, x, 7.4, z - 1.4, .2, .16); seg(Wt, x, 7.4, z - 1.4, x, 7.9, z - 2.4, .14, .12); P('box', Wt, x, 8, z - 2.9, .95, 1.05, .95); P('box', '#3a3c40', x, 8.55, z - 2.9, 1, .06, 1);
-  for (const v of [-3.9, .9, 2.1]) for (const u of [-1.08, 1.08]){ P('cyl', '#17181a', x + u, .48, z + v, .48, .3, .48, 0, 0, Math.PI / 2); P('cyl', '#d8d8d2', x + u, .48, z + v, .2, .33, .2, 0, 0, Math.PI / 2); }
-}
+// Utility bucket truck, parked (nose toward local -z): the shaped model from world/models.js with its boom folded over the cab.
+export function bucketTruck(x = 0, z = 0){ P('util', '#ffffff', x, 0, z - .6, 1.12, 1.12, 1.12); }
 // Alpha-textured fences are laid in short panels so the bars, pickets and mesh keep their real spacing
 // (one long box would stretch a single texture over the whole run and read as a solid wall).
 const PANEL = {picket:1.6, iron:1.6, chain:2};
@@ -212,6 +189,34 @@ export function resLot(s, sd, style, opt = {}){
   if (rng() < .3) shrub(-X + C.E.walk1 + 2, 0, rr(-o.w / 2, o.w / 2), rr(.6, 1));
   return o.w + rr(4, 7);
 }
+
+// The brewery on the corner of Scott St (Adam's reference photo): white painted brick, block lettering between two
+// stripes, four tall grid windows, black awnings, a clipped corner with the door and a hexagon sign, and the
+// "Greetings from Pensacola" postcard mural on the Scott St wall, which faces the rider coming up the street.
+function brewery(a, b, sd){
+  const w = Math.min(24, b - a - 3), d = 14, H = 5.6, c = 2.4, x0 = -d / 2, SZ = BREW_SOUTH, Z0 = SZ * w / 2, wall = '#f1efe8', blk = '#17181c', q = Math.SQRT1_2;
+  const s = a + 1.5 + w / 2; BREW.s = s - w / 2; BREW.sd = sd;
+  lot(s + 2, sd, C.E.walk1 + .5, C.E.walk1 + 6.6, w - 6, .5);
+  lotFrame(s, sd, C.E.walk1 + 7 + d / 2);
+  P('box', wall, 0, H / 2, -SZ * c / 2, d, H, w - c); P('box', wall, x0 + c + (d - c) / 2, H / 2, Z0 - SZ * c / 2, d - c, H, c); P('box', wall, x0 + c, H / 2, Z0 - SZ * c, c * 1.414, H, c * 1.414, 0, Math.PI / 4, 0);
+  P('box', '#8f8c86', .6, H - .3, 0, d - 1.4, .1, w - .6);
+  // 12th Ave front: lettering band, four tall windows, then the tap room door under a black awning
+  const sp = 3.1, n = Math.max(1, Math.min(4, Math.floor((w - c - 5.3) / sp))), zw = i => Z0 - SZ * (c + 2.2 + i * sp);
+  P('box', 'ehletters', x0 - .04, 4.5, (zw(0) + zw(n - 1)) / 2, .06, 1.25, n * sp - .2);
+  for (let i = 0; i < n; i++){ P('box', '#f6f4ee', x0 - .03, 2.05, zw(i), .08, 3.4, 2.7); P('box', C.dmg && i === 2 ? 'ply2' : 'ehwin', x0 - .06, 2.05, zw(i), .08, 3.1, 2.4); P('box', '#dedad0', x0 - .1, .32, zw(i), .22, .1, 2.9); }
+  const zt = Z0 - SZ * (w - 2.4); P('box', '#f6f4ee', x0 - .03, 1.5, zt, .08, 3, 2.6); P('box', 'glass', x0 - .06, 1.45, zt, .08, 2.8, 2.3); P('box', '#f6f4ee', x0 - .08, 1.45, zt, .08, 2.8, .1);
+  P('box', blk, x0 - .75, C.dmg ? 2.7 : 3.35, zt, 1.6, .12, 3.8, 0, 0, C.dmg ? 1 : .38); P('box', sign('TAP ROOM', '#f1efe8', '#c89a1a', 'bold 30px "Arial Black", Impact, sans-serif'), x0 - .04, 4.5, zt, .06, .9, 3.2);
+  // the clipped corner: door, awning, hexagon sign
+  const cx = x0 + c / 2, cz = Z0 - SZ * c / 2, out = (o, y, sx, sy, sz, col, rz = 0) => P('box', col, cx - o * q, y, cz + SZ * o * q, sx, sy, sz, 0, SZ * Math.PI / 4, rz);
+  out(.03, 1.5, .08, 3, 2.4, '#f6f4ee'); out(.06, 1.45, .08, 2.8, 2.1, 'glass'); out(.09, 1.45, .08, 2.8, .1, '#f6f4ee'); out(.75, 3.4, 1.5, .12, 3.1, blk, .38); out(.05, 4.6, .08, 1.25, 2.5, 'ehhex');
+  // Scott St wall: window under a black awning, the gold disc, the postcard mural in its frame
+  const zs = Z0 + SZ * .04, xa = x0 + c + 1.5;
+  P('box', '#f6f4ee', xa, 1.9, zs, 1.5, 1.9, .08); P('box', 'glass', xa, 1.9, zs + SZ * .03, 1.2, 1.6, .08); P('box', blk, xa, 3.3, Z0 + SZ * .65, 2.3, .12, 1.4, -SZ * .38, 0, 0);
+  P('cyl', '#d8a82a', xa, 4.75, zs, .5, .08, .5, Math.PI / 2, 0, 0);
+  P('box', 'mural', x0 + c + 7.3, 2.75, zs + SZ * .02, 7.8, 3.9, .08); for (const k of [-2.5, 0, 2.5]) P('box', '#2a2a2c', x0 + c + 7.3 + k, .45, Z0 + SZ * .5, .08, .9, .9);
+}
+const BREW_SOUTH = -1;
+export const BREW = {s:0, sd:-1};   // where the brewery's corner is, for the beer that sits in front of it
 
 // ---------- commercial pieces ----------
 // A flat-roof commercial building, front face at local x0 (toward the road), centered at z.
@@ -346,7 +351,7 @@ export const ZONES = {
     P('box', '#26282a', -7.6, 2.9, -w / 2 + 2 * (w - 5) / 5 + (w - 5) / 10, 1.3, .1, 2, 0, 0, .25);
     const z0 = w / 2 - 4.4; for (let k = 0; k < 9; k++) P('box', '#1e2022', -7.7, .35 + k * .34, z0 + k * .42, 1.1, .06, .34); P('box', '#1e2022', -7.7, 3.2, w / 2 - .5, 1.2, .08, 1.4); P('box', '#1e2022', -7.1, 4.3, w / 2 - .55, .08, 2.1, 1); seg('#1e2022', -8.25, 1.3, z0, -8.25, 4.2, z0 + 3.6, .04); for (const k of [0, 3, 6, 8.6]) P('box', '#1e2022', -8.25, (.35 + k * .34) / 2 + .5, z0 + k * .42, .05, .35 + k * .34 + 1, .05);
     sabal(s - w / 2 - 2, sd * (C.E.walk1 + 3), C.dmg); sabal(s + w / 2 + 1.5, sd * (C.E.walk1 + 4), 0); for (let z = -w / 2 + 1; z < w / 2 - 5; z += 1.8) { lotFrame(s, sd, C.E.walk1 + 7 + 7); shrub(-7.8, 0, z, .45); } },
-  mural: (a, b, sd) => { const s = mid(a, b), w = Math.min(26, b - a - 4); lot(s, sd, C.E.walk1 + .5, C.E.walk1 + 12, w, .6); lotFrame(s, sd, C.E.walk1 + 12 + 7); shopBlock(-7, 0, w, 14, 4.8, '#e8e4dc', {awn:'#2f5a8a', signs:['OFFICE', 'GALLERY']}); P('box', 'mural', 0, 2.4, -w / 2 - .06, 12, 4.4, .05); lotFrame(s + w / 2, sd, C.E.walk1 + 4); P('cyl', '#c8ccd0', 0, 5, 0, .06, 10, .06); P('box', '#b83030', 0, 9.3, -.7, .02, .8, 1.3); },
+  mural: (a, b, sd) => brewery(a, b, sd),
   // photo 37: power-equipment dealer: long dark storefront with an orange band and sign, mowers lined up on the concrete apron
   equip: (a, b, sd) => { const s = mid(a, b), w = Math.min(32, b - a - 3); lotFrame(s, sd, C.E.walk1 + 12 + 7); shopBlock(-7, 0, w, 14, 5, '#2a2c30', {signs:['POWER EQUIPMENT'], signBg:'#2a2c30', signFg:'#ff7a1a'}); P('box', '#e86a1a', -7.08, 4.1, 0, .1, .5, w); P('box', '#e86a1a', -7.6, 3.2, 0, 1.2, .1, w, 0, 0, .12);
     quad(s, sd * (C.E.walk1 + .3), sd * (C.E.walk1 + 12), -w / 2, w / 2, .085, texMat('walk'), 3);

@@ -6,15 +6,14 @@
 import * as THREE from 'three';
 import { W, G } from '../state.js';
 import { PILES } from '../config.js';
-import { at, tp, tf } from '../world/track.js';
 import { trackPoints } from './pensacola-beach/route.js';
 import { buildBeach, NOPILE, showChunks } from './pensacola-beach/build.js';
 import { sAt } from './pensacola-beach/route.js';
-import { tickSky, HORIZON } from './12th-avenue/sky.js';
+import { HORIZON } from './12th-avenue/sky.js';
 import { makeSunset, tickSunset } from './pensacola-beach/sunset.js';
 
 // Late-morning sun from the south (the Gulf side), high: the towers on the sound side face it, as in the photos.
-const SUN = new THREE.Vector3(.22, .8, .56).normalize(), _t = new THREE.Vector3();
+const SUN = new THREE.Vector3(.22, .8, .56).normalize();
 let dealt = [0, 0], swaps = 0;   // how many seashore piles of each flag have been dealt on this build of the street
 export default {
   name:'PENSACOLA BEACH', hood:'CASINO BEACH TO FORT PICKENS', kind:'scenic', seed:4, rh:5, speed:12, flags:[0,1,2], labels:false, shadows:true,
@@ -39,5 +38,5 @@ export default {
     const deal = this.parkPiles[f]; if (f < 0) p.wild = true; else if (deal) p.t = deal[dealt[f]++ % deal.length];
   },
   pileOk: p => !NOPILE.some(([a, b, sd]) => p.s > a && p.s < b && (!sd || sd === p.side)),
-  tick(dt){ tickSky(); at(G.ps); _t.copy(tp).addScaledVector(tf, 18); W.sun.position.copy(_t).addScaledVector(SUN, 70); tickSunset(dt); showChunks(G.ps - (G.ps > sAt(8.9) ? 240 : 80), G.ps + 500, G.ps - 30, G.ps + 70); }
+  tick(dt){ tickSunset(dt); showChunks(G.ps - (G.ps > sAt(8.9) ? 240 : 80), G.ps + 500, G.ps - 30, G.ps + 70); }
 };

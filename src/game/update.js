@@ -10,6 +10,7 @@ import { crash, jolt, land, target, gameOver, finishLevel } from './flow.js';
 import { tickEvents } from './events.js';
 import { tickTrucks } from './trucks.js';
 import { tickFinale } from './finale.js';
+import { tutTick } from '../ui/tutorial.js';
 import { launchJets } from '../entities/jets.js';
 import { TREATS, BONUS } from '../entities/treats.js';
 
@@ -51,6 +52,7 @@ export function update(dt){
     }
   }
   tickTrucks(dt);
+  tutTick(dt);
   // title screen: the bike rides itself as an attract mode
   if (G.st === 'title'){ G.ps += 6 * dt; if (G.ps > T.len - 30) G.ps = 4; G.px = Math.sin(time * .4) * 1.5; G.ph = 0; G.pv = 6; return; }
   if (G.st === 'finale' || G.st === 'win'){ tickFinale(dt); return; }
@@ -86,7 +88,7 @@ export function update(dt){
     const ps = G.ps, px = G.px;
     if (u.got || Math.abs(u.s - ps) > 1.2 || Math.abs(u.x - px) > 1.1) continue; u.got = true; u.m.visible = false;
     const f = TREATS[u.t];
-    if (f){ const pts = f.pts || BONUS; G.score += pts; const fix = !f.pts && G.tires < 3; if (fix) G.tires++; pop(`${f.name} +${pts}${fix ? ' +1 TIRE' : ''}`, f.col, ps, px, 2.4); jingle(f.notes, .07); }   // landmark food and drink: bonus points, and it patches a tire
+    if (f){ const pts = f.pts || BONUS; G.score += pts; const fix = !f.pts && G.tires < 3; if (fix) G.tires++; pop(`${u.name || f.name} +${pts}${fix ? ' +1 TIRE' : ''}`, f.col, ps, px, 2.4); jingle(f.notes, .07); }   // landmark food and drink: bonus points, and it patches a tire
     else if (u.t === 'tea'){ if (G.tires < 3){ G.tires++; pop('SWEET TEA!', '#ffd23a', ps, px, 2); } else { G.score += 100; pop('SWEET TEA +100', '#ffd23a', ps, px, 2); } jingle([784, 988, 1175], .07); }   // shelved streets only
     else if (u.t === 'battery'){ G.battery = Math.min(100, G.battery + 45); pop('CHARGED!', '#7dff8a', ps, px, 2); jingle([523, 784, 1047], .06); }
     else if (u.t === 'jet'){ G.diamond = 6; const show = launchJets(); pop('BLUE ANGELS! X2', '#6fb6ff', ps, px, 2); showBanner(['BLUE ANGELS', show], '#ffd23a', 2.6); noise(2.4, .1, 3000); jingle([523, 784, 1047, 1568], .08); }

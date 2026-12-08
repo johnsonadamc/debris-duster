@@ -51,7 +51,7 @@ const S = [
   ['E YONGE ST','bbmod','thicket',1,'B',''],
   ['','office','gal',1,'B',''],
   ['E SCOTT ST','mural','office',1,'B','xwalk'],
-  ['','shop','strip',1,'B',''],
+  ['','mural','strip',1,'B',''],            // the brewery takes the whole half block (the street is squeezed here)
   ['E HATTON ST','equip','office',2,'B',''],
   ['','artcot','shop',2,'B',''],
   ['E CROSS ST','apts','stripgreen',1,'B','signal'],

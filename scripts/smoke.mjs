@@ -95,12 +95,30 @@ for (let i = 0; i < levels; i++){
 }
 // Explore mode must never count: a run that used it sets no high score and gets no share buttons.
 {
-  const ex = await page.evaluate(() => { const d = window.__dd, G = d.G; G.run = {from:0, streets:[], explored:true}; const hi = G.hi; G.score = hi + 99999; d.advance(); d.G.stTime = 1; return { hi }; });
+  const ex = await page.evaluate(() => { const d = window.__dd, G = d.G; G.run = {from:0, streets:[], explored:true}; const hi = G.hi; G.score = hi + 99999; d.advance(); d.G.stTime = 2; d.advance(); d.G.stTime = 1; return { hi }; });   // cleared > finale > win
   await page.waitForFunction(() => window.__dd.st === 'win', null, { timeout: 5000 }).catch(() => {});
   const r = await page.evaluate(() => ({ st: window.__dd.st, hi: window.__dd.G.hi, buttons: document.querySelectorAll('#ov [data-share]').length, saved: +localStorage.getItem('dd3_hi') || 0 }));
   const ok = r.st === 'win' && r.hi === ex.hi && r.saved <= ex.hi && r.buttons === 0;
   if (!ok) failed = true;
   console.log(`${ok ? 'ok  ' : 'FAIL'} explore mode: state ${r.st}, high score ${ex.hi} -> ${r.hi}, share buttons ${r.buttons}`);
+}
+// The finale and the winner picture: after the last street the finale plays (titles, jets, fireworks, the rider's fist up),
+// a tap brings the win card, and a scored run's card shows the winner picture; SHARE sends that same picture.
+{
+  await page.evaluate(() => { const d = window.__dd, G = d.G; G.explore = false; G.score = 31000; G.run = {from:0, explored:false, time:600, streets:[{name:'12TH AVENUE', grade:'A', acc:92, time:160, ok:30}, {name:'SCENIC HWY', grade:'B', acc:84, time:240, ok:35}, {name:'PENSACOLA BEACH', grade:'A+', acc:97, time:200, ok:40}]}; d.startFinale(); });
+  await page.waitForFunction(() => window.__dd.st === 'finale' && window.__dd.G.stTime > 2.5, null, { timeout: 60000 }).catch(() => {});
+  const f = await page.evaluate(() => { const d = window.__dd; return { st:d.st, jets:d.G.jetT >= 0 && d.W.jets.visible, cheer:d.W.bike.userData.cheer, titles:!!document.querySelector('#ov .fin h1'), hud:document.querySelector('#hud').classList.contains('on') }; });
+  await page.screenshot({ path: 'test-results/finale.png' });
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => window.__dd.st === 'win', null, { timeout: 5000 }).catch(() => {});
+  const w = await page.evaluate(() => { const d = window.__dd, img = document.querySelector('#ov .winpic img'); return { st:d.st, pic:(d.G.run.pic || '').length, shown:!!img && img.src === d.G.run.pic, buttons:document.querySelectorAll('#ov [data-share], #ov [data-copy]').length, text:d.share.shareText() }; });
+  if (w.pic) writeFileSync('test-results/winner-card.jpg', Buffer.from((await page.evaluate(() => window.__dd.G.run.pic)).split(',')[1], 'base64'));
+  await page.screenshot({ path: 'test-results/win.png' });
+  await page.evaluate(() => { window.__dd.G.stTime = 1; window.__dd.advance(); });
+  const back = await page.evaluate(() => ({ st:window.__dd.st, fin:!!window.__dd.W.fin, cheer:window.__dd.W.bike.userData.cheer }));
+  const ok = f.st === 'finale' && f.jets && f.cheer === 1 && f.titles && !f.hud && w.st === 'win' && w.pic > 60000 && w.shown && w.buttons === 2 && /Pensacola is picked up/.test(w.text) && back.st === 'title' && !back.fin && !back.cheer;
+  if (!ok){ failed = true; console.log('FAIL finale: ' + JSON.stringify({ f, w:{ ...w, text:undefined }, back })); }
+  else console.log(`ok   finale: jets up, fist up, titles on, then the win card with a ${Math.round(w.pic * .75 / 1024)} KB winner picture; back to the title clean`);
 }
 // Complaints: the shift survives 9 missed piles and ends on the 10th.
 {

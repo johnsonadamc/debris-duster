@@ -350,6 +350,7 @@ export function poseBike(dt){
     seen.add(fo[i]); if (i === fo.length - 1){ P.throwT = 0; P.throwSide = body.worldToLocal(_w.copy(fo[i].to)).x >= 0 ? 1 : -1; }
   }
   if (P.throwT >= 0){ P.throwT += dt; if (P.throwT > .5) P.throwT = -1; }
+  P.cheer = smooth(P.cheer || 0, u.cheer || 0, 5, dt);   // set by game/finale.js
   const throwing = P.throwT >= 0, thr = throwing ? Math.sin(Math.min(1, P.throwT / .3) * Math.PI) : 0;
 
   // look at the marked pile
@@ -363,7 +364,7 @@ export function poseBike(dt){
   const c = P.crank;
   _hip.set(Math.sin(c) * .012, SADDLE.y + .07 + Math.abs(Math.cos(c)) * .008 * Math.min(1, v / 6), SADDLE.z - .02);
   R.torso.position.copy(_hip);
-  R.torso.rotation.set(-LEAN_FWD + thr * .15, P.twist, -P.lean * .3 + Math.sin(c) * .025 * Math.min(1, v / 6));
+  R.torso.rotation.set(-LEAN_FWD + thr * .15 + P.cheer * .3, P.twist, -P.lean * .3 + Math.sin(c) * .025 * Math.min(1, v / 6));
   R.headG.rotation.set(LEAN_FWD - .15 - thr * .15, P.look, P.lean * .3);
   R.torso.updateMatrix();
 
@@ -387,6 +388,7 @@ export function poseBike(dt){
     // grips turn with the bars
     _t.set(s * GRIP.x, GRIP.y, GRIP.z).sub(HB).applyQuaternion(R.steer.quaternion).add(HB);
     if (throwing && s === P.throwSide) throwHand(P.throwT, s, _t.clone(), _t);
+    else if (s > 0 && P.cheer > .01) _t.lerp(_e.set(.34, 1.96 + Math.sin(G.time * 7) * .05, -.02), ss(P.cheer));   // finale: right fist in the air, pumping
     _pole.set(s * .55, -.7, .45);
     ik(_a, _t, UPPER, FORE, _pole, _j, _t);
     aim(A.upper, _a, _j); aim(A.sleeve, _a, _j, -.08, .5); aim(A.fore, _j, _t); A.elbow.position.copy(_j);

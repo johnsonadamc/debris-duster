@@ -173,6 +173,8 @@ export function launchJets(n){
   if (n == null) n = next; show = SHOWS[((n % SHOWS.length) + SHOWS.length) % SHOWS.length]; next = n + 1;
   G.jetT = 0; at(G.ps); yaw = yawOf(tf); return show.name;
 }
+// Thin the smoke for one frame (the winner picture looks up the trails from behind, where full smoke hides the jets).
+export function thinSmoke(k){ if (smoke) smoke.material.opacity *= k; }
 export function tickJets(dt){
   const jets = W.jets; if (G.jetT < 0 || !show){ if (jets.visible) jets.visible = false; return; }
   const t = G.jetT += dt; if (t > show.dur){ G.jetT = -1; jets.visible = false; return; }

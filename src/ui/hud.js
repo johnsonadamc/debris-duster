@@ -30,7 +30,8 @@ export function setButtons(){ const L = W.level; flagBtns.forEach((b, i) => { b.
 export function altButton(i, on, html, color){ const b = flagBtns[i]; if (on){ b.innerHTML = html; b.style.setProperty('--c', color); b.classList.remove('hide'); } else { b.innerHTML = btnHtml[i][0]; b.style.setProperty('--c', btnHtml[i][1]); b.classList.toggle('hide', !W.level.flags.includes(i)); } }
 export function hud(){
   const {battery, diamond} = G;
-  $('lvl').textContent = W.level.name + (G.explore ? ' · EXPLORE' + ['', ' · SLOW', ' · STOPPED'][G.crawl] : '');
+  // the street's name: in the row on a wide screen (#lvl), on the small second line in explore mode on a phone (#lvx); see styles.css
+  $('lvl').textContent = W.level.name + (G.explore ? ' · EXPLORE' + ['', ' · SLOW', ' · STOPPED'][G.crawl] : ''); $('lvx').textContent = G.explore ? $('lvl').textContent : ''; hudEl.classList.toggle('expl', !!G.explore);
   $('drive').classList.toggle('ex', G.explore); crawlBtn.firstChild.textContent = ['RIDE', 'SLOW', 'STOP'][G.crawl]; $('score').textContent = G.explore ? 'NO SCORE' : String(G.score).padStart(6, '0'); $('clock').textContent = fmtTime(G.lt);
   $('tires').innerHTML = [0, 1, 2].map(i => `<span class="tire${i < G.tires ? '' : ' off'}"></span>`).join('');
   $('comp').innerHTML = Array.from({length:MAX_COMPLAINTS}, (_, i) => `<span class="pip${i < G.comp ? ' on' : ''}"></span>`).join('');

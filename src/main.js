@@ -10,6 +10,7 @@ import { makeJets, buildJets } from './entities/jets.js';
 import { makeMarker } from './entities/props.js';
 import { update } from './game/update.js';
 import { setSt, startLevel, advance, land } from './game/flow.js';
+import { startFinale } from './game/finale.js';
 import { PILES } from './config.js';
 import { worldAt } from './world/track.js';
 import { LEVELS } from './levels/index.js';
@@ -31,5 +32,6 @@ function loop(now){ const dt = Math.min(.05, (now - last) / 1000); last = now; G
   resize(); buildLevel(0); setButtons(); snapCam(); setSt('title');
   // Test hook (used by scripts/smoke.mjs and manual console testing).
   window.__dd = {get st(){ return G.st; }, get ps(){ return G.ps; }, set ps(v){ G.ps = v; }, get score(){ return G.score; }, get tires(){ return G.tires; }, get piles(){ return W.piles; }, startLevel, flagPress, advance, land, PILES, LEVELS, worldAt, keys, touch, G, W, share, music};
+  window.__dd.startFinale = startFinale;
   requestAnimationFrame(loop);
 })();

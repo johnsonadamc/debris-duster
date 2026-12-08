@@ -51,6 +51,14 @@ body{display:flex;flex-direction:column;height:100dvh;font:11px/1.5 "Press Start
 .blt{flex:none}.arw{flex:none;width:0;height:0;margin:0 1px;border-left:9px solid transparent;border-right:9px solid transparent;border-top:15px solid #fff;filter:drop-shadow(0 0 4px #fff)}
 .sh{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0 4px}a.mb{display:block;text-decoration:none;margin:6px 0}
 .shout{cursor:default}.shot{display:block;width:100%;height:auto;border:2px solid #ffc21a66;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+/* Finale: titles straight over the picture, no card and no dimming; each line comes up in turn. */
+#ov.clr{background:linear-gradient(#0b0e1c99,#0b0e1c00 34%,#0b0e1c00 62%,#0b0e1c99);align-items:stretch}
+.fin{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;line-height:1.9;text-shadow:2px 2px 0 #000,0 0 10px #000}
+.fin h1{font-size:clamp(22px,7.4vw,40px);line-height:1.2;margin:4vh 0 8px;font-weight:400;color:var(--y);text-shadow:3px 3px 0 #b34a00,0 0 18px #000}
+.fin p{margin:6px 0}.fin .f3{color:var(--y)}#fsc{font-size:clamp(20px,6.5vw,32px);color:#fff;text-shadow:3px 3px 0 #b34a00}.fin .f4{font-size:9px}
+.fin>*{opacity:0;animation:finin .7s ease-out forwards}.fin .f1{animation-delay:.6s}.fin .f2{animation-delay:2s}.fin .f3{animation-delay:3.1s}.fin .f4{animation:finin .5s 2.4s forwards,bl 1s 2.9s steps(2) infinite}
+@keyframes finin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.winpic{cursor:default;margin:6px 0}.winpic .shot{width:auto;max-width:100%;max-height:min(52vh,100vw);margin:0 auto}
 .shtext{width:100%;box-sizing:border-box;font:11px/1.5 monospace;color:#fff;background:#1a2040;border:2px solid #ffc21a66;padding:6px;resize:none;-webkit-user-select:text;user-select:text}
 .stats{display:grid;grid-template-columns:1fr auto;gap:4px 10px;text-align:left;margin:12px 0}
 #pad{padding:4px 10px 10px;display:grid;gap:8px;max-width:620px;width:100%;margin:0 auto}

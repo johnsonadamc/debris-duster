@@ -6,7 +6,8 @@ import { LEVELS } from '../levels/index.js';
 import { cam } from '../render/renderer.js';
 import { worldAt } from '../world/track.js';
 import { mult } from '../game/flow.js';
-import { shareRow } from './share.js';
+import { shareRow, winPic } from './share.js';
+import { allStreets } from '../game/finale.js';
 import { installHint } from './fullscreen.js';
 
 const $ = id => document.getElementById(id);
@@ -52,7 +53,12 @@ export function overlay(){
   else if (st === 'paused') showOv(`<h2>PAUSED</h2><p class="blink">TAP TO RESUME</p>${streetPicker()}`);
   else if (st === 'clear'){ const r = report; showOv(`<h2>STREET CLEARED!</h2><p>${W.level.name}</p><div class="stats"><span>RIGHT CALLS</span><span>${stats.ok}</span><span>WRONG FLAGS</span><span>${stats.bad}</span><span>MISSED PILES</span><span>${stats.miss}</span><span>BEST COMBO</span><span>${G.best}</span><span>BONUS</span><span>+${r.bonus}</span><span>ACCURACY</span><span>${r.acc}%</span><span>TIME (PAR ${fmtTime(r.par)})</span><span>${fmtTime(r.time)}</span><span>TIME BONUS</span><span>+${r.tbonus}</span></div><p class="dim" style="font-size:8px">${TIME_BONUS} POINTS FOR EVERY SECOND UNDER PAR</p><h1 class="${r.grade[0] === 'A' ? 'grn' : r.grade === 'F' ? 'red' : ''}" style="font-size:30px">${r.grade}</h1><p>SCORE ${score}</p>${shareRow()}<p class="blink">${li + 1 < LEVELS.length ? 'TAP FOR NEXT STREET' : 'TAP TO FINISH'}</p>`); }
   else if (st === 'over') showOv(`<h2 class="red">SHIFT OVER</h2><p>${report.why.join('<br>')}</p><p style="color:#ffc21a">SCORE ${score}</p><p class="dim">HI ${hi}</p>${shareRow()}<p class="blink">TAP TO TRY AGAIN</p>`);
-  else if (st === 'win') showOv(`<h1>PENSACOLA<br>THANKS YOU</h1><p>ALL STREETS FLAGGED.<br>THE CLAW TRUCKS ARE ROLLING.</p><p style="color:#ffc21a">FINAL ${score}</p><p>TOTAL TIME ${fmtTime(G.run.time)}</p><p class="dim">HI ${hi}</p>${shareRow()}<p class="blink">TAP TO PLAY AGAIN</p>`);
+  // The finale (game/finale.js): no card, only titles over the picture. They come up one after another (CSS delays); finale.js counts the score up.
+  else if (st === 'finale'){ ov.innerHTML = `<div class="fin"><h1 class="f1">PENSACOLA<br>IS PICKED UP</h1><p class="f2" style="margin-top:auto">${allStreets() ? `ALL ${LEVELS.length} STREETS FLAGGED` : 'THE LAST STREET IS FLAGGED'}.<br>THE CLAW TRUCKS ARE ROLLING.</p>${G.explore || G.run.explored ? '<p class="f3 dim">EXPLORE MODE: NO SCORE</p>' : `<p class="f3">FINAL SCORE<br><span id="fsc">000000</span></p>`}<p class="f4 blink">TAP TO CONTINUE</p></div>`; ov.classList.remove('off'); }
+  // The win card: for a scored run it is mostly the winner picture (ui/share.js), which carries the numbers.
+  else if (st === 'win'){ const pic = winPic(), top = pic && score >= hi && score > 0;
+    showOv(`<h1 style="font-size:clamp(18px,5.4vw,26px)">PENSACOLA THANKS YOU</h1>${pic ? `<div class="winpic" data-keep><img class="shot" src="${pic}" alt="Your winner picture: the rider at the end of the road at sunset, with your score, each street's grade and time"></div>${top ? '<p class="grn">NEW HIGH SCORE!</p>' : `<p class="dim">HI ${hi}</p>`}` : `<p>ALL STREETS FLAGGED.<br>THE CLAW TRUCKS ARE ROLLING.</p><p style="color:#ffc21a">FINAL ${score}</p><p>TOTAL TIME ${fmtTime(G.run.time)}</p><p class="dim">HI ${hi}</p>`}${shareRow()}${pic ? `<div data-keep><a class="mb" download="pensacola-pickup-winner.jpg" href="${pic}">SAVE PICTURE</a></div>` : ''}<p class="blink">TAP TO PLAY AGAIN</p>`); }
   else ov.classList.add('off');
-  hudEl.classList.toggle('on', st !== 'title');
+  ov.classList.toggle('clr', st === 'finale');
+  hudEl.classList.toggle('on', st !== 'title' && st !== 'finale' && st !== 'win');
 }

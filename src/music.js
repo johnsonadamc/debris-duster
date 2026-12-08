@@ -33,7 +33,7 @@ let cur = null, master = null, tone = null, lvl = 0, far = null;
 // "intro" treatment (Adam asked for intro music that is not just street 1 playing): quiet and muffled, like a radio in
 // the next room. It opens up to the full track the moment the bike starts moving, on every street.
 const OPEN = 18000, FAR = 520;
-const mix = st => st === 'play' ? [1, OPEN] : st === 'title' || st === 'boot' || st === 'intro' ? [.55, FAR] : st === 'paused' ? [.35, 900] : st === 'over' ? [.3, 900] : [.6, OPEN];
+const mix = st => st === 'play' ? [1, OPEN] : st === 'title' || st === 'boot' || st === 'intro' ? [.55, FAR] : st === 'paused' ? [.35, 900] : st === 'over' ? [.3, 900] : st === 'finale' ? [1.45, OPEN] : st === 'win' ? [.9, OPEN] : [.6, OPEN];   // the finale is the swell: the loudest the music gets
 function voice(ac, buf, at, fadeIn){
   const src = ac.createBufferSource(), g = ac.createGain(); src.buffer = buf;
   g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(1, at + fadeIn);

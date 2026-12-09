@@ -17,7 +17,7 @@ const CONC = '#b9b7ae', GREEN = '#1f7a5a', GOLD = 'gold', GOLD2 = 'gold#fff0b0';
 
 export function landmarkTextures(){
   const alpha = (name, w, h, fn) => defMat(name, new THREE.MeshLambertMaterial({map:tex(w, h, fn, true), alphaTest:.5, side:THREE.DoubleSide}));
-  // the Bayou Texar bridge railing: green pickets with a wave along the top (photo 6)
+  // green picket railing with a wave along the top (the I-10 overpass)
   alpha('railg', 64, 32, (g, w, h) => { g.fillStyle = GREEN; g.fillRect(0, 0, w, 3); g.fillRect(0, h - 3, w, 3); for (let x = 1; x < w; x += 5) g.fillRect(x, 0, 2, h); g.lineWidth = 2; g.strokeStyle = GREEN; g.beginPath(); for (let x = 0; x <= w; x += 2) g.lineTo(x, 9 + Math.sin(x / w * Math.PI * 4) * 3); g.stroke(); });
   signMat('rwild', 512, 64, (g, w, h) => { g.fillStyle = '#26323e'; g.fillRect(0, 0, w, h); g.fillStyle = '#b8b4a8'; g.fillRect(252, 0, 8, h); g.fillStyle = '#ecd28a'; g.font = 'bold 44px Georgia, "Times New Roman", serif'; g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillText('R U N N I N G', 128, 34); g.fillText('W I L D', 384, 34); });
   signMat('apple', 512, 64, (g, w, h) => { g.fillStyle = '#fbfaf6'; g.fillRect(0, 0, w, h); g.fillStyle = '#c0282c'; g.font = 'bold 54px Georgia, "Times New Roman", serif'; g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillText('APPLE MARKET', w / 2, 35, 490); });
@@ -65,45 +65,6 @@ export function barrel(x, z, tip = 0){ P('cyl', '#e8641a', x, tip ? .3 : .5, z, 
 export function barricade(x, z, ry = 0, text = ''){ for (const y of [.5, .9, 1.3]) P('box', 'barr', x, y, z, .06, .26, 2.4, 0, ry, 0); for (const k of [-1, 1]) P('box', '#f2f2ee', x + Math.sin(ry) * k * 1.1, .75, z + Math.cos(ry) * k * 1.1, .5, 1.5, .08, 0, ry, 0); if (text) P('box', text, x, 1.95, z, .05, .8, 1.5, 0, ry, 0); }
 export function globes(x, z, h = 3.2, col = '#f2f2ee', n = 5, bent = 0){ P('cyl', col, x, h / 2, z, .07, h, .07, bent); const ty = h * Math.cos(bent), tz = z - h * Math.sin(bent); for (let i = 0; i < n; i++){ const a = i / (n - 1 || 1) * 6.283, r = i === 0 ? 0 : .45; if (bent && rng() < .5) continue; P('sph', '#f8f6ec', x + Math.cos(a) * r, ty + (i === 0 ? .35 : 0), tz + Math.sin(a) * r, .22, .22, .22); if (i) seg(col, x, ty - .3, tz, x + Math.cos(a) * r, ty - .1, tz + Math.sin(a) * r, .03); } }
 export function boat(x, z, ry, col = '#f2f2ee', tilt = 0, L = 6){ P('box', col, x, .5, z, 2, .9, L, 0, ry, tilt); P('box', '#e8e4d8', x, 1.15, z, 1.5, .6, L * .4, 0, ry, tilt); P('box', '#2a4a8a', x, .86, z, 2.04, .14, L + .04, 0, ry, tilt); }
-
-// ---- Bayou Texar bridge (photos 3-7): twin spans, concrete parapets with green railings, triple-globe lamps ----
-export function bayouBridge(){
-  // Adam's call: keep it a plain four-lane road. Two lanes with traffic on the right (the rider's side), a double yellow,
-  // two oncoming lanes on the left, and only the green rails and lamps at the outer edges. No median, nothing else on the deck.
-  const rh = W.rh, a = R.br0 - 3, b = R.br1 + 3, xl = rh + 11.6, dmg = C.dmg;
-  strip(a, b, -(xl - .4), -rh, .004, '#c2c0b8', TX.asph, 2, 5); strip(R.br0, R.br1, -rh, rh, .006, '#c2c0b8', TX.asph, 2, 5);   // concrete deck
-  strip(R.br0, R.br1, -.5, .5, .03, '#c2c0b8', TX.asph, 1, 5);                                                                    // same-direction lanes here: no double yellow
-  for (let s = R.br0 + 2; s < R.br1 - 3; s += 9){ strip(s, s + 3, -.07, .07, .04, '#f2f2ee'); strip(s, s + 3, -(rh + 6.07), -(rh + 5.93), .03, '#f2f2ee'); }
-  strip(a, b, -(xl - .9), -(xl - 1.04), .03, '#f2f2ee'); for (const x of [.36, .64]) strip(a, b, -(rh + x + .07), -(rh + x - .07), .03, '#e8c23a');   // double yellow between the two directions
-  // the oncoming carriageway runs out onto the land at both ends and narrows away (Cervantes is four lanes there; the game road is two)
-  for (const [s0, dir] of [[a, -1], [b, 1]]) for (let k = 0; k < 14; k++){ const w = 10.2 * (1 - (k + .5) / 14), u = s0 + dir * k * 2, v = u + dir * 2; strip(Math.min(u, v), Math.max(u, v), -(rh + .9 + w), -(rh + .9), .16, '#ffffff', TX.asph, 2, 5); }
-  for (let s = a; s < b; s += 3){
-    const p = pitch(s), dy = Math.tan(p) * 1.5; fr(s, 0);
-    for (const x of [-xl, rh + .3]){ P('box', CONC, x, .42 + dy, -1.5, .5, .84, 3.04, p); P('box', 'railg', x, 1.2 + dy, -1.5, .05, .72, 3.04, p); P('box', GREEN, x, 1.2, 0, .12, .78, .12); }
-    P('box', '#a8a69e', -(xl - rh) / 2, -.72 + dy, -1.5, xl + rh + 1.2, 1.2, 3.04, p);
-  }
-  for (let s = R.br0 + 6; s < R.br1; s += 17){ fr(s, 0); const h = tp.y; for (const x of [3.4, -2.4, -8.4, -14]) P('cyl', '#a8a69e', x, -h / 2 - .6, 0, .55, h + 1, .55); P('box', '#9c9a92', -(xl - rh) / 2, -1.5, 0, xl + rh, .8, 1.3); }
-  let i = 0;
-  for (let s = a + 6; s < b; s += 19){ for (const x of [-xl, rh + .3]){
-    fr(s, x); const bent = 0, lost = dmg && ++i % 3 === 0;
-    P('box', CONC, 0, .75, 0, .8, 1.5, .8); P('box', '#a9a79e', 0, 1.55, 0, .95, .12, .95);
-    P('cyl', GREEN, 0, 3.3 * Math.cos(bent) + .3, -3.3 * Math.sin(bent) * .5, .08, 3.6, .08, bent); if (bent) continue;
-    P('box', GREEN, 0, 4.4, 0, .1, .1, 1.7); for (const z of [-.8, .8]){ P('cyl', GREEN, 0, 4.6, z, .05, .4, .05); if (!(lost && z > 0)) P('sph', '#f8f6ec', 0, 5.05, z, .36, .36, .36); } P('cyl', GREEN, 0, 4.9, 0, .05, 1, .05); P('sph', '#f8f6ec', 0, 5.65, 0, .38, .38, .38);
-  } }
-  // the bayou: docks and boathouses along both banks to the north, a marsh spit and red-roofed condos to the south
-  const dock = (s, x, dir, L, house) => { sea(s, x, dir > 0 ? 0 : Math.PI); const wrecked = dmg && rng() < .45;
-    for (let z = -1; z > -L; z -= 3) for (const k of [-.9, .9]) P('cyl', '#6a5a46', k, .2, z, .1, 2.4, .1, rr(-.1, .1), 0, rr(-.1, .1));
-    if (!wrecked) P('box', '#9a8a6e', 0, .9, -L / 2, 1.8, .12, L); else { P('box', '#9a8a6e', 0, .9, -L * .15, 1.8, .12, L * .3); P('box', '#9a8a6e', rr(1, 3), .1, -L * .6, 1.8, .12, 4, .1, rr(0, 1), .2); }
-    if (house){ for (const k of [-2.2, 2.2]) for (const z of [-L - 1, -L - 6]) P('cyl', '#6a5a46', k, 1.2, z, .14, 4.4, .14); if (!wrecked || rng() < .5){ P('gable', pickA(['metal#8c9196', 'metal#6a8a7a', 'metal#b83a2e']), 0, 3.3, -L - 3.5, 5.6, 1.4, 7); P('box', '#8a7a62', 0, 3.25, -L - 3.5, 5.2, .12, 6.6); } else P('box', 'metal#8c9196', 2, .2, -L - 3, 5, .1, 6, .3, .5, .2); boat(0, -L - 3.5, 0, '#f2f2ee', wrecked ? .7 : 0, 5); } };
-  for (let k = 0; k < 6; k++){ dock(R.br0 + 1, -(22 + k * 19 + rr(-3, 3)), 1, rr(10, 20), k % 2 === 0); dock(R.br1 - 1, -(26 + k * 21 + rr(-3, 3)), -1, rr(8, 18), k % 2 === 1); }
-  const m = (R.br0 + R.br1) / 2;
-  sea(m + 4, 62); P('disc', '#8a9450', 0, .8, 0, 16, 1, 34); P('disc', '#d8cca4', 0, .62, 0, 19, 1, 38); for (let k = 0; k < 26; k++) { sea(m + 4 + rr(-28, 28), 62 + rr(-11, 11), 0, .8); const n = 6; for (let i = 0; i < n; i++) P('cone', pickA(['#a8a05a', '#8f9450', '#7c8a48']), rr(-1, 1), .8, rr(-1, 1), .4, 1.6, .4, rr(-.3, .3), 0, rr(-.3, .3)); } for (let k = 0; k < 4; k++){ sea(m + rr(-14, 18), 62 + rr(-6, 6), 0, .8); for (let i = 0; i < 3; i++) P('blob', pickA(['#4a6a30', '#587a36']), rr(-2, 2), 1, rr(-2, 2), 2, 1.5, 2); }
-  for (let k = 0; k < 3; k++) dock(R.br1 - 1, 30 + k * 24, -1, rr(10, 16), k === 1);
-  // a sailboat on its side off the south rail, another boat thrown up on the east bank
-  sea(m - 14, 40, .6); P('box', '#f2f2ee', 0, .2, 0, 2.4, 1.2, 8, 0, 0, 1.1); seg('#d8d8d4', 0, .6, 0, 7, 3.4, -1, .09);
-  fr(R.br1 + 9, -(rh + 12), 0, .5); boat(0, 0, 0, '#e8e4d8', .5, 7);
-  for (const [v, x] of [[18, 58], [46, 84]]){ lotFrame(R.br1 + v, 1, x + W1()); P('box', '#ecdcc0', 0, 4.5, 0, 12, 9, 24); P('gable', 'tile#b8482e', 0, 9, 0, 13.4, 2.6, 25.4); for (let f = 0; f < 3; f++){ P('box', '#d8c8a8', -6.6, 2.7 + f * 3, 0, 1.3, .14, 24); for (let k = 0; k < 6; k++) win(-6, 1.6 + f * 3, -10 + k * 4, -1, 0, '#f4f0e4', 1.4, 1.5); } if (dmg) P('box', '#2a64c8', -3.6, 10.2, 5, 6.6, .08, 8, 0, 0, .37); }
-}
 
 // ---- Running Wild (photos 10-12, 14): white block store, light-blue awning, big serif letters, shuttle bus, billboard behind ----
 export function runningWild(s, sd){

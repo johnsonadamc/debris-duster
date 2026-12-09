@@ -130,11 +130,15 @@ export let chunks = [];
 
 // Set the frame at track (s, x); face rotates the local frame about y.
 export function fr(s, x, yo = 0, face = 0){
+  skip = !!CLIP && CLIP(s, x);
   if (LIFT) yo += LIFT(s, x);
   frame(s, x, yo, OFF ? 0 : face);
   if (OFF){ FR.multiply(_t4.makeTranslation(OFF[0], 0, OFF[1])); if (face) FR.multiply(_t4.makeRotationY(face)); }
   curChunk = Math.max(0, Math.floor(s / CH));
 }
+// Leave a stretch to another builder: while a test is set, whatever is placed in a frame it rejects is dropped (its random
+// numbers are still drawn, so the rest of the street does not move). clipped() says whether the current frame is one.
+let CLIP = null, skip = false; export function setClip(f){ CLIP = f; skip = false; } export const clipped = () => skip;
 // Streets with terrain (Scenic Hwy) set a ground-height function so everything placed with fr() sits on the slope.
 let LIFT = null; export function setLift(f){ LIFT = f; }
 // Run fn with every frame shifted by (x, z) in the track frame (for things past the end of the track).
@@ -147,6 +151,7 @@ function bat(g, col){
 }
 // Queue one primitive in the current frame. col: '#hex' (flat, colored per instance) or a material name.
 export function P(g, col, x, y, z, sx, sy, sz, rx = 0, ry = 0, rz = 0){
+  if (skip) return;
   const b = bat(g, col);
   _e.set(rx, ry, rz, 'YXZ'); _q.setFromEuler(_e); _m.compose(_v.set(x, y, z), _q, _s.set(sx, sy, sz));
   b.mats.push(FR.clone().multiply(_m)); b.cols.push(b.c);
@@ -154,7 +159,7 @@ export function P(g, col, x, y, z, sx, sy, sz, rx = 0, ry = 0, rz = 0){
 // A cylinder/limb from point a to point b (local frame coords), radius r0 at a, r1 at b (uses 'taper' when r1<r0).
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _up = new THREE.Vector3(0, 1, 0);
 export function seg(col, ax, ay, az, bx, by, bz, r0, r1 = r0, g){
-  _a.set(ax, ay, az); _b.set(bx, by, bz); const d = _b.clone().sub(_a), L = d.length(); if (L < 1e-4) return;
+  _a.set(ax, ay, az); _b.set(bx, by, bz); const d = _b.clone().sub(_a), L = d.length(); if (L < 1e-4 || skip) return;
   _q.setFromUnitVectors(_up, d.normalize()); const r = Math.max(r0, r1);
   const geo = g || (r1 < r0 * .9 ? 'taper' : 'cyl5');
   const bb = bat(geo, col);

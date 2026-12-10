@@ -110,6 +110,10 @@ body{display:flex;flex-direction:column;height:100dvh;font:11px/1.5 "Press Start
    under the controls (Adam's screenshot). 100vh is the whole screen there, and on iPhones fullscreen.js also passes the
    real screen height as --app-h. The home-indicator inset stays; the pad's own bottom gap goes. */
 html.installed,html.installed body{height:var(--app-h,100vh)}html.installed #pad{padding-bottom:0}
+/* Inside the Reddit iPhone app's browser (ui/fullscreen.js sets html.sheet): the app's vote and comment sheet covers the
+   bottom of the page, about 126 px on Adam's phone, 34 of it the home-indicator inset. The page ends above it instead,
+   so both rows of controls are in reach; the band underneath is behind the sheet. Portrait only. */
+@media (orientation:portrait){html.sheet body{padding-bottom:calc(var(--lift,96px) + env(safe-area-inset-bottom))}html.sheet #pad{padding-bottom:2px}}
 :focus-visible{outline:2px solid #fff;outline-offset:2px}
 
 /* the bonus street's clue (ui/clue.js) */

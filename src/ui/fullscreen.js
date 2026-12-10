@@ -23,6 +23,20 @@ if (installed){
     fit(); addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 250));
   }
 }
+// Reddit's iPhone app (Adam, Dec 2026, from a screenshot of his own link post): the app opens a link post in its own
+// browser and lays the post's vote and comment sheet over the bottom of the page. The page is told nothing about it
+// (the viewport and the safe-area inset are the same as with no sheet), so the steering row sat hidden under the sheet.
+// That browser cannot be told from Safari by its user agent for certain, so the address is the signal: the link posted
+// to Reddit is /reddit (see vercel.json), and on an iPhone that address lifts the controls clear of the sheet
+// (`html.sheet` in styles.css). A user agent that names Reddit counts too. Every other address and phone is untouched.
+// `?lift=N` forces a lift of N px on any device (0 switches it off), for checking and for tuning on a real phone.
+const q = new URLSearchParams(location.search).get('lift');
+const fromReddit = /^\/reddit\/?$/.test(location.pathname) || /\bReddit\b/i.test(navigator.userAgent);
+export const sheet = q !== null ? +q > 0 : iphone && touch && !framed && !installed && fromReddit;
+if (sheet){
+  root.classList.add('sheet');
+  if (+q > 0) root.style.setProperty('--lift', +q + 'px');
+}
 if (touch && !framed && !installed && !iphone && ask){
   // pointerup is the event that counts as a real tap for touch; the game's own buttons act on pointerdown.
   const go = () => {
@@ -35,7 +49,7 @@ if (touch && !framed && !installed && !iphone && ask){
 // One short line for the title card, iPhone browsers only, on the player's first three visits.
 let counted = false;
 export function installHint(){
-  if (!iphone || framed || installed) return '';
+  if (!iphone || framed || installed || sheet) return '';   // Reddit's browser has no Add to Home Screen
   let n = 0; try { n = +localStorage.getItem(HINT_KEY) || 0; } catch (e) {}
   if (!counted){ counted = true; try { localStorage.setItem(HINT_KEY, n + 1); } catch (e) {} n++; }
   if (n > 3) return '';

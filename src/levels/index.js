@@ -23,6 +23,8 @@
 //   learn               the one short tip on the intro card (keep it to a line or two on a phone)
 //   seed                layout seed; defaults to the street's place in the list. Set it so a street keeps its layout when the order changes
 //   start               meters along the track where the ride starts (default 4); par counts from there (downtown starts past Cervantes)
+//   endAt               meters along the track where the street ends, if short of the track's end (downtown stops behind the cars at the
+//                       Cervantes light; its tick calls finishLevel there); par and the HUD's progress line count to it
 // Optional hooks (for streets rebuilt from real imagery, e.g. 12th-avenue.js):
 //   scenery()           builds the streetside world itself; replaces the default road surface, ground, curbs, houses, oaks, poles and street sign
 //   tick(dt)            called every frame (all states) while this level is loaded

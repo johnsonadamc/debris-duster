@@ -416,4 +416,3 @@ export function buildBridge(){
 export const tickBridge = tickTags;
 export const tagStat = () => [spots.filter(p => p.done).length, spots.length];
 export const tagPeek = () => spots.map(p => ({s:p.s, x:p.x, done:p.done}));   // for tests
-export const bankDbg = () => ({Q, A:ABH(), y:(u, e, sd) => bankY(u, e, sd) - Q.y0, berm:u => berm(u) - Q.y0, cut:(u, e, sd) => cut(aOf(u, e, sd), e) - Q.y0});

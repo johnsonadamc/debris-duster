@@ -79,7 +79,7 @@ export function buildCorner(){
   for (let d = d0 + 3; d < L - 1; d += 1){ mfr(d, -RH - .05); for (const dx of [-.1, .1]) P('box', '#d8b23a', dx, .063, 0, .1, .012, 1.02); }
   for (let d = d0 + 3; d < L - 1; d += 1){ mfr(d, RH - .1); P('box', '#e8e6dc', 0, .063, 0, .12, .012, 1.02); }
   // a ladder crosswalk across Main St just past the junction
-  mfr(d0, (WR - WL) / 2, 0, Math.PI / 2); for (let z = -(WL + WR) / 2 + .5; z < (WL + WR) / 2 - .3; z += 1.1) P('box', '#e8e6dc', z, .063, 0, .55, .012, 2.6);
+  mfr(d0, 0); for (let x = -WL + .5; x < WR - .3; x += 1.1) P('box', '#e8e6dc', x, .063, 0, .55, .012, 2.6);
   // the gore's nose: a paved island between the two curb lines, then each street's own walk
   const nose = [apex.clone()]; for (let d = dA + 1.5; d < dA + 7; d += 1.5) nose.push(mp(d, WR + .3));
   const tail = []; for (let s = sA + 1; s < sA + 7; s += 1.5) tail.push(worldAt(s, -(WL + .3), 0, new THREE.Vector3())); nose.push(...tail.reverse());

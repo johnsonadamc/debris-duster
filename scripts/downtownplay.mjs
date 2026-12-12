@@ -103,11 +103,13 @@ await page.screenshot({ path: `${out}/bridge.png` });
     t.go(300); await t.frames(3); out.push(['(none)', t.btn()]); return out; });
   for (const [label, b] of res) report(label === '(none)' ? !b.shown : b.shown && b.text.includes(label), `button on ${label}: ${b.shown ? 'shown, "' + b.text + '"' : 'hidden'}`);
 }
-// 8. the end: the cleared card shows what was done instead of piles, and the time
+// 8. the end: the rider coasts to a stop behind the cars at the Cervantes light (the level's endAt, short of the track's
+// end), and the cleared card shows what was done and the time
 {
-  await page.evaluate(() => { const d = window.__dd; d.W.LG.visible = false; window.__t.go(d.W.T.len - 11); });
+  await page.evaluate(() => { const d = window.__dd; d.W.LG.visible = false; window.__t.go(d.W.level.endAt - 40); d.G.px = 1.6; });
   await page.waitForFunction(() => window.__dd.st === 'clear' && window.__dd.G.stTime > 1, null, { timeout: 120000 }).catch(() => {});
-  const c = await page.evaluate(() => ({ st: window.__dd.st, text: document.querySelector('#ov').textContent.replace(/\s+/g, ' ') }));
+  const c = await page.evaluate(() => { const d = window.__dd; return { st: d.st, text: document.querySelector('#ov').textContent.replace(/\s+/g, ' '), off: d.G.ps - d.W.level.endAt, short: d.W.T.len - d.G.ps }; });
+  report(c.st === 'clear' && Math.abs(c.off) < .3, `the end: ${c.st === 'clear' ? 'stopped' : 'not stopped'} ${c.off.toFixed(2)} m from the stop behind the cars, ${c.short.toFixed(0)} m short of the track's end`);
   const rows = ['PILES FLAGGED', 'STATUES DODGED', 'BEADS CAUGHT', 'BIRDS DUCKED', 'THE FISH', 'WAVES', 'BRIDGE TAGS'];
   report(c.st === 'clear' && rows.every(r => c.text.includes(r)) && /TIME/.test(c.text), `cleared card: ${c.st}; ${rows.filter(r => !c.text.includes(r)).join(', ') || 'all rows there'}`);
   await page.evaluate(() => { window.__dd.W.LG.visible = true; });

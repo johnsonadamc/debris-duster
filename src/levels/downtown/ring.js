@@ -65,7 +65,6 @@ export function prepRing(){
   for (let d = 190; d > 0; d -= 2) push(A.x - h.x * d, A.z - h.z * d, h.x, h.z);
   const arcN = Math.max(4, Math.round(rho * th / 2)); for (let i = 0; i < arcN; i++){ const f = i / arcN, an = a0 - sgn * th * f; const dir = new THREE.Vector3().copy(h).applyAxisAngle(new THREE.Vector3(0, 1, 0), -sgn * th * f); push(O.x + Math.sin(an) * rho, O.z + Math.cos(an) * rho, dir.x, dir.z); if (i === Math.round(arcN / 2)) TAB = L; }
   const vB = (B.x - Ce.x) * D.x + (B.z - Ce.z) * D.z; for (let v = vB; v <= DECK.out; v += 2) push(Ce.x + D.x * v, Ce.z + D.z * v, D.x, D.z);
-  RB.dbg = {AXS, A, B, I, TAB};
   RB.ok = true;
 }
 // Is the world point (x, z) clear of the decks (and the embankment) by pad m? For the builders of the land round them.

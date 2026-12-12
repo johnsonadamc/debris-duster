@@ -1,8 +1,9 @@
 // The Mardi Gras parade, Garden St to Main St (Adam: "the bike joins a small mardi gras parade, complete with floats and
 // bead throwers, for this stretch, the bike rider can then throw beads to children on the side of the streets").
-// The parking is cleared (layout.js) and the crowd stands behind steel barricades on both sides, front row arms up;
-// the floats roll down the far lane beside the rider, tow trucks in front, masked krewe on the decks throwing to the
-// left-hand crowd. The action button is BEADS here: each press throws a strand to the nearest person ahead with their
+// The street is one lane each way here (Adam: "much narrower"); the parking is cleared (layout.js) and the crowd stands
+// behind steel barricades on both sides, front row arms up. The floats come up the street AT the rider in the oncoming
+// lane (Adam: "coming towards you in the left lane... opposite direction"), tow trucks in front, masked krewe on the
+// decks throwing to the left-hand crowd: keep right while one goes by, it is as solid as a truck. The action button is BEADS here: each press throws a strand to the nearest person ahead with their
 // arms up, who catches it (points x combo) and wears it. Kids dart out into the lane for beads in the road (steer
 // round them: their place is set by how far off the rider is, so they are always where they were seen heading).
 // Every krewe name is made up.
@@ -23,7 +24,10 @@ export const PARADE = {k0:65.6, k1:101.8};
 const SKIN = ['#e8c0a0', '#c89070', '#a06a48', '#6a4430', '#d8a888', '#8a5a3a', '#f0d0b0'];
 const SHIRT = ['#5a2a8a', '#2a8a3a', '#d8a820', '#f2f0ea', '#c83a3a', '#2a5a9a', '#7a3a9a', '#e87a3a', '#2a2a30', '#3a9a5a', '#e8c840', '#9a2a6a'];
 const MG = ['#7a2aa8', '#2a9a3a', '#e8b820'];                 // purple, green and gold
-const XL = -(RH + 4 + .55), XR = RH + .55;                   // the barricade lines: the far lane's edge (left), the stalls' edge (right)
+const XL = -(RH + .55), XR = RH + .55;                       // the barricade lines, just off the two lanes (in the cleared parking)
+const FX = -RH / 2;                                          // the floats' line: the middle of the oncoming lane
+const FSAY = [['PARADE FLOAT!', 'IT HAD THE RIGHT OF WAY.'], ['PARADE FLOAT!', 'THE KREWE SAYS SORRY. NOT REALLY.'], ['PARADE FLOAT!', 'KEEP RIGHT FOR THE FLOATS.'], ['PARADE FLOAT!', 'THAT WAS A KING CAKE.']];
+let S0 = 0;
 let TARGETS = [], beads = [], floats = [], kids = [], neck = null, nN = 0, mob = null, beadGeo = null, beadMats = null, throwT = 0;
 
 // ---------------------------------------------------------------- the crowd
@@ -47,7 +51,7 @@ function crowd(s0, s1, sd, LK){
     if (want) TARGETS.push({s, x, sd, sc, got:false, tg:false});
   }
   for (let s = s0 + rr(.5, 1.5); s < s1; s += rr(2.4, 4.2)){
-    const x = xb + sd * rr(1.5, 3.6), face = sd > 0 ? -Math.PI / 2 : Math.PI / 2; fr(s, x, x < -(RH + 4 + 2.6 + .3) ? .14 : 0);
+    const x = xb + sd * rr(1.5, 3.6), face = sd > 0 ? -Math.PI / 2 : Math.PI / 2; fr(s, x, Math.abs(x) > RH + 2.9 ? .14 : 0);
     P(pickA(rng() < .3 ? LK.cheer : LK.stand), 'cloth' + pickA(SHIRT), 0, 0, 0, 1, 1, 1, 0, face + rr(-.5, .5), 0);
     if (rng() < .12){ P(pickA(LK.cheer), 'cloth' + pickA(SHIRT), 0, 1.38, .05, .6, .6, .6, 0, face, 0); }   // a kid up on someone's shoulders
   }
@@ -83,8 +87,9 @@ function floatGeo(theme){
 }
 // A krewe rider on the deck: mask, satin costume in the krewe's color, one arm up throwing.
 const kreweGeo = (col, i) => figGeo({skin:'#e8c0a0', shirt:col, pants:'#2a2a30', hairStyle:'cap', cap:MG[(i + 1) % 3], pose:i % 2 ? 'throw' : 'cheer', extra:S => { S.box(MG[(i + 2) % 3], .2, .07, .04, 0, 1.68, -.11); S.box('#f4f4f4', .26, .04, .03, 0, 1.73, -.12); }});
+// Spread down the parade so the rider meets each one inside it: they start rolling toward the rider 120 m out.
 function buildFloats(){
-  const s0 = sAt(66.4) + 12;
+  const s0 = sAt(PARADE.k0) + 75, gap = (sAt(PARADE.k1) - sAt(PARADE.k0) - 95) / 3;
   for (let i = 0; i < 4; i++){
     const g = new THREE.Group(), m = new THREE.Mesh(floatGeo(i), paintMat()); m.castShadow = true; g.add(m);
     const tow = new THREE.InstancedMesh(carGeo('pickup'), paintMat(), 1); tow.setMatrixAt(0, new THREE.Matrix4().makeTranslation(0, 0, -7.6)); tow.setColorAt(0, new THREE.Color(pickA(['#f2f0ea', '#2a2a30', '#5a2a8a', '#c8c8cc']))); tow.castShadow = true; g.add(tow);
@@ -92,7 +97,9 @@ function buildFloats(){
     const name2 = name.clone(); name2.position.x = -1.43; g.add(name2);
     const riders = [];
     for (let j = 0; j < 4; j++){ const r = new THREE.Mesh(kreweGeo(MG[(i + j) % 3], j), clothMat()); r.position.set((j % 2 ? 1 : -1) * .7, .9, -3.6 + j * 2.3); r.rotation.y = (j % 2 ? -1 : 1) * .9; g.add(r); riders.push(r); }
-    W.LG.add(g); floats.push({g, s:s0 + i * 92, x:-(RH + 2.1), riders, t:rr(0, 1)});
+    // its footprint: the tow truck leads toward the rider (the trailer from 4.7 m behind its middle to the truck 10.1 m ahead)
+    const s = s0 + i * gap, h = {t:'float', s:s - 2.7, x:FX, w:2.8, d:14.8, say:FSAY[i]}; W.haz.push(h);
+    W.LG.add(g); floats.push({g, s, x:FX, riders, t:rr(0, 1), h});
   }
 }
 const TEX = {};
@@ -113,9 +120,15 @@ function buildKids(){
 
 // ---------------------------------------------------------------- beads
 function beadMesh(c){ const m = new THREE.Mesh(beadGeo, beadMats[c]); m.castShadow = false; W.LG.add(m); return m; }
-function throwBeads(){
+// The raised hands a strand can reach: 3 to 26 m ahead, the nearest first (across counts a little).
+function pickBead(){
   let t = null, best = 1e9;
   for (const q of TARGETS){ const d = q.s - G.ps; if (q.got || q.tg || d < 3 || d > 26) continue; const v = d + Math.abs(q.x - G.px) * .35; if (v < best){ best = v; t = q; } }
+  return t;
+}
+const aimBead = () => { const t = pickBead(); return t ? {s:t.s, x:t.x, y:2.05 * t.sc} : null; };
+function throwBeads(){
+  const t = pickBead();
   if (!t) return false;
   t.tg = true; const c = (Math.random() * 3) | 0, m = beadMesh(c);
   beads.push({m, from:worldAt(G.ps, G.px, 1.5, new THREE.Vector3()), to:worldAt(t.s, t.x, 1.75 * t.sc + .2, new THREE.Vector3()), t:0, dur:.42 + (t.s - G.ps) * .008, q:t, c, up:2.2});
@@ -124,7 +137,7 @@ function throwBeads(){
 // The floats throw too: strands arc from the decks to the left-hand crowd (they are not the rider's, nothing scores).
 function kreweThrow(f){
   const r = pickA(f.riders), p = r.getWorldPosition(new THREE.Vector3()); p.y += 1.8;
-  const s = f.s + rr(4, 16), x = XL - rr(.6, 2.5), c = (Math.random() * 3) | 0;
+  const s = f.s + rr(-8, 8), x = XL - rr(.6, 2.5), c = (Math.random() * 3) | 0;
   beads.push({m:beadMesh(c), from:p, to:worldAt(s, x, 1.9, new THREE.Vector3()), t:0, dur:.9, q:null, c, up:3});
 }
 function caught(b){
@@ -139,20 +152,20 @@ export function buildParade(){
   TARGETS = []; beads = []; floats = []; kids = []; nN = 0; throwT = 0;
   beadGeo = beadGeo || new THREE.TorusGeometry(.17, .03, 4, 14); beadMats = beadMats || MG.map(c => new THREE.MeshPhongMaterial({color:c, specular:'#ffffff', shininess:80}));
   neck = new THREE.InstancedMesh(new THREE.TorusGeometry(.15, .022, 4, 14), new THREE.MeshPhongMaterial({color:'#ffffff', specular:'#ffffff', shininess:80}), 120); neck.count = 0; neck.setColorAt(0, new THREE.Color('#ffffff')); neck.frustumCulled = false; W.LG.add(neck);
-  const LK = crowdLooks(), s0 = sAt(PARADE.k0), s1 = sAt(PARADE.k1);
+  const LK = crowdLooks(), s0 = sAt(PARADE.k0), s1 = sAt(PARADE.k1); S0 = s0;
   crowd(s0, s1, 1, LK); crowd(s0, s1, -1, LK);
   // strands left lying in the street and over the lamps
-  for (let s = s0; s < s1; s += rr(3, 7)){ fr(s, rr(-RH - 3.5, RH + .3), .02, rng() * 6); const c = pickA(MG); for (let i = 0; i < 7; i++) P('sph', c, Math.cos(i * .9) * .18, 0, Math.sin(i * .9) * .14, .03, .03, .03); }
+  for (let s = s0; s < s1; s += rr(3, 7)){ fr(s, rr(-RH - .3, RH + .3), .02, rng() * 6); const c = pickA(MG); for (let i = 0; i < 7; i++) P('sph', c, Math.cos(i * .9) * .18, 0, Math.sin(i * .9) * .14, .03, .03, .03); }
   buildFloats(); buildKids();
-  addZone({s0:s0 - 8, s1:s1 + 4, cd:.35, label:'BEADS', sub:'throw to raised hands', color:'#5a2a8a', banner:['MARDI GRAS PARADE! THROW BEADS', 'TO EVERYONE WITH THEIR HANDS UP.'], use:throwBeads});
+  addZone({s0:s0 - 8, s1:s1 + 4, cd:.35, label:'BEADS', sub:'throw to raised hands', color:'#5a2a8a', glow:'#c98aff', banner:['MARDI GRAS PARADE! THROW BEADS', 'TO EVERYONE WITH THEIR HANDS UP.'], use:throwBeads, aim:aimBead});
 }
 
 export function tickParade(dt){
   const play = G.st === 'play';
-  // floats roll at a walk once the rider is near, krewe arms pump, strands fly to the left-hand crowd
+  // floats roll down the oncoming lane at a walk once the rider is near, krewe arms pump, strands fly to the left-hand crowd
   for (const f of floats){
-    if (play && f.s - G.ps < 160) f.s += 2.3 * dt;
-    place(f.g, f.s, f.x, 0, 0); f.t += dt;
+    if (play && f.s - G.ps < 120 && f.s > S0 - 30) f.s -= 2.3 * dt;
+    place(f.g, f.s, f.x, 0, Math.PI); f.h.s = f.s - 2.7; f.t += dt;
     f.riders.forEach((r, j) => { r.rotation.z = Math.sin(f.t * 3 + j) * .08; r.position.y = .9 + Math.abs(Math.sin(f.t * 2.4 + j)) * .05; });
     if (play && Math.abs(f.s - G.ps) < 70 && (f.tt = (f.tt || 0) - dt) <= 0){ f.tt = rr(.35, .8); kreweThrow(f); }
   }

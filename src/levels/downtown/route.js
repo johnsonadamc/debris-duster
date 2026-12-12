@@ -51,11 +51,12 @@ export function stopAt(s){ if (s <= KS[0][1]) return 1 + (s - KS[0][1]) / 18; fo
 
 // Cross streets: [stop, name, half-width, signal?, side (0 both, -1 left only, 1 right only)]. W Gadsden and W Jackson
 // meet the west fork from the right only (the square is on the left there); Wright St is the big signal at the foot of
-// the hill. Past Wright the median is on the left, so most streets there meet the right side only.
+// the hill. Past Wright, Gregory and Chase cross the median and the far roadway too (both with signals in the photos).
 export const CROSS = [
   [1, 'E CERVANTES ST', 11, 1, 0], [8.1, 'W GADSDEN ST', 4.2, 0, 1], [15.1, 'W JACKSON ST', 4.4, 0, 1], [21.8, 'LA RUA ST', 4.6, 0, 0],
-  [29.5, 'BELMONT ST', 4.6, 0, 0], [36.6, 'WRIGHT ST', 7.5, 1, 0], [42.2, 'W GREGORY ST', 5, 1, 0], [50.6, 'W CHASE ST', 4.6, 0, 1],
-  [64.6, 'GARDEN ST', 9, 1, 0], [77.2, 'W ROMANA ST', 4.8, 0, 0], [90, 'W GOVERNMENT ST', 4.8, 1, 0], [102.3, 'W MAIN ST', 6, 1, 0],
+  [29.5, 'BELMONT ST', 4.6, 0, 0], [36.6, 'WRIGHT ST', 7.5, 1, 0], [44.45, 'W GREGORY ST', 4.2, 1, 0], [54.0, 'W CHASE ST', 4.2, 1, 0],
+  [64.6, 'GARDEN ST', 9, 1, 0], [76.8, 'W ROMANA ST', 4.2, 0, 0], [82.62, 'W INTENDENCIA ST', 4, 0, 0], [90, 'W GOVERNMENT ST', 4.8, 1, 0],
+  [98.4, 'W ZARAGOZA ST', 4, 0, 0], [102.3, 'W MAIN ST', 6, 1, 0],
   [108.7, 'W CEDAR ST', 4.4, 0, 0], [120.8, 'W PINE ST', 4.4, 0, 0],
   [161, 'E PINE ST', 4.2, 0, -1], [176.6, 'E CEDAR ST', 4.2, 0, -1], [195.5, 'S TARRAGONA ST', 4.6, 1, 0],
   [246, 'S 9TH AVE', 5.5, 1, -1], [269, 'S 12TH AVE', 4.6, 0, -1], [280, 'N 14TH AVE', 4.6, 0, -1],

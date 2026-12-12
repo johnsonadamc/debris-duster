@@ -2,18 +2,21 @@
 // "several in a row", real maneuvers).
 // The run club: groups of runners in club shirts heading east with the rider in the bike lane and spilling into the
 // right lane. The ones in the lane are obstacles (they run slower than the rider rides, so they come back at you like
-// anything else in the road). Some hold a hand up: the action button is HIGH FIVE here, and a press while one is
-// alongside lands it (points x combo). A hand left hanging costs nothing.
+// anything else in the road). Some hold a hand up: the action button is WAVE here (Adam, after his first ride: the
+// high five was unclear, "maybe it's just a wave... if somebody has a hand up, I wave to them and that counts", from as
+// far off as a flag flies), and a press waves to the next one ahead within 24 m, who waves back (points x combo). A
+// hand left up costs nothing.
 // The Blue Angels: from the start of Bayfront to the bridge the six jets fly a program over the bay on the right, one
 // real maneuver after another, the existing ones (entities/jets.js) plus four more flown here: the Sneak Pass, the
 // Calypso Pass, the Double Farvel and the Echelon Parade. The stage rides with the rider, moved out over the water by
-// W.jetOff. The maneuver's name shows on the small line under the top bar.
+// W.jetOff. The maneuver's name shows on the small line under the top bar, and each pass is a soft roar (roar() in
+// audio.js; Adam wanted "more of a roar... keep the volume low").
 import * as THREE from 'three';
 import { W, G } from '../../state.js';
 import { rng, rr, pickA } from '../../rng.js';
 import { at, tp, tf, tr, yawOf, worldAt } from '../../world/track.js';
 import { launchJets, JET_KIT } from '../../entities/jets.js';
-import { tone, noise } from '../../audio.js';
+import { tone, roar } from '../../audio.js';
 import { sAt } from './route.js';
 import { RH } from './street.js';
 import { figGeo, Mob, STRIDE } from './people.js';
@@ -59,21 +62,25 @@ function buildRunners(){
     const grp = runners.slice(-n).sort((a, b) => a.x - b.x); grp.slice(0, Math.max(1, Math.round(n * .4))).forEach(r => { r.five = true; const sp = new THREE.Sprite(handMat()); sp.scale.setScalar(.55); sp.renderOrder = 6; W.LG.add(sp); r.sp = sp; hands.push(r); });
   }
 }
-function highFive(){
-  let best = null;
-  for (const r of hands){ if (r.done) continue; const d = r.s - G.ps, dx = Math.abs(r.x - G.px); if (d < -1.6 || d > 3.6 || dx > 2.5) continue; if (!best || Math.abs(d) < Math.abs(best.s - G.ps)) best = r; }
+// The runner a wave reaches: the next one with a hand up, from 1 m behind to 24 m ahead (a flag's reach).
+function pickWave(){ let best = null; for (const r of hands){ if (r.done) continue; const d = r.s - G.ps; if (d < -1 || d > 24) continue; if (!best || r.s < best.s) best = r; } return best; }
+const aimWave = () => { const r = pickWave(); return r ? {s:r.s, x:r.x, y:2.45} : null; };
+function wave(){
+  const best = pickWave();
   if (!best) return false;
-  best.done = true; best.sp.visible = false; win('five', 100, pickA(['HIGH FIVE!', 'UP TOP!', 'NICE PACE!', 'KEEP IT UP!']), '#ffd23a', best.s, best.x, 2.3);
-  noise(.07, .12, 4200); tone(1568, .05, 'square', 0, .03); return true;
+  best.done = true; best.wt = 1.3; win('wave', 100, pickA(['WAVE!', 'HEY!', 'NICE PACE!', 'KEEP IT UP!', 'LOOKING STRONG!']), '#8fd4ff', best.s, best.x, 2.5);
+  tone(784, .06, 'triangle', 0, .035); tone(1175, .1, 'triangle', 0, .035, .07); return true;
 }
 function tickRunners(dt){
   if (!mob) return; const play = G.st === 'play';
   for (const r of runners){
     if (play && r.s - G.ps < 220 && r.s - G.ps > -60) r.s += r.v * dt;
     r.ph += dt * r.v * .55; const f = (r.ph % 1) < .5 ? 'A' : 'B';
-    r.shape = (r.five && !r.done ? 'f' : 'r') + f + r.look; r.x = r.x0 + Math.sin(r.ph * .5) * r.sway; r.y = Math.abs(Math.sin(r.ph * Math.PI * 2)) * .05;
+    if (r.wt > 0) r.wt -= dt;
+    const up = r.five && (!r.done || r.wt > 0);                    // a hand up, or waving back for a moment once waved to
+    r.shape = (up ? 'f' : 'r') + f + r.look; r.x = r.x0 + Math.sin(r.ph * .5) * r.sway; r.y = Math.abs(Math.sin(r.ph * Math.PI * 2)) * .05;
     if (r.h){ r.h.s = r.s; r.h.x = r.x; }
-    if (r.sp){ worldAt(r.s, r.x, 2.25 + Math.sin(G.time * 6 + r.ph) * .06, r.sp.position); r.sp.visible = !r.done && r.s - G.ps < 60 && r.s - G.ps > -3; }
+    if (r.sp){ const wv = r.done ? Math.sin(G.time * 16) * .22 : 0; worldAt(r.s, r.x + wv, 2.25 + Math.sin(G.time * 6 + r.ph) * .06, r.sp.position); r.sp.visible = up && r.s - G.ps < 60 && r.s - G.ps > -3; }
   }
   mob.update(at, tp, tf, tr, yawOf, G.ps - 30, G.ps + 230);
 }
@@ -101,17 +108,17 @@ function tickShow(dt){
   if (!inBay || showOn || prog >= PROGRAM.length) return;
   if ((gap -= dt) > 0) return;
   W.jetOff = 50; const sh = named(PROGRAM[prog++]); launchJets(sh); showOn = true; line = 'BLUE ANGELS: ' + sh.name;
-  noise(sh.name === 'SNEAK PASS' ? 1.6 : 2.6, sh.name === 'SNEAK PASS' ? .14 : .08, 2800);
+  roar(sh.name === 'SNEAK PASS' ? 1.4 : 2);
 }
 
 export function buildBayfront(){
   J0 = sAt(197.5); J1 = sAt(294); prog = 0; gap = 0; showOn = false; line = '';
   buildRunners();
-  addZone({s0:sAt(199), s1:sAt(286), label:'HIGH FIVE', sub:'a hand up? slap it', color:'#1e6aa8', banner:['THE RUN CLUB TAKES BAYFRONT.', 'HIGH-FIVE THE ONES WITH A HAND UP.'], use:highFive});
+  addZone({s0:sAt(199), s1:sAt(286), label:'WAVE', sub:'hand up? wave back', color:'#1e6aa8', glow:'#6ac4ff', banner:['THE RUN CLUB TAKES BAYFRONT.', 'WAVE TO EVERY RUNNER WITH A HAND UP.'], use:wave, aim:aimWave});
 }
 export function tickBayfront(dt){ tickRunners(dt); tickShow(dt); }
-export const fiveStat = () => [hands.filter(r => r.done).length, hands.length];
-export const fivePeek = () => hands.map(r => ({s:r.s, x:r.x, done:r.done}));   // for tests
+export const waveStat = () => [hands.filter(r => r.done).length, hands.length];
+export const wavePeek = () => hands.map(r => ({s:r.s, x:r.x, done:r.done}));   // for tests
 export const showPeek = () => ({prog, showOn, J0, J1, n:PROGRAM.length});
 export const showLine = () => line;
 void yawOf; void sm;

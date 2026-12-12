@@ -149,7 +149,7 @@ function crossStreet(x, asph){
   for (const sd of [-1, 1]){
     if (x.side && x.side !== sd) continue;
     const x0 = sd > 0 ? RH : (x.s < sAt(SQ.n) ? -10.8 : leftCurb(x.k));
-    vstrip(x.s - x.hw, x.s + x.hw, x0, sd * 95, 0, asph, 'm', 'm', 4);
+    vstrip(x.s - x.hw, x.s + x.hw, Math.min(x0, sd * 95), Math.max(x0, sd * 95), 0, asph, 'm', 'm', 4);   // lo to hi, or a left-hand strip faces down
     for (const zz of [-1, 1]){
       const s = x.s + zz * (x.hw + .15); fr(s, 0);
       const xa = x0 + sd * .3, L = 95 - Math.abs(xa);

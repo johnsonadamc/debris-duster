@@ -15,11 +15,11 @@ import { carGeo, paintMat } from '../../world/models.js';
 import { makeDog } from '../../entities/props.js';
 import { showBanner } from '../../ui/hud.js';
 import { tone } from '../../audio.js';
-import { sAt } from './route.js';
+import { sAt, crossings } from './route.js';
 import { RH } from './street.js';
 import { board, SLOTS, PARKED } from './streets.js';
 import { MEDTREES, BLVD } from './layout.js';
-import { figure, figGeo, Mob, STRIDE, cup, phone } from './people.js';
+import { figure, figGeo, Mob, cup, phone, walkFrame, WALK } from './people.js';
 
 const sm = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
 const SKIN = ['#e8c0a0', '#c89070', '#a06a48', '#6a4430', '#d8a888', '#8a5a3a'];
@@ -27,19 +27,34 @@ const SHIRT = ['#2a6a9a', '#c83a3a', '#e8e4d8', '#3a7a4a', '#d8a020', '#7a4a8a',
 const CANOPY = ['#f4f4f0', '#f4f4f0', '#f4f4f0', '#2a5aa0', '#3a8a4a', '#c83a32', '#f4f4f0', '#e8c840'];
 
 // ---------------------------------------------------------------- looks
-// Static shoppers and vendors (one instanced shape per look, the shirt takes the color).
+// Static shoppers and vendors (one instanced shape per look, the shirt takes the color). Adam, after the first playtest:
+// the market's people "slightly higher fidelity", so these are drawn in full (faces, short sleeves, hats, bags, what
+// they bought), not the crowd's low version.
+const bag = (S, h) => { const p = h[1]; S.box('#e8dcc0', .3, .34, .14, p[0], p[1] - .2, p[2]); S.ball('#3a8a2a', .06, .07, .05, p[0] - .06, p[1] - .01, p[2], 5, 3); S.ball('#c82a22', .05, .05, .05, p[0] + .07, p[1] - .02, p[2] + .02, 5, 3); };   // a paper bag of vegetables
+const bouquet = (S, h) => { const p = h[1]; S.cyl('#4a7a3a', .015, .04, [p[0], p[1] - .05, p[2]], [p[0], p[1] + .22, p[2] - .05], 5); for (const [dx, dy, c] of [[-.05, .26, '#e83a6a'], [.05, .27, '#f4d020'], [0, .31, '#f4f0f0'], [-.02, .22, '#e86a1a'], [.03, .2, '#a83ac8']]) S.ball(c, .045, .04, .045, p[0] + dx, p[1] + dy, p[2] - .06, 5, 3); };
 function looks(){
-  const L = [];
-  L.push(figure('dtM1', {lo:1, skin:'#c89070', hair:'#2a1e16', pose:'hold', extra:(S, h) => { S.box('#e8dcc0', .3, .34, .14, h[1][0], h[1][1] - .2, h[1][2]); }}));   // a paper bag of vegetables
-  L.push(figure('dtM2', {lo:1, skin:'#e8c0a0', hair:'#8a5a2a', hairStyle:'long', pants:'#3a3a48', pose:'phone', extra:phone}));
-  L.push(figure('dtM3', {lo:1, skin:'#6a4430', hairStyle:'cap', cap:'#c83a3a', pants:'#4a4a4a', pose:'stand', extra:cup}));
-  L.push(figure('dtM4', {lo:1, skin:'#d8a888', hair:'#d8c090', hairStyle:'bun', skirt:'#3a5a7a', pose:'hips'}));
-  L.push(figure('dtM5', {lo:1, skin:'#a06a48', hair:'#1a1410', pants:'#c8b896', pose:'point'}));
-  L.push(figure('dtM6', {lo:1, skin:'#e8c0a0', hairStyle:'bald', pants:'#2c3a52', pose:'arms', build:1.15}));
+  const L = [], f = (n, o) => L.push(figure(n, o));
+  f('dtM1', {skin:'#c89070', hair:'#2a1e16', pants:'#8a7a5a', pose:'hold', extra:bag});
+  f('dtM2', {skin:'#e8c0a0', hair:'#8a5a2a', hairStyle:'long', pants:'#3a3a48', pose:'phone', extra:phone, bag:'cross', bagCol:'#7a4a2a'});
+  f('dtM3', {skin:'#6a4430', hairStyle:'cap', cap:'#c83a3a', pants:'#4a4a4a', shorts:1, pose:'stand', extra:cup, glasses:1});
+  f('dtM4', {skin:'#d8a888', hair:'#d8c090', hairStyle:'bun', skirt:'#3a5a7a', pose:'hips', bag:'tote', bagCol:'#d8c8a0'});
+  f('dtM5', {skin:'#a06a48', hair:'#1a1410', pants:'#c8b896', pose:'point'});
+  f('dtM6', {skin:'#e8c0a0', hairStyle:'bald', pants:'#2c3a52', pose:'arms', build:1.15, glasses:1});
+  f('dtM7', {skin:'#e8c0a0', hair:'#b8743a', hairStyle:'sunhat', dress:1, pose:'stand', bag:'tote', bagCol:'#e8d8b0', glasses:1});
+  f('dtM8', {skin:'#8a5a3a', hair:'#1a1410', hairStyle:'curly', shorts:1, pants:'#5a6a4a', pose:'stand', bag:'pack', bagCol:'#2a4a6a'});
+  f('dtM9', {skin:'#d8a888', hair:'#c8c4bc', hairStyle:'fedora', pants:'#6a6a70', sleeves:'long', pose:'hold', extra:bouquet});
+  f('dtM10', {skin:'#c89070', hair:'#3a2418', hairStyle:'pony', pants:'#1e2a44', pose:'stand', extra:cup, glasses:1, bag:'cross', bagCol:'#2a2a2a'});
   return L;
 }
-let LOOK = [];
+// The vendors behind their tables, in aprons.
+function vendorLooks(){
+  return [figure('dtV1', {skin:'#a06a48', hairStyle:'cap', cap:'#2a4a2a', pants:'#3a3a40', vest:'#3a5a3a', pose:'hold'}),
+    figure('dtV2', {skin:'#e8c0a0', hair:'#5a3a22', hairStyle:'pony', pants:'#2a2a30', vest:'#e8e4d8', pose:'arms'}),
+    figure('dtV3', {skin:'#6a4430', hair:'#1a1410', hairStyle:'sunhat', cap:'#c8b078', pants:'#4a4a4a', vest:'#8a4a2a', pose:'point'})];
+}
+let LOOK = [], VLOOK = [];
 const shopper = (x, z, ry, sc = 1) => P(pickA(LOOK), 'cloth' + pickA(SHIRT), x, 0, z, sc, sc, sc, 0, ry, 0);
+const vendor = (x, z, ry) => P(pickA(VLOOK), 'cloth' + pickA(SHIRT), x, 0, z, 1, 1, 1, 0, ry, 0);
 
 // A pop-up tent in the current frame: four legs, the canopy, its valance; a table across the front (+x) with goods, the
 // vendor behind it. kind: what the table holds.
@@ -50,7 +65,7 @@ function tent(col, kind, o = {}){
   for (const [a, b, sx, sz] of [[w / 2, 0, .02, w], [-w / 2, 0, .02, w], [0, w / 2, w, .02], [0, -w / 2, w, .02]]) P('box', col, a, h - .08, b, sx, .2, sz);
   if (o.banner) P('box', board('mkt' + o.banner, o.banner, col === '#f4f4f0' ? '#2a5a3a' : '#f4f4f0', col === '#f4f4f0' ? '#f4f4f0' : '#2a2a2a', 'bold 22px Georgia, serif'), w / 2 + .015, h - .08, 0, .01, .18, w * .8);
   table(w * .38, 0, w * .82, kind);
-  if (o.vendor !== false) shopper(-.5, rr(-.6, .6), -Math.PI / 2);
+  if (o.vendor !== false) vendor(-.5, rr(-.6, .6), -Math.PI / 2);
 }
 // A table with a cloth to the ground and its goods on top, long side along z, at x.
 function table(x, z, len, kind){
@@ -71,7 +86,7 @@ function table(x, z, len, kind){
 // [stop, x, kind]: what the rider has to steer round, laid out so there is always a way through.
 const SPILL = [
   [38.6, -2.9, 'tent'], [39.9, 0, 'car'], [43.7, -1.2, 'crates'], [45.1, .8, 'walker'], [46.7, -3.0, 'tent'], [46.9, -.9, 'aboard'],
-  [48.5, 1.7, 'stroller'], [50.2, -.4, 'dog'], [52.7, -2.9, 'tent'], [54.3, -.7, 'rack'], [56.1, 1.5, 'flowers'], [58.1, -2.8, 'tent'], [58.3, -.5, 'crates'], [60.5, .8, 'talkers'],
+  [48.5, 1.7, 'stroller'], [50.2, -.4, 'dog'], [52.7, -2.9, 'tent'], [55.1, -.7, 'rack'], [56.1, 1.5, 'flowers'], [58.1, -2.8, 'tent'], [58.3, -.5, 'crates'], [60.5, .8, 'talkers'],
 ];
 const SAY = {
   tent:['MARKET TENT!', 'THE MARKET SPILLED INTO THE STREET.'], crates:['PRODUCE CRATES!', 'TOMATOES EVERYWHERE.'], aboard:['SANDWICH BOARD!', 'FRESH EGGS, IT SAID.'],
@@ -82,12 +97,13 @@ let MOVERS = [], mob = null, told = 0;   // MOVERS: {s, f(d)} with d the rider's
 const hz = (t, s, x, w, d) => { const h = {t:'market', s, x, w, d, say:SAY[t]}; W.haz.push(h); return h; };
 
 export function buildMarket(){
-  MOVERS = []; told = 0; LOOK = looks(); mob = new Mob(mobShapes(), 4, W.LG);
-  const s0 = sAt(BLVD.k0 + 1), s1 = sAt(BLVD.k1 - 1.4), gregory = sAt(42.2), med0 = BLVD.medX0, med1 = BLVD.medX1;
+  MOVERS = []; told = 0; LOOK = looks(); VLOOK = vendorLooks(); mob = new Mob(mobShapes(), 2, W.LG);
+  const s0 = sAt(BLVD.k0 + 1), s1 = sAt(BLVD.k1 - 1.4), med0 = BLVD.medX0, med1 = BLVD.medX1;
+  const xs = crossings().filter(x => x.k > BLVD.k0 && x.k < BLVD.k1), inX = (s, p, sd) => xs.some(x => (!x.side || x.side === sd) && Math.abs(s - x.s) < x.hw + p);   // Gregory and Chase cross the median
   const clearOfTrees = (s, x, r = 2.1) => !MEDTREES.some(([ts, tx]) => Math.abs(ts - s) < r && Math.abs(tx - x) < r);
   // the median's tents: a row facing the rider's road, a row facing the far roadway, shoppers in the aisle between
   for (let s = s0; s < s1; s += rr(3.3, 4.2)){
-    if (Math.abs(s - gregory) < 9) continue;
+    if (inX(s, 4.5, -1)) continue;
     for (const [x, face, p] of [[-(med0 + 2.1), 0, .85], [-(med1 - 2.1), Math.PI, .75]]){
       if (rng() > p || !clearOfTrees(s, x)) continue;
       fr(s, x, .12, face); tent(pickA(CANOPY), pickA(['produce', 'produce', 'honey', 'plants', 'art', 'bread', 'shirts']), {banner:rng() < .25 ? pickA(['FARM FRESH', 'LOCAL HONEY', 'ART', 'PLANTS', 'BAKERY']) : null});
@@ -97,7 +113,7 @@ export function buildMarket(){
     if (rng() < .35){ fr(s + rr(-1.5, 1.5), -(med0 + rr(.3, 1.2)), .14); shopper(0, 0, rr(-3, 3)); }           // on the median's walk
   }
   // shoppers on the right-hand walk too, with bags
-  for (let s = s0; s < s1; s += rr(5, 9)){ if (Math.abs(s - gregory) < 8) continue; const x = s < sAt(45.2) ? RH + 5.9 + rr(.6, 2.6) : RH + 2.1 + rr(.6, 5.5); fr(s, x, .14); shopper(0, 0, rng() < .5 ? 0 : Math.PI); }
+  for (let s = s0; s < s1; s += rr(5, 9)){ if (inX(s, 3.5, 1)) continue; const x = s < sAt(45.2) ? RH + 5.9 + rr(.6, 2.6) : RH + 2.1 + rr(.6, 5.5); fr(s, x, .14); shopper(0, 0, rng() < .5 ? 0 : Math.PI); }
 
   // the spill
   for (const [k, x, t] of SPILL){
@@ -116,22 +132,26 @@ export function buildMarket(){
   preachers();
 }
 
-// The movers' shapes: walking frames, standing with a phone, walking a dog.
+// The movers' shapes: a walk cycle of eight frames (walkFrame), standing with her phone, the man stopped with his dog.
 function mobShapes(){
-  const o = {skin:'#c89070', hair:'#3a2418', hairStyle:'long', pants:'#2a3a5a'}, d = {skin:'#8a5a3a', hairStyle:'cap', cap:'#2a4a2a', pants:'#5a5048'};
-  return { wA:figGeo({...o, legs:STRIDE.A.map(([a, b]) => [a * .6, b * .5]), pose:'phone', extra:phone}), wB:figGeo({...o, legs:STRIDE.B.map(([a, b]) => [a * .6, b * .5]), pose:'phone', extra:phone}), ph:figGeo({...o, pose:'phone', extra:phone}),
-    dA:figGeo({...d, legs:STRIDE.A.map(([a, b]) => [a * .6, b * .5]), pose:'hold'}), dB:figGeo({...d, legs:STRIDE.B.map(([a, b]) => [a * .6, b * .5]), pose:'hold'}) };
+  const o = {skin:'#c89070', hair:'#3a2418', hairStyle:'long', pants:'#2a3a5a', bag:'cross', bagCol:'#7a4a2a', ground:1}, d = {skin:'#8a5a3a', hairStyle:'cap', cap:'#2a4a2a', pants:'#5a5048', shorts:1, ground:1};
+  const out = { ph:figGeo({...o, pose:'phone', extra:phone}), ds:figGeo({...d, arms:[[.08, .14, .15], [.5, .12, .7]]}) };
+  for (let i = 0; i < 8; i++){ const w = walkFrame(i); out['w' + i] = figGeo({...o, legs:w.legs, arms:[w.arms[0], [1, .12, 1.65]], extra:phone}); out['d' + i] = figGeo({...d, legs:w.legs, arms:[w.arms[0], [.5, .12, .7]]}); }
+  return out;
 }
-// A shopper (or a man and his dog) crossing from the right-hand walk toward the median: starts when the rider is 42 m
-// off and stops in the lane at x by the time they are 15 m off (she looks at her phone; the dog stops to sniff).
+// A shopper (or a man and his dog) crossing from the right-hand walk into the lane at x, where they stop (she looks at
+// her phone; the dog stops to sniff). Where they are is a function of how far off the rider is, timed so that at the
+// street's cruising speed they walk at an easy 1.35 m/s and have stopped by the time the rider is 16 m off; the stride
+// follows the distance walked, so the feet never slide.
 function walker(s, x, dog){
-  const a = mob.add({s, x:RH + 6.5, face:Math.PI / 2, shape:dog ? 'dA' : 'wA', col:dog ? '#e8e4d8' : '#c83a6a'});
+  const x0 = RH + 6.5, len = Math.abs(x - x0), D1 = 16, D0 = D1 + len / 1.35 * (W.level.speed || 11);
+  const a = mob.add({s, x:x0, face:Math.PI / 2, shape:dog ? 'ds' : 'ph', col:dog ? '#e8e4d8' : '#c83a6a'});
   const h = hz(dog ? 'dog' : 'walker', s, a.x, dog ? 1.5 : .7, .8);
   const m = dog ? makeDog() : null; if (m){ W.LG.add(m); m.scale.setScalar(1.15); }
   MOVERS.push({s, f:d => {
-    const u = sm((42 - d) / 27), xx = RH + 6.5 + (x - RH - 6.5) * u, walking = u > 0 && u < 1;
-    a.x = xx; a.shape = (dog ? (walking && (G.time * 3.4 % 1) < .5 ? 'dB' : 'dA') : walking ? ((G.time * 3.6 % 1) < .5 ? 'wB' : 'wA') : 'ph'); h.x = dog ? xx - .5 : xx;
-    if (m){ place(m, s - .3, xx - 1.0, 0, Math.PI / 2); const ud = m.userData; ud.legs.forEach((l, i) => { l.rotation.x = walking ? Math.sin(G.time * 14 + i * 1.6) * .6 : 0; }); ud.b.rotation.x = walking ? 0 : .15; }
+    const u = Math.max(0, Math.min(1, (D0 - d) / (D0 - D1))), e = u * .7 + u * u * (3 - 2 * u) * .3, xx = x0 + (x - x0) * e, walked = len * e, walking = u > 0 && u < 1;
+    a.x = xx; a.shape = walking ? (dog ? 'd' : 'w') + (Math.floor(walked / WALK * 8) % 8) : dog ? 'ds' : 'ph'; h.x = dog ? xx - .5 : xx;
+    if (m){ place(m, s - .3, xx - 1.0, 0, Math.PI / 2); const ud = m.userData; ud.legs.forEach((l, i) => { l.rotation.x = walking ? Math.sin(walked / .55 * Math.PI * 2 + i * 1.6) * .6 : 0; }); ud.b.rotation.x = walking ? 0 : .15; }
   }});
 }
 // A car backing out of an angled stall into the right lane, ending straight in the lane with its reverse lights on.
@@ -159,7 +179,7 @@ function preachers(){
   [[-1.4, 0], [0, .3], [1.4, 0]].forEach(([z, x], i) => { P(SG, 'cloth' + pickA(['#2a5a8a', '#f2f0ea', '#8a2a3a']), x, 0, z, 1, 1, 1); sign(x, z - .25, SIGNS[i], i); });
   P(MG, 'cloth#f2f0ea', .4, 0, 2.6, 1, 1, 1);
   // across Garden, on the left corner: a long banner held between two, a woman with a Bible
-  fr(sAt(66.4), -(RH + 4 + 2.6 + .3 + 1.6), .14, Math.PI / 2);
+  fr(sAt(66.4), -(RH + 2.6 + .3 + 1.6), .14, Math.PI / 2);
   P(SG, 'cloth#3a6a4a', 0, 0, -1.6, 1, 1, 1); P(SG, 'cloth#3a6a4a', 0, 0, 1.6, 1, 1, 1); P(BG, 'cloth#e8dcc0', .8, 0, 0, 1, 1, 1);
   P('box', board('prb', 'GOD LOVES YOU. YES, YOU.', '#f4f0e4', '#1e3a6a', 'bold 22px Arial, sans-serif', 512, 64), 0, 1.75, -.3, 3.4, .5, .02);
 }

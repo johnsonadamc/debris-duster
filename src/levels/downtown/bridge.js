@@ -144,8 +144,11 @@ function buildSpots(sb){
   addSpot(sb + B.wall * tk - 2.6, B.wall - .02, 1.9, Math.PI / 2, 4.2, 1.6);                       // the right abutment
   for (const x of [-2.3, 2.3]) addSpot(sb + x * tk - B.deck / 2 - .27, x, B.clear + .95, Math.PI, 3.4, 1.2);   // the girder's face, both halves
 }
+// The spot a press would paint: the nearest untagged one from 1 m behind to 36 m ahead.
+function pickSpot(){ let q = null; for (const p of spots){ const d = p.s - G.ps; if (p.done || p.tg || d < -1 || d > 36) continue; if (!q || p.s < q.s || (p.s === q.s && Math.abs(p.x - G.px) < Math.abs(q.x - G.px))) q = p; } return q; }
+const aimSpot = () => { const q = pickSpot(); return q ? {s:q.s, x:q.x, y:q.y + .8} : null; };
 function tag(){
-  let q = null; for (const p of spots){ const d = p.s - G.ps; if (p.done || p.tg || d < -1 || d > 36) continue; if (!q || p.s < q.s || (p.s === q.s && Math.abs(p.x - G.px) < Math.abs(q.x - G.px))) q = p; }
+  const q = pickSpot();
   if (!q) return false;
   q.tg = true; const from = worldAt(G.ps, G.px, 1.5, new THREE.Vector3()), to = q.m.position.clone(), col = new THREE.MeshBasicMaterial({color:q.col});
   for (let i = 0; i < 10; i++){ const m = new THREE.Mesh(sprayGeo, col); W.LG.add(m); sprays.push({m, from, to, t:-i * .025, q, last:i === 9, off:new THREE.Vector3(rr(-.6, .6), rr(-.3, .3), rr(-.6, .6))}); }
@@ -168,7 +171,7 @@ export function buildBridge(){
   sprayGeo = sprayGeo || new THREE.SphereGeometry(.07, 5, 4);
   painted = { girder:paintTex(1024, 128, '#2e5a3a', 9), wallL:paintTex(512, 256, '#8a8a84', 6), wallR:paintTex(512, 256, '#7a7a74', 6), low:paintTex(256, 64, '#9a9a94', 3) };
   const sb = sAt(BRIDGE.k); buildSpan(sb); buildTruck(sb); buildSpots(sb);
-  addZone({s0:sb - 70, s1:sb + 4, label:'TAG', sub:'spray the bridge', color:'#b8327a', banner:['THE GRAFFITI BRIDGE.', 'TAG IT AS YOU GO BY. MIND THE TRUCK.'], use:tag});
+  addZone({s0:sb - 70, s1:sb + 4, label:'TAG', sub:'spray the bridge', color:'#b8327a', glow:'#ff6ac0', banner:['THE GRAFFITI BRIDGE.', 'TAG IT AS YOU GO BY. MIND THE TRUCK.'], use:tag, aim:aimSpot});
 }
 export const tickBridge = tickTags;
 export const tagStat = () => [spots.filter(p => p.done).length, spots.length];

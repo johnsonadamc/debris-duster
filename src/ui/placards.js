@@ -34,6 +34,10 @@ const ICON = {
   sandfence(R){ for (let x = 1; x < 15; x += 2.4) R('#a87a55', x, 2, 1.2, 12.5); R('#4c4a46', .5, 5, 15, .7); R('#4c4a46', .5, 11, 15, .7); },
   boardwalk(R){ for (let i = 0; i < 5; i++) R(i % 2 ? '#b5ac98' : '#958d7a', 1, 4 + i * 2.2, 14, 1.8); R('#7d7563', 2, 2, 1.6, 13); R('#7d7563', 12.4, 2, 1.6, 13); R('#a39a86', 1, 1.5, 14, 1.4); },
   washup(R, C){ R('#27402e', 1.5, 7, 8, 7); for (let k = 0; k < 3; k++){ R('#0c0d12', 3 + k * 2.4, 8, 1.2, 5); } C('#ff7a1a', 12, 10.5, 3); R('#f0f0ea', 11.6, 4, .8, 4); C('#f0c81e', 5, 4, 2.2); },
+  plywood(R, C, g){ for (let i = 0; i < 3; i++) R(i % 2 ? '#b38c52' : '#c8a165', 1.5 + i, 3 + i * 3.6, 13, 3.2); R('#c8a165', 2, 2, 12, 12); for (let y = 3; y < 14; y += 3) R('#b38c52', 2, y, 12, .6); g.fillStyle = '#1e4ad8'; g.font = 'bold 5px Arial, sans-serif'; g.textAlign = 'center'; g.fillText('OPEN', 8, 10); },
+  cafe(R, C){ C('#1e3a2c', 5, 6, 3.4); R('#2a2a2c', 4.6, 6, .9, 7); R('#2a2a2c', 2.5, 12.6, 5, .9); R('#2a2a2c', 9.5, 7, 4.5, .9); R('#2a2a2c', 13.2, 3, .9, 4.5); R('#2a2a2c', 9.8, 7, .8, 6.5); R('#2a2a2c', 13.2, 7, .8, 6.5); R('#c83a3a', 6, .8, 9, 1.6); R('#d8d4c8', 10, 2, .7, 4); },
+  signs(R, C, g){ R('#1e3a5a', 1, 3, 14, 6); R('#e8d8a8', 1.5, 3.5, 13, .7); g.fillStyle = '#f2e8c8'; g.font = 'bold 4px Georgia, serif'; g.textAlign = 'center'; g.fillText('CAFE', 8, 7.8); R('#22282a', 4, 10, 4, 5.5); R('#6a4a2a', 3.6, 10, .5, 5.8); R('#6a4a2a', 8, 10, .5, 5.8); R('#2a2a2c', 11, 9, .7, 6.5); R('#5a2a8a', 11.7, 9.2, 3.2, 4); },
+  wrack(R, C){ for (const [x, y, r] of [[4, 12, 3], [9, 12.5, 3.4], [13, 11.5, 2.5], [6.5, 9, 2.4], [11, 8.8, 2.2]]) C(['#3e4428', '#4a4a2a', '#5a5434'][(x * 3 | 0) % 3], x, y, r); for (let i = 0; i < 6; i++) R('#a09a5a', 2 + i * 2.2, 3 + (i % 2) * 1.5, .7, 6); },
   mixed(R, C, g){ C(LEAF2, 4, 11.5, 3); R(WHITE, 8, 9.5, 6.5, 5); R(TAN, 1.5, 13.4, 13, 1.4); g.fillStyle = '#ffe23a'; g.font = 'bold 10px Arial, sans-serif'; g.textAlign = 'center'; g.fillText('?', 8, 8.6); }
 };
 

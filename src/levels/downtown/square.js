@@ -49,7 +49,7 @@ export function buildMonument(){
 function soldierMesh(){
   const S = new Solid(), st = '#c9c2b1';
   S.box('#bfb8a6', .78, .3, .78, 0, .15, 0);
-  S.at(0, .3, 0, 0, 0, 0, () => S.at(0, 0, 0, 0, 0, 0, () => person(S, {skin:st, hair:st, pants:st, shoes:st, shirt:st, skirt:st, hairStyle:'cap', cap:st, pose:'hold', build:1.05,
+  S.at(0, .3, 0, 0, 0, 0, () => S.at(0, 0, 0, 0, 0, 0, () => person(S, {skin:st, hair:st, pants:st, shoes:st, shirt:st, skirt:st, hairStyle:'cap', cap:st, pose:'hold', build:1.05, face:false, sleeves:'elbow',
     extra:(S2, h) => { const mx = (h[0][0] + h[1][0]) / 2, my = (h[0][1] + h[1][1]) / 2, mz = (h[0][2] + h[1][2]) / 2; S2.cyl(st, .03, .025, [mx, .05, mz - .05], [mx, my + .25, mz], 5); S2.box(st, .07, .55, .05, mx, .35, mz - .06); } })));
   const g = S.geometry(); g.scale(1.55, 1.55, 1.55);   // larger than life, as such figures are: it reads from the street
   const m = new THREE.Mesh(g, clothMat()); return m;

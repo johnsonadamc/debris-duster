@@ -18,7 +18,7 @@ export function setSt(s){ G.st = s; G.stTime = 0; overlay(); }
 export const mult = () => Math.min(5, 1 + Math.floor(G.combo / 3));
 // A run starts on street `i` (0 from the title; the street picker can start later). G.run records it for the share card.
 export function startGame(i = 0){ G.score = 0; G.tires = 3; G.best = 0; G.run = {from:i, streets:[], explored:G.explore, time:0}; startLevel(i); }
-export function startLevel(i){ endFinale(); buildLevel(i); G.ps = 4; G.px = 0; G.ph = 0; G.pv = W.level.speed * .5; G.comp = 0; G.lt = 0; G.combo = 0; G.inv = 0; G.diamond = 0; G.battery = 100; G.stats = {ok:0, bad:0, miss:0}; G.tutShown = false; G.jetT = -1; resetEvents(); setButtons(); hud(); setSt('intro'); snapCam(); jingle([523, 659, 784, 1047], .12); }
+export function startLevel(i){ endFinale(); buildLevel(i); G.ps = W.level.start || 4; G.px = 0; G.ph = 0; G.pv = W.level.speed * .5; G.comp = 0; G.lt = 0; G.combo = 0; G.inv = 0; G.diamond = 0; G.battery = 100; G.stats = {ok:0, bad:0, miss:0}; G.tutShown = false; G.jetT = -1; resetEvents(); setButtons(); hud(); setSt('intro'); snapCam(); jingle([523, 659, 784, 1047], .12); }
 // Explore mode has no crashes or complaints, so a run that used it at any point never sets the high score (Adam).
 export function saveHi(){ if (G.explore || G.run.explored) return; if (G.score > G.hi){ G.hi = G.score; try { localStorage.setItem('dd3_hi', G.hi); } catch (e) {} } }
 export function gameOver(why){ G.report = {why}; saveHi(); setSt('over'); jingle([392, 330, 262, 196], .18); }
@@ -41,7 +41,7 @@ export function throwFlag(c){
 export function land(o){
   if (o.h){ const dia = G.diamond > 0, pts = 100 * mult() * (dia ? 2 : 1), lx = o.h.side * (W.rh + 1.2); G.combo++; G.best = Math.max(G.best, G.combo); G.score += pts; pop('LINE REPORTED +' + pts, FL[2].c, o.h.s, lx, 2.6); tone(660, .07, 'square', 0, .05); tone(990, .12, 'square', 0, .05, .07); return; }
   const p = o.p; if (!p){ o.fg.visible = false; return; }
-  p.done = true; const k = PILES[p.t], dia = G.diamond > 0, ok = k.f === o.c;
+  p.done = true; const k = PILES[p.t], dia = G.diamond > 0, ok = k.f === o.c; p.ok = ok;
   const lx = p.side * (W.rh + 1.2);
   if (ok){ G.combo++; G.best = Math.max(G.best, G.combo); const pts = 100 * mult() * (dia ? 2 : 1); G.score += pts; G.stats.ok++; pop('+' + pts, FL[o.c].c, p.s, lx, 2.2); if (dia) pop('DIAMOND X2', '#6fb6ff', p.s, lx, 3.2); tone(660, .07, 'square', 0, .05); tone(990, .12, 'square', 0, .05, .07); }
   else { G.combo = 0; G.score = Math.max(0, G.score - 50); G.stats.bad++; pop('-50', '#ff5050', p.s, lx, 2.2); showBanner(k.tip); tone(170, .28, 'sawtooth', 80, .06); }
@@ -72,7 +72,7 @@ export function crash(h){
   if (G.tires <= 0) gameOver(['OUT OF TIRES.', 'THE E-BIKE IS TOAST.']);
 }
 // Par time for the current street: the ride at cruising speed with no boost, plus a little slack.
-export const parTime = () => Math.round(W.T.len / W.level.speed * PAR_SLACK);
+export const parTime = () => Math.round((W.T.len - (W.level.start || 0)) / W.level.speed * PAR_SLACK);
 export function finishLevel(){
   const stats = G.stats;
   for (const p of W.piles) if (!p.done && !p.tg){ p.done = true; if (p.t === 'mixed') stats.ok++; else stats.miss++; }

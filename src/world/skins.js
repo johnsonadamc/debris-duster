@@ -68,6 +68,12 @@ const PLAIN = {
   xfmr: { w:16, h:16, f(g){ R(g, '#8a9096', 0, 0, 16, 16); R(g, '#6e747a', 0, 3, 16, 1); R(g, '#6e747a', 0, 12, 16, 1); R(g, '#b0b6bc', 2, 5, 2, 6); } },
   // car glass: dark with a glint
   glass: { w:16, h:8, f(g){ R(g, '#1a222c', 0, 0, 16, 8); R(g, '#4c6278', 2, 1, 5, 2); } },
+  // downtown storm boards, spray-painted by the shop owners
+  plyopen: { w:64, h:32, f(g){ R(g, '#c8a165', 0, 0, 64, 32); for (let y = 2; y < 32; y += 5) R(g, '#b38c52', 0, y, 64, 1); g.fillStyle = '#1e4ad8'; g.font = 'bold 13px Arial, sans-serif'; g.textAlign = 'center'; g.fillText('OPEN', 32, 15); g.font = 'bold 8px Arial, sans-serif'; g.fillText('WE ARE', 32, 26); } },
+  plygo: { w:64, h:32, f(g){ R(g, '#c8a165', 0, 0, 64, 32); for (let y = 2; y < 32; y += 5) R(g, '#b38c52', 0, y, 64, 1); g.fillStyle = '#d81e1e'; g.font = 'bold 9px Arial, sans-serif'; g.textAlign = 'center'; g.fillText('GO AWAY', 32, 13); g.fillText('ISAIAS', 32, 25); } },
+  // a shop's hanging sign, face down in the gutter, and a chalkboard sandwich board
+  shopsign: { w:64, h:32, f(g){ R(g, '#1e3a5a', 0, 0, 64, 32); R(g, '#e8d8a8', 2, 2, 60, 2); R(g, '#e8d8a8', 2, 28, 60, 2); g.fillStyle = '#f2e8c8'; g.font = 'bold 12px Georgia, serif'; g.textAlign = 'center'; g.fillText('CAFE', 32, 21); } },
+  chalk: { w:32, h:48, f(g){ R(g, '#6a4a2a', 0, 0, 32, 48); R(g, '#22282a', 3, 3, 26, 42); g.fillStyle = '#f2f2ea'; g.font = 'bold 6px Arial, sans-serif'; g.textAlign = 'center'; g.fillText('OPEN', 16, 14); g.fillText('COFFEE', 16, 24); R(g, '#e8b8d0', 7, 30, 18, 1); R(g, '#a8e0f0', 9, 36, 14, 1); } },
   // orange spray paint "X" code that crews put on checked houses
   xcode: { w:32, h:32, alpha:true, f(g){ g.strokeStyle = '#ff6a1a'; g.lineWidth = 2; g.beginPath(); g.moveTo(5, 5); g.lineTo(27, 27); g.moveTo(27, 5); g.lineTo(5, 27); g.stroke(); g.fillStyle = '#ff6a1a'; g.font = 'bold 7px monospace'; g.fillText('10/9', 9, 8); g.fillText('0', 3, 19); g.fillText('OK', 21, 19); } }
 };

@@ -1,13 +1,13 @@
 // The streets and what lines them from Wright St to the end, stretch by stop number (piece 1 above Wright is street.js,
 // square.js and blocks.js). From the drive's photos:
 //   A  Wright to Garden: the boulevard. A wide median of live oaks and crape myrtles on the left (the market's booths in
-//      market.js), the northbound roadway beyond it; angled parking, then a bike lane on the right; the brick mission hall,
-//      the white Gothic church with its spire, the stone federal courthouse, offices.
-//   B  Garden St: the big corner, a ten-story brown brick office block on the right and a cream four-story on the left.
-//   C  Garden to Main: the old commercial street. One lane each way, angled parking on the right and parallel on the
-//      left, wide brick walks, acorn lamps and crape myrtles; two- to four-story storefronts with awnings and cast-iron
-//      galleries; the old courthouse and the tall pink block at Government St, the park of oaks on the left after it,
-//      the theatre with its marquee.
+//      market.js), the northbound roadway beyond it; angled parking, then a bike lane on the right. Both sides are built
+//      front by front from the photos in palafox.js (the day school, the bank at Gregory, the church at Chase, the
+//      federal courthouse; shops, the hotel and restaurants across).
+//   C  Garden to Main: the old commercial street. One lane each way, parking on both sides (cleared for the parade), wide
+//      brick walks, acorn lamps and crape myrtles; the fronts from the photos in palafox.js (the corner tower, the arched
+//      block, the music hall, the cast-iron galleries, the old courthouse and the pink tower at Government); the park of
+//      oaks on the left past Government.
 //   D  Main St to the bay: the white bank on the corner, the oyster house, newer brick condos, lots, oaks; the bay ahead.
 //   E  The loop round the plaza at the foot of Palafox: brick plaza, the explorer's statue in its ring of bollards, the
 //      pier out into the bay.
@@ -19,6 +19,7 @@
 //      Graffiti Bridge (bridge.js), houses up East Hill to Cervantes.
 import * as THREE from 'three';
 import { W } from '../../state.js';
+import { worldAt } from '../../world/track.js';
 import { rng, rr, pickA } from '../../rng.js';
 import { P, fr, TX, seg, withOffset } from '../12th-avenue/kit.js';
 import { car } from '../12th-avenue/buildings.js';
@@ -27,10 +28,12 @@ import { initFlora } from '../pensacola-beach/flora.js';
 import { buildShip } from './ship.js';
 import { sAt, stopAt } from './route.js';
 import { RH, flatMap, flatCol, vstrip, vwall, acorn, signals } from './street.js';
-import { PARKED, SLOTS, lay, sideStreet, yellow2, solid, dashed, bikeMarks, acorns, cobras, trees, benches, board, asph } from './streets.js';
+import { PARKED, SLOTS, PARKS, lay, sideStreet, yellow2, solid, dashed, bikeMarks, acorns, cobras, trees, benches, board, asph, railLine, along } from './streets.js';
 import { front, frontS, shop, tower, civic, condo, warehouse, cottage, opening, awning, stack, walkProps } from './fronts.js';
-import { free, liftAt } from './base.js';
+import { free, liftAt, wet } from './base.js';
 import { horseGeo } from './blocks.js';
+import { palafoxA, palafoxC } from './palafox.js';
+const _v = new THREE.Vector3();
 
 const sm = (a, b, k) => { const t = Math.min(1, Math.max(0, (k - a) / (b - a))); return t * t * (3 - 2 * t); };
 const NAMES = ['PALAFOX BOOKS', 'THE CORNER CAFE', 'OYSTER BAR', 'GULF COAST GALLERY', 'VINTAGE & CO', 'BAYOU BARBER', 'SALT & PEPPER', 'THE TAVERN', 'BISTRO 41',
@@ -60,7 +63,7 @@ function storefronts(k0, k1, sd, X, XS, o = {}){
 // Rows of trees and roofs behind the frontage, sat on the ground field and kept clear of the other legs.
 function backFill(k0, k1, sd, x0, x1, o = {}){
   for (let s = sAt(k0); s < sAt(k1); s += rr(o.step || 9, (o.step || 9) * 1.6)){
-    const x = sd * rr(x0, x1); if (!free(s, x, o.pad ?? 10)) continue; const y = liftAt(s, x);
+    const x = sd * rr(x0, x1); if (!free(s, x, o.pad ?? 10) || wet(stopAt(s), x)) continue; const y = liftAt(s, x);
     if (rng() < (o.roofs ?? .45)){ fr(s, x, y, rr(-.3, .3)); const w = rr(8, 14), d = rr(9, 13), h = rr(3.4, o.hmax || 8); P('box', pickA(['#d9d3c2', '#c9c2ae', '#e8e4d8', 'brk#9a5040', 'stucco#e4d4b4', '#f2f0ea', '#c8d0d8']), 0, h / 2, 0, d, h, w); if (rng() < .6) P('cone4', pickA(['#4a4a4e', '#5a4a40', 'btile#a8503a', '#6a6e74']), 0, h + 1, 0, (d + .8) / 1.414, 2, (w + .8) / 1.414); else P('box', '#8f8c86', 0, h + .1, 0, d, .2, w); }
     else { fr(s, x, y); const r = rr(3, 6.5); P('spray', pickA(['#3d5530', '#36502c', '#455e34', '#4b6438']), 0, r * .9 + rr(1, 4), 0, r, r * .8, r, 0, rng() * 3, 0); P('trunk', '#4a4038', 0, 1.2, 0, .3, 2.4, .3); }
   }
@@ -89,37 +92,13 @@ function stretchA(XS){
   for (let s = sAt(k0) + 9; s < sAt(k1) - 4; s += rr(9, 13)){ if (XS.some(x => Math.abs(s - x.s) < x.hw + 3)) continue; crape(s, -(RH + 2.9)); MEDTREES.push([s, -(RH + 2.9)]); }
   acorns(k0, k1, -(RH + 1.3), XS, 18); acorns(k0, k1, RH + 1.4 + (5.6 * 0), XS, 26);
   statuePlaza();
-  // right frontage after the existing corner shop and hall (blocks.js): offices, the church, the courthouse
-  const XR = k => R2(k);
-  front(43.6, 1, R1(43.6) + 1); shop(12, 16, 3, {mat:'stucco#e8e0cc', name:'TITLE & TRUST', awn:'#1e2a4a'});
-  front(45.6, 1, XR(45.6) - 2.6); shop(10, 16, 2, {mat:'brk#8a4a3a', name:'LAW OFFICES', gallery:1});
-  // the white Gothic church with its tall spire (stop 52, across Chase St)
-  church(52.4, XR(52.4));
-  // the federal courthouse: pale stone, a grid of tall windows, set back behind a lawn and crape myrtles (stop 58)
-  front(57.2, 1, XR(57.2) + 3); stack('smooth#e4ddcc', 13, 0, 0, 26, 17, 40, 3.4); P('box', '#f2eee4', -.3, 17.2, 0, .6, .4, 40.4);
-  for (let f = 0; f < 4; f++) for (let i = 0; i < 9; i++) opening(1.2 + f * 4.1, -18 + i * 4.5, 1.4, 2.6, {trim:'#d8d2c4', lintel:false});
-  P('box', 'smooth#d8d0be', -1.4, 2.5, 0, 2.8, 5, 12); P('box', 'glass', -2.82, 2.2, 0, .06, 3.8, 9);
-  for (let s = sAt(55.5); s < sAt(59.5); s += 7) crape(s, XR(stopAt(s)) + 1.2);
-  // the cream brick offices toward Garden
-  front(61.5, 1, XR(61.5) - 3.6); shop(13, 18, 4, {mat:'brk#c8a880', name:'BAYVIEW REALTY', fh:4.6, arch:true});
-  // left: the far side of the boulevard
-  storefronts(k0 + .3, k1, -1, L(50) + .4, XS, {d:16, fl:() => pickA([2, 2, 3])});
-  backFill(k0, k1, 1, XR(50) + 30, XR(50) + 70); backFill(k0, k1, -1, L(50) + 26, L(50) + 60);
+  // both sides front by front from the photos (palafox.js): the school, offices, the bank at Gregory, lots, shops, the
+  // church at Chase, the rectory and the federal courthouse on the right; shops, lots, the hotel and restaurants across
+  const XR = k => k < 45.2 ? R1(k) : R2(k);
+  palafoxA(XR, k => L(k) + .4);
+  backFill(k0, k1, 1, XR(50) + 46, XR(50) + 80); backFill(k0, k1, -1, L(50) + 26, L(50) + 60);   // behind the deepest fronts
   trees(46, k1, XR(50) - 5.6, XS, 'crape', 14, {grate:true});
   return {R:k => k < 45.2 ? R1(k) : R2(k), L};
-}
-// The white church: a nave with lancet windows, a steep roof, a square tower with a tall octagonal spire.
-function church(k, X){
-  front(k, 1, X + 6); const w = 15, d = 30, h = 11;
-  stack('stucco#f4f2ec', d / 2, 0, 0, d, h, w, 3.6); P('gable', '#5a6a72', d / 2, h, 0, d + .6, 7, w + .8);
-  for (let i = 0; i < 5; i++) for (const zz of [-1, 1]){ const x = 4 + i * 5.2; P('box', '#e8e4da', x, 6, zz * (w / 2 + .02), 1.3, 5, .06); P('box', 'glass', x, 6, zz * (w / 2 + .05), .9, 4.4, .06); }
-  P('gable', '#f4f2ec', -.2, h, 0, w, 7, .5, 0, Math.PI / 2, 0); P('box', '#e8e4da', -.1, 4, 0, .3, 7.4, 3.6); P('box', '#4a3a2a', -.12, 2.2, 0, .3, 4.2, 2.2); P('cyl', '#e8e4da', -.15, 13.4, 0, 1.6, .2, 1.6, 0, 0, Math.PI / 2); P('cyl', 'rose', -.18, 13.4, 0, 1.3, .2, 1.3, 0, 0, Math.PI / 2);
-  // the tower at the front corner and the spire
-  const tz = -w / 2 - 2.2; stack('stucco#f4f2ec', 2.6, 0, tz, 5.2, 19, 5.2, 3.8);
-  for (const yy of [8, 14]) opening(yy, tz, 1, 2.6, {arch:true, trim:'#e8e4da', fill:'#3a3a3a'});
-  P('box', '#e8e4da', 2.6, 19.2, tz, 5.8, .5, 5.8); for (const [a, b] of [[0, 2.6], [5.2, 2.6], [2.6, 0], [2.6, 5.2]]) P('cone', '#e8e4da', a, 20.6, tz + b - 2.6, .3, 2.2, .3);
-  P('oct', '#e8e8e4', 2.6, 21.4, tz, 3.4, 2.2, 3.4); P('cone', '#d8dcdc', 2.6, 28.5, tz, 2.6, 12, 2.6); P('cyl', '#b8a050', 2.6, 35, tz, .05, 1.6, .05); P('box', '#b8a050', 2.6, 35.2, tz, .05, .05, .7);
-  P('box', '#c9c6bd', -3, .07, tz + 1, 6, .14, 3);
 }
 // The bronze rider on the rearing horse, on a granite pedestal in a round brick plaza at the median's nose.
 function statuePlaza(){
@@ -134,32 +113,25 @@ function statuePlaza(){
 export const CORE = {k0:64.6, k1:102.3};
 function stretchC(XS){
   const k0 = 63.4, k1 = 102.3, br = BRICK();
-  // parade day: the parking is cleared for the crowd (parade.js puts the barricades and the people there)
-  const R = lay(k0, k1, 1, [{t:'angle', w:5.6, fill:0}, {t:'curb', w:.3}, {t:'walk', w:4.8, mat:br}], XS);
-  const L = lay(k0, k1, -1, [{t:'lane', w:4.0}, {t:'park', w:2.6, fill:0}, {t:'curb', w:.3}, {t:'walk', w:4.8, mat:br}], XS);
-  yellow2(k0, k1, -RH - .05, XS); solid(k0, k1, RH - .1, XS); dashed(k0, k1, 1.6, XS, '#e8e6dc', 2, 6);
-  acorns(k0, k1, RH + 5.6 + 1.0, XS, 20); acorns(k0, k1, -(RH + 6.6 + 1.0), XS, 20);
-  trees(k0, 89, RH + 5.6 + 2.6, XS, 'crape', 16, {grate:true}); trees(k0, 89, -(RH + 6.6 + 2.6), XS, 'crape', 16, {grate:true});
+  // One lane each way (Adam, after playing it: "much narrower... one lane in either direction", as in the photos): the
+  // oncoming lane is the left half of the ride's roadway, where the floats come up the street at the rider (parade.js).
+  // Parade day: the parking on both sides is cleared for the crowd behind the barricades.
+  const R = lay(k0, k1, 1, [{t:'park', w:2.6, fill:0}, {t:'curb', w:.3}, {t:'walk', w:4.8, mat:br}], XS);
+  const L = lay(k0, k1, -1, [{t:'park', w:2.6, fill:0}, {t:'curb', w:.3}, {t:'walk', w:4.8, mat:br}], XS);
+  yellow2(64.6, k1, 0, XS); solid(k0, k1, RH - .1, XS); solid(64.6, k1, -RH + .1, XS);
+  acorns(k0, k1, RH + 2.9 + .9, XS, 20); acorns(k0, k1, -(RH + 2.9 + .9), XS, 20);
+  trees(k0, 89, RH + 2.9 + 2.4, XS, 'crape', 16, {grate:true}); trees(k0, 89, -(RH + 2.9 + 2.4), XS, 'crape', 16, {grate:true});
   const XR = R(80), XL = L(80);
-  // Garden St corners: the ten-story brown office block (right) and the cream four-story with arched windows (left)
-  front(66.6, 1, XR); tower(20, 22, 10, {mat:'brk#6a4632', name:'BLOUNT & SONS', arch:true});
-  front(66.2, -1, XL); shop(22, 20, 4, {mat:'stucco#e8dcc0', fh:4.6, arch:true, per:2, name:'GARDEN HOTEL', gallery:0, awn:'#7a1e22', bays:5});
-  // the shop rows
-  storefronts(68.4, 87.2, 1, XR, XS, {d:18, gx:3.2}); storefronts(68.2, 86.6, -1, XL, XS, {d:18, gx:3.2});
-  // Government St: the old courthouse (right) with its columns, the tall pink block across (left), then the park
-  front(88.2, 1, XR + 2); civic(24, 26, 12, {cols:6, name:'OLD COURTHOUSE', pediment:false});
-  front(87.6, -1, XL); tower(16, 20, 9, {mat:'stucco#d8a894', base:'smooth#e8d8c8', trim:'#f2e6d8', cols:5});
-  park(90.4, 97.2, -1, XL - 4.8, XS);
-  // past Government: arcades and galleries on the right, the theatre, then the corner at Main
-  storefronts(90.8, 94.4, 1, XR, XS, {d:18, gallery:() => 2, gx:3.2});
-  theatre(95.6, XR);
-  storefronts(97.4, 101.3, 1, XR, XS, {d:18, gallery:() => pickA([0, 2]), gx:3.2});
-  backFill(k0, k1, 1, XR + 26, XR + 60, {hmax:12}); backFill(k0, 90, -1, XL + 26, XL + 48, {hmax:12, pad:12});
+  // both sides front by front from the photos (palafox.js), and the park (Plaza Ferdinand) on the left past Government
+  palafoxC(k => R(k), k => L(k));
+  park(90.3, 98.1, -1, XL - 4.8, XS);
+  backFill(k0, k1, 1, XR + 37, XR + 64, {hmax:12}); backFill(k0, 90, -1, XL + 28, XL + 50, {hmax:12, pad:12});
   return {R, L};
 }
 // A park of big live oaks with paths and a fountain (Government St to Intendencia, left side).
 function park(ka, kb, sd, X0, XS){
-  const a = sAt(ka), b = sAt(kb), M = {grass:flatMap(TX.grass)};
+  let a = sAt(ka), b = sAt(kb); const M = {grass:flatMap(TX.grass)};
+  for (const x of XS) if (!x.side || x.side === sd){ const c0 = x.s - x.hw - 2.8, c1 = x.s + x.hw + 2.8; if (c1 > a && c0 < a) a = c1; if (c0 < b && c1 > b) b = c0; }   // no grass in a side street
   vstrip(a, b, sd * X0, sd * (X0 + 46), .1, M.grass, 'm', 'm', 4, 3);
   const mid = (a + b) / 2; fr(mid, sd * (X0 + 20)); P('cyl', '#cfc8b8', 0, .12, 0, 6, .14, 6); P('cyl', '#b8b2a4', 0, .4, 0, 3.4, .6, 3.4); P('cyl', '#6a9ab0', 0, .62, 0, 3.1, .05, 3.1); P('cyl', '#c8c2b4', 0, 1.2, 0, .5, 1.6, .5); P('cyl', '#c8c2b4', 0, 2.05, 0, 1.3, .14, 1.3);
   for (const [za, zb, xa, xb] of [[a, b, X0 + 19, X0 + 21]]) vstrip(za, zb, sd * xa, sd * xb, .12, BRICK(), 'm', 'm', 4);
@@ -167,18 +139,7 @@ function park(ka, kb, sd, X0, XS){
   for (let s = a + 6; s < b - 4; s += rr(12, 16)) for (const x of [X0 + rr(6, 11), X0 + rr(28, 36)]) if (free(s, sd * x, 6)) liveOak(s, sd * x, rr(1.2, 1.5), .55, 0);
   for (let s = a + 4; s < b; s += 16){ fr(s, sd * (X0 + 1.2)); acorn(); }
   for (let s = a + 3; s < b - 2; s += 10){ fr(s, sd * (X0 + .6), 0, sd > 0 ? Math.PI : 0); P('box', 'iron', 0, .55, 0, .04, 1.1, 9.6); }
-  void XS;
 }
-// The theatre: a tall stucco front with a lit marquee over the walk and a vertical sign.
-function theatre(k, X){
-  front(k, 1, X); const w = 18; stack('stucco#e8d4b0', 13, 0, 0, 26, 16, w, 3.4);
-  P('box', '#d8c09a', -.2, 16.2, 0, .5, .5, w + .4); for (let i = 0; i < 4; i++) opening(7.5, -6 + i * 4, 1.6, 4.4, {arch:true, trim:'#c8a878'});
-  P('box', 'glass', -.06, 1.8, 0, .06, 3, 10); P('box', '#3a2a22', -.06, 1.6, 0, .07, 3.1, 2);
-  P('box', '#2a2a30', -1.6, 4.4, 0, 3, .9, 12); P('box', 'globe', -3.12, 4.4, 0, .04, .7, 11.6);
-  P('box', board('marquee', 'THEATRE  TONIGHT', '#f4ecd0', '#7a1e22', 'bold 26px Georgia, serif'), -3.15, 4.42, 0, .03, .55, 10.8);
-  P('box', '#7a1e22', -.8, 10, -w / 2 + 1.2, 1.4, 8, .4); P('box', board('vsign', 'THEATRE', '#7a1e22', '#ffe8a8', 'bold 30px Georgia, serif', 256, 48), -.8, 10, -w / 2 + .98, 7.4, 1.1, .04, 0, 0, Math.PI / 2);
-}
-
 // ================================================================ D: Main St to the bay
 function stretchD(XS){
   const k0 = 102.3, k1 = 137, br = BRICK();
@@ -217,10 +178,15 @@ function stretchE(XS){
   explorer();
   fr(sAt(PLAZA.statue) - 6, RH + 4.2, .14); P('cyl', '#2a2a2a', 0, .7, 0, .06, 1.4, .06); P('box', '#2a2a2a', 0, 1.6, 0, .05, .7, 1.0); P('box', board('marker', 'HISTORIC SITE', '#2a2a2a', '#e8d8a8', 'bold 22px Georgia, serif'), -.03, 1.6, 0, .02, .6, .92);
   // lamps, palms and benches round the plaza, the bay rail along its seawall
-  for (let k = k0; k < k1; k += .7){ const s = sAt(k); fr(s, RH + 1.6); acorn(); fr(s + 3, RH + 29.8); P('box', 'iron', 0, .7, 0, .04, 1.1, 5.4); }
-  for (const k of [138.2, 141.4, 143.6, 145.8]) sabal(sAt(k), RH + 20, 0);
+  for (let k = k0; k < k1; k += .7){ fr(sAt(k), RH + 1.6); acorn(); }
+  // one black rail along the whole seawall, open only where the pier meets it, round the corner and on up the slip
+  const wpl = RH + .3 + 26 + .4, sc = sAt(k1) - .35, gate = worldAt(sAt(PLAZA.pier), wpl, 0, new THREE.Vector3());
+  const run = along(137.6, k1, wpl, .25).filter(([s]) => s < sc); run.push([sc, wpl]);
+  const near = ([s, x]) => worldAt(s, x, 0, _v).distanceTo(gate) < 2.4;
+  railLine(run.slice(0, run.findIndex(near))); railLine(run.slice(run.length - [...run].reverse().findIndex(near)));
+  for (const k of [138.2, 141.4]) sabal(sAt(k), RH + 20, 0);           // none past the pier: from the loop they stood against the ship's hull
   for (const k of [138.8, 142.4, 145]) sabal(sAt(k), -(RH + 5.4), 0);
-  pier(sAt(PLAZA.pier), RH + 30.6);
+  pier(sAt(PLAZA.pier), RH + .3 + 26 + .8);
   return {R, L};
 }
 // The explorer on top of the pedestal: a bronze figure in a helmet with a sword and a banner staff (generic).
@@ -233,7 +199,13 @@ function explorer(){
 function pier(s, x0){
   const L = 120; fr(s, x0, 0, -Math.PI / 2); // local -z now points out across the plaza, away from the road
   P('box', '#cfcabe', 0, .1, -L / 2, 4.2, .3, L); for (let z = 0; z < L; z += 6) for (const sx of [-1.8, 1.8]) P('cyl', '#9a968c', sx, -1.2, -z, .22, 2.6, .22);
-  for (const sx of [-2.05, 2.05]) P('box', 'iron', sx, .75, -L / 2, .04, 1.0, L);
+  // rails the whole way round: both sides of the deck, then round the end platform, open only to the deck
+  const run = (xa, za, xb, zb) => { const len = Math.hypot(xb - xa, zb - za), n = Math.max(1, Math.round(len / 1.6)), ry = Math.atan2(xb - xa, zb - za);
+    for (let i = 0; i < n; i++){ const u = (i + .5) / n, x = xa + (xb - xa) * u, z = za + (zb - za) * u;
+      P('box', 'iron', x, .25 + .5, z, .04, 1.0, len / n, 0, ry, 0); P('box', '#18191b', x, 1.25, z, .06, .06, len / n + .02, 0, ry, 0);
+      if (i % 2 === 0) for (const e of [0, 1]){ if (e && i < n - 1) continue; const v = (i + e) / n; P('box', '#18191b', xa + (xb - xa) * v, .78, za + (zb - za) * v, .08, 1.08, .08); P('sph', '#18191b', xa + (xb - xa) * v, 1.35, za + (zb - za) * v, .07, .07, .07); } } };
+  for (const sx of [-2.05, 2.05]) run(sx, -.4, sx, -L);
+  run(-2.05, -L, -5.9, -L); run(-5.9, -L, -5.9, -L - 9.9); run(-5.9, -L - 9.9, 5.9, -L - 9.9); run(5.9, -L - 9.9, 5.9, -L); run(5.9, -L, 2.05, -L);
   for (let z = 6; z < L; z += 18){ P('cyl', '#1a1a1a', 1.9, 2, -z, .06, 4, .06); P('sph', 'globe', 1.9, 4.2, -z, .16, .24, .16); }
   P('box', '#cfcabe', 0, .1, -L - 5, 12, .3, 10); P('cone4', '#4a6a7a', 0, 5.2, -L - 5, 6.4, 1.6, 5); for (const [a, b] of [[-5, -1], [5, -1], [-5, -9], [5, -9]]) P('cyl', '#f2f0ea', a, 2.3, -L + b, .14, 4.4, .14);
 }
@@ -246,12 +218,12 @@ function stretchF(XS){
   const L = lay(k0, k1, -1, [{t:'lane', w:3.6}, {t:'curb', w:.3}, {t:'walk', w:2.4}, {t:'grass', w:3.5}], XS);
   yellow2(k0, k1, -RH - .05, XS); solid(k0, k1, RH - .1, XS);
   // the slip's rail and lamps, the ship at the quay across the water
-  for (let s = sAt(k0) + 2; s < sAt(165.3); s += 5.4){ fr(s, RH + 4.5); P('box', 'iron', 0, .7, 0, .04, 1.1, 5.3); }
+  // the plaza's seawall turns the corner here (a wall face down to the water and its rail), then the slip's rail runs on
+  const wsl = RH + .3 + 4.4 + .35, wpl = RH + .3 + 26 + .4, sc = sAt(k0);
+  fr(sc + .35, (wsl + wpl) / 2); P('box', '#b4ae9e', 0, -.7, 0, wpl - wsl + .7, 1.8, .7); P('box', '#c6c0b0', 0, .2, 0, wpl - wsl + .7, .04, .9);
+  railLine([[sc - .35, wpl], [sc - .35, wsl]]); railLine([[sc - .35, wsl], ...along(k0, 165.4, wsl, 1.2)]);
   acorns(k0, 165.3, RH + 1.2, XS, 20); acorns(165.5, k1, RH + 2.4 + 1.2, XS, 22);
   buildShip(sAt(146), sAt(158.5), RH + 50);
-  // young street trees in grates down the promenade (the photos' slim elms), clear of the lamps
-  for (let s = sAt(k0) + 9; s < sAt(165.3); s += 15){ fr(s, RH + 2.4); P('box', '#5a4a3a', 0, .02, 0, 1.4, .03, 1.4); P('trunk', '#5a4c3e', 0, 1.3, 0, .09, 2.6, .09); P('trunk', '#5a4c3e', .25, 2.7, 0, .05, 1.2, .05, 0, 0, -.5);
-    for (let i = 0; i < 3; i++) P('spray', pickA(['#4e7034', '#5a7a3a', '#46682e']), rr(-.4, .4), 3.3 + i * .55, rr(-.4, .4), rr(1, 1.4), rr(.9, 1.2), rr(1, 1.4), 0, rng() * 3, 0); }
   // the far side of the slip: the port's long tan sheds on the pier
   for (const [k, w] of [[149.6, 64], [157.4, 70], [163.6, 52]]){ frontS(sAt(k), 1, RH + 104); warehouse(w, 30, 10, {mat:'#d6c6a4', gable:true, roofCol:'#9a8c76', name:k < 152 ? 'PORT WAREHOUSE' : null}); }
   // right, past the slip: the brick hotel and a parking deck
@@ -414,13 +386,13 @@ function endView(cx){
 // ================================================================ all of it
 export function buildLayout(XSall, TXD){
   const XS = XSall.filter(x => x.k > 37);
-  nameI = 0; PAV = TXD.pavers; MEDTREES.length = 0; PARKED.length = 0; SLOTS.length = 0;
+  nameI = 0; PAV = TXD.pavers; MEDTREES.length = 0; PARKED.length = 0; SLOTS.length = 0; PARKS.length = 0;
   const A = stretchA(XS), C = stretchC(XS), D = stretchD(XS), E = stretchE(XS), F = stretchF(XS), G = stretchG(XS), H = stretchH(XS), I = stretchI(XS);
   // side streets and their signals, with the curb lines of the stretch they meet
   const edgeOf = k => k < 64 ? A : k < 102.3 ? C : k < 137 ? D : k < 147.2 ? E : k < 182 ? F : k < 196.6 ? G : k < 297 ? H : I;
   for (const x of XS){
     const st = edgeOf(x.k), main = x.k < 137 ? 'PALAFOX ST' : x.k < 182 ? 'S JEFFERSON ST' : x.k < 196.6 ? 'E MAIN ST' : x.k < 297 ? 'BAYFRONT PKWY' : 'N 17TH AVE';
-    const edge = sd => sd > 0 ? (x.k < 64 && x.k > 45 ? RH + 1.8 : x.k < 64 ? RH + 5.6 : st.R(x.k) - (st.R(x.k) - RH > 9 ? st.R(x.k) - RH - 5.9 : 2.4 + .3)) : (x.k < 64 ? RH + 28.75 - 3 - .3 : -(-st.L(x.k)) - 2.6);
+    const edge = sd => x.k > 64 && x.k < 102.3 ? RH + 2.9 : sd > 0 ? (x.k < 64 && x.k > 45 ? RH + 1.8 : x.k < 64 ? RH + 5.6 : st.R(x.k) - (st.R(x.k) - RH > 9 ? st.R(x.k) - RH - 5.9 : 2.4 + .3)) : (x.k < 64 ? RH + 28.75 - 3 - .3 : -(-st.L(x.k)) - 2.6);
     sideStreet(x, sd => Math.max(RH + .3, edge(sd)), {main, len:x.k === 336 ? 160 : x.k > 297 ? 60 : 70});
     if (x.signal && x.k < 336) signals(x, x.big ? 1 : 0, -Math.max(RH + .3, edge(-1)));
   }

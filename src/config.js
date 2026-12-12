@@ -38,6 +38,11 @@ export const PILES = {
   sandfence:{f:1,label:'SAND FENCE',tip:['SAND FENCE IS BUILT,','NOT GROWN: ORANGE!']},
   boardwalk:{f:1,label:'BOARDWALK', tip:['BOARDWALK PLANKS ARE','LUMBER: ORANGE!']},
   washup:  {f:1, label:'TRAPS & BUOYS', tip:['WASHED-UP GEAR IS','NOT VEGETATIVE: ORANGE!']},
+  // Downtown piles (Palafox, the port, Bayfront): picked by the street's pileSwap from what each stretch would have
+  plywood: {f:1, label:'STORM BOARDS', tip:['PLYWOOD OFF THE WINDOWS','IS LUMBER: ORANGE!']},
+  cafe:    {f:1, label:'PATIO SET', tip:['CAFE TABLES & CHAIRS','ARE ORANGE!']},
+  signs:   {f:1, label:'SIGNS',     tip:['SIGNS & BANNERS ARE','NOT VEGETATIVE: ORANGE!']},
+  wrack:   {f:0, label:'SEAGRASS',  tip:['SEAGRASS FROM THE BAY','GREW: GREEN!']},
   trunk:   {f:2, label:'OAK TRUNK', tip:['TOO BIG FOR THE CLAW.','RED = CRANE CREW!']},
   linetree:{f:2, label:'ON A LINE', tip:['TREE ON A POWER LINE?','RED: CRANE + UTILITY!']},
   mixed:   {f:-1,label:'MIXED?',    tip:['MIXED PILES GET SKIPPED.','NO FLAG! RIDE ON BY.']}

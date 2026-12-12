@@ -114,15 +114,16 @@ for (let i = 0; i < levels; i++){
       d.G.inv = 99; d.piles.forEach(p => { if (p.s < f.s0) p.done = true; }); d.ps = f.s0 + .5 * (f.s1 - f.s0); for (let n = 0; n < 3; n++) await raf();
       return { mid: d.W.gone, haz: d.W.haz.filter(h => h.s > f.s0).length, open: d.piles.filter(p => p.s > f.s0 && !p.done).length, short: Math.round(d.W.T.len - f.s1) }; });
     if (fd){ const ok = fd.mid > .2 && fd.mid < .7 && !fd.haz && !fd.open && fd.short > 30; if (!ok) failed = true; console.log(`${ok ? 'ok  ' : 'FAIL'} bonus fade-out: ${Math.round(fd.mid * 100)}% of the picture gone halfway through, ${fd.haz} hazards and ${fd.open} piles to flag in that stretch, over ${fd.short} m before the built end`); }
-    // downtown (no flags, no piles): the one action button takes each stretch's job, and a press there scores
+    // downtown: the third button takes each stretch's job, and a press there scores
     // (scripts/downtownplay.mjs plays every action; this is the quick version)
     const dt = await page.evaluate(async () => { const d = window.__dd, L = d.W.level, raf = () => new Promise(f => requestAnimationFrame(f)); if (!L.probe) return null;
-      const P = L.probe, btn = () => { const b = document.querySelectorAll('.fb')[1]; return b && !b.classList.contains('hide') ? b.textContent : ''; }, out = { labels: [] };
+      const P = L.probe, btn = () => { const b = document.querySelectorAll('.fb')[2]; return b && !b.classList.contains('hide') ? b.textContent : ''; }, out = { labels: [] };
+      const go = s => { d.piles.forEach(p => { if (p.s < s + 26) p.done = true; }); d.ps = s; };
       d.G.inv = 1e6; d.G.cd = 0; const sc = d.G.score; d.W.LG.visible = false;   // logic only: software WebGL on CI draws the parade at a frame or two a second
-      const z = P().zones.find(q => q.label === 'BEADS'); d.ps = z.s0 + 40; d.G.px = 0; for (let n = 0; n < 3; n++) await raf(); out.labels.push(btn());
-      d.G.cd = 0; d.flagPress(1); for (let n = 0; n < 240 && !P().tally.beads; n++) await raf(); out.beads = P().tally.beads;
-      const sp = P().tags[0]; d.ps = sp.s - 26; for (let n = 0; n < 3; n++) await raf(); out.labels.push(btn()); d.ps = sp.s - 24; d.G.cd = 0; d.flagPress(1); for (let n = 0; n < 200 && !P().tally.tag; n++) await raf(); out.tag = P().tally.tag;
-      d.ps = 300; for (let n = 0; n < 3; n++) await raf(); out.labels.push(btn()); out.pts = d.G.score - sc; d.W.LG.visible = true; return out; });
+      const z = P().zones.find(q => q.label === 'BEADS'); go(z.s0 + 40); d.G.px = 0; for (let n = 0; n < 3; n++) await raf(); out.labels.push(btn());
+      d.G.cd = 0; d.flagPress(2); for (let n = 0; n < 240 && !P().tally.beads; n++) await raf(); out.beads = P().tally.beads;
+      const sp = P().tags[0]; go(sp.s - 26); for (let n = 0; n < 3; n++) await raf(); out.labels.push(btn()); go(sp.s - 24); d.G.cd = 0; d.flagPress(2); for (let n = 0; n < 200 && !P().tally.tag; n++) await raf(); out.tag = P().tally.tag;
+      go(300); for (let n = 0; n < 3; n++) await raf(); out.labels.push(btn()); out.pts = d.G.score - sc; d.W.LG.visible = true; return out; });
     if (dt){ const ok = /BEADS/.test(dt.labels[0]) && /TAG/.test(dt.labels[1]) && !dt.labels[2] && dt.beads > 0 && dt.tag > 0 && dt.pts > 0; if (!ok) failed = true; console.log(`${ok ? 'ok  ' : 'FAIL'} bonus actions: button ${dt.labels.map(t => t.replace(/\s+/g, ' ').trim() || '(hidden)').join(' / ')}, beads caught ${dt.beads}, tags ${dt.tag}, +${dt.pts}`); }
     // the flow is what is tested from here, so the scenery is hidden: software WebGL on CI draws the oak tunnel at the end at under a frame a second
     await page.evaluate(() => { const d = window.__dd; d.W.LG.visible = false; d.G.inv = 99; d.piles.forEach(p => { p.done = true; }); d.G.stats.ok = 9; d.ps = d.W.T.len - 11; });

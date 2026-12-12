@@ -10,7 +10,8 @@
 import * as THREE from 'three';
 import { G } from '../state.js';
 import { tickSky, HORIZON } from './12th-avenue/sky.js';
-import { trackPoints } from './downtown/route.js';
+import { trackPoints, sAt } from './downtown/route.js';
+import { showRanges } from './downtown/base.js';
 import { buildPalafox, showChunks } from './downtown/build.js';
 import { tickCrane, craneState } from './downtown/square.js';
 import { actionHook, tickAction, tickDodges, tally, dodgeStat, zoneList } from './downtown/action.js';
@@ -20,6 +21,14 @@ import { tickBirds, fishGot, fishPeek } from './downtown/birds.js';
 import { tickBayfront, fiveStat, fivePeek, showPeek, showLine } from './downtown/bayfront.js';
 import { tickBridge, tagStat, tagPeek } from './downtown/bridge.js';
 
+// From the plaza, Jefferson St and Main St the rider can see back across the block to lower Palafox, which is far behind
+// on the track: those chunks stay shown there too.
+let LOW = null;
+function show(){
+  const m = [G.ps - 60, G.ps + 300, G.ps - 30, G.ps + 66];
+  if (!LOW) LOW = [sAt(139), sAt(196), [[sAt(96), sAt(139)]]];
+  if (G.ps > LOW[0] && G.ps < LOW[1]) showRanges(m, LOW[2]); else showChunks(...m);
+}
 const SUN = new THREE.Vector3(-.3, .82, .48).normalize();   // late morning from the south-east: the rider heads south, the east side lit
 export default {
   name:'DOWNTOWN', hood:'PALAFOX ST, BAYFRONT PKWY, 17TH AVE', kind:'scenic', bonus:true, preview:true, seed:12, rh:4.4, speed:11, flags:[], labels:false, shadows:true,
@@ -29,7 +38,7 @@ export default {
   pups:[null, 'battery', null],
   brag:'Downtown is open again.',
   learn:'NO FLAGS DOWNTOWN. DODGE WHAT THE STORM AND THE CROWDS LEFT IN THE STREET. ONE BUTTON DOES THE JOB OF EACH STRETCH.',
-  scenery(){ buildPalafox(); },
+  scenery(){ LOW = null; buildPalafox(); },
   throwHook: actionHook,
   // the cleared card: what was done instead of piles
   card(){
@@ -40,5 +49,5 @@ export default {
   evLine: showLine,                               // the HUD's small second line names each Blue Angels maneuver as it flies
   // test hook (scripts/downtownplay.mjs, smoke.mjs): where each action is and what has been done
   probe: () => ({zones:zoneList(), parade:paradePeek(), five:fivePeek(), fish:fishPeek(), tags:tagPeek(), show:showPeek(), statues:dodgeStat('statue'), birds:dodgeStat('bird'), tally:{five:tally('five'), tag:tally('tag'), beads:tally('beads'), fish:tally('fish')}}),
-  tick(dt){ tickSky(SUN); showChunks(G.ps - 60, G.ps + 300, G.ps - 30, G.ps + 66); tickCrane(dt); tickAction(); tickDodges(); tickMarket(); tickParade(dt); tickBirds(dt); tickBayfront(dt); tickBridge(dt); }
+  tick(dt){ tickSky(SUN); show(); tickCrane(dt); tickAction(); tickDodges(); tickMarket(); tickParade(dt); tickBirds(dt); tickBayfront(dt); tickBridge(dt); }
 };

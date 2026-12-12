@@ -4,7 +4,7 @@ import { W, G, keys, touch } from '../state.js';
 import { BOOST_DRAIN, MAX_COMPLAINTS } from '../config.js';
 import { SPECIAL } from '../render/materials.js';
 import { place } from '../world/track.js';
-import { tone, noise, jingle, MEL } from '../audio.js';
+import { tone, noise, jingle, MEL, roar } from '../audio.js';
 import { tickBanner, pop, showBanner, hud } from '../ui/hud.js';
 import { crash, jolt, land, target, gameOver, finishLevel } from './flow.js';
 import { tickEvents } from './events.js';
@@ -92,7 +92,7 @@ export function update(dt){
     if (f){ const pts = f.pts || BONUS; G.score += pts; const fix = !f.pts && G.tires < 3; if (fix) G.tires++; pop(`${u.name || f.name} +${pts}${fix ? ' +1 TIRE' : ''}`, f.col, ps, px, 2.4); jingle(f.notes, .07); }   // landmark food and drink: bonus points, and it patches a tire
     else if (u.t === 'tea'){ if (G.tires < 3){ G.tires++; pop('SWEET TEA!', '#ffd23a', ps, px, 2); } else { G.score += 100; pop('SWEET TEA +100', '#ffd23a', ps, px, 2); } jingle([784, 988, 1175], .07); }   // shelved streets only
     else if (u.t === 'battery'){ G.battery = Math.min(100, G.battery + 45); pop('CHARGED!', '#7dff8a', ps, px, 2); jingle([523, 784, 1047], .06); }
-    else if (u.t === 'jet'){ G.diamond = 6; const show = launchJets(); pop('BLUE ANGELS! X2', '#6fb6ff', ps, px, 2); showBanner(['BLUE ANGELS', show], '#ffd23a', 2.6); noise(2.4, .1, 3000); jingle([523, 784, 1047, 1568], .08); }
+    else if (u.t === 'jet'){ G.diamond = 6; const show = launchJets(); pop('BLUE ANGELS! X2', '#6fb6ff', ps, px, 2); showBanner(['BLUE ANGELS', show], '#ffd23a', 2.6); roar(2); jingle([523, 784, 1047, 1568], .08); }
   }
   for (const o of W.flagsOut){
     if (o.done) continue; o.t += dt / .35; const t = Math.min(1, o.t);

@@ -22,6 +22,9 @@
 //   brag                one short local line that opens the shared score text when this street is cleared (ui/share.js)
 //   learn               the one short tip on the intro card (keep it to a line or two on a phone)
 //   seed                layout seed; defaults to the street's place in the list. Set it so a street keeps its layout when the order changes
+//   start               meters along the track where the ride starts (default 4); par counts from there (downtown starts past Cervantes)
+//   endAt               meters along the track where the street ends, if short of the track's end (downtown stops behind the cars at the
+//                       Cervantes light; its tick calls finishLevel there); par and the HUD's progress line count to it
 // Optional hooks (for streets rebuilt from real imagery, e.g. 12th-avenue.js):
 //   scenery()           builds the streetside world itself; replaces the default road surface, ground, curbs, houses, oaks, poles and street sign
 //   tick(dt)            called every frame (all states) while this level is loaded
@@ -35,7 +38,7 @@
 //   stat()              [label, value] for one extra row on the street's cleared card
 //   shadows             sun casts shadows (the level positions W.sun around the rider in tick)
 //   card()              [[label, value], ...]: replaces the pile rows (right calls, wrong flags, missed piles, best combo) on the
-//                       cleared card, for a street with no piles (Palafox)
+//                       cleared card, for a street with its own things to count (downtown)
 import twelfthAvenue from './12th-avenue.js';
 import scenicHighway from './scenic-highway.js';
 import pensacolaBeach from './pensacola-beach.js';

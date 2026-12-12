@@ -16,6 +16,7 @@ import { buildPelicans } from './pelicans.js';
 import { buildBlocks } from './blocks.js';
 import { buildBase } from './base.js';
 import { buildLayout } from './layout.js';
+import { RB } from './ring.js';
 import { resetAction } from './action.js';
 import { buildMarket } from './market.js';
 import { buildParade } from './parade.js';
@@ -36,7 +37,7 @@ export function buildPalafox(){
   buildLayout(XS, TXD);
   buildMarket(); buildParade(); buildBirds(); buildBayfront(); buildBridge();
   makeSky(undefined, { cover:.4 });
-  W.sv = {sAt, stopAt};                          // test hook: photo N of the drive is at W.sv.sAt(N)
+  W.sv = {sAt, stopAt, RB};                      // test hook: photo N of the drive is at W.sv.sAt(N); RB: the roundabout (ring.js)
   flushKit(W.LG); showChunks(-60, 300);
 }
 export { showChunks };

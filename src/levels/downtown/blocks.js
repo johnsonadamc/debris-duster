@@ -50,7 +50,7 @@ function gridSide(z, nz, x0, x1, y0, cols, rows, dy, ww = 1, wh = 1.5, trim = '#
 }
 // Paving in a lot frame is laid with the track-following strips so it sits on the slope like the walks do.
 const asph = () => texMat('asph');
-function pave(k0, k1, sd, x0, x1, y = .12, mat = asph()){ vstrip(sAt(k0), sAt(k1), sd * x0, sd * x1, y, mat, 'm', 'm', 4); }
+function pave(k0, k1, sd, x0, x1, y = .12, mat = asph()){ vstrip(sAt(k0), sAt(k1), Math.min(sd * x0, sd * x1), Math.max(sd * x0, sd * x1), y, mat, 'm', 'm', 4); }   // lo to hi: asphalt is one-sided
 // A row of parking stalls along z (cars nose in toward +x or -x), from z0 to z1 at x, in the current lot frame.
 function stalls(x, z0, z1, deep = 5.2, nose = 1, fill = .6, w = 2.7){
   for (let z = Math.min(z0, z1); z <= Math.max(z0, z1) + .01; z += w) P('box', '#e8e6dc', x + nose * deep / 2, .135, z, deep, .012, .1);
@@ -67,7 +67,7 @@ function rockWallX(x0, x1, z, h, t = .45, mat = 'coq#d6c8a4'){ const L = Math.ab
 function flagpole(x, z, h = 9, flag = 'dtUSA'){ P('cyl', '#d8dade', x, h / 2, z, .06, h, .06); P('sph', '#d8b84a', x, h + .1, z, .1, .1, .1); P('box', flag, x, h - .75, z - .95, .02, 1.1, 1.8, 0, 0, 0); }
 // A mission-style parapet (the curved gable over the chapels and the church on the right): its outline in a 1 by 1
 // box, z across, y up, as one extruded shape. The scrolls step down to shoulders at y .5.
-function missionGeo(){
+export function missionGeo(){
   if (GEO.dtMission) return;
   const sh = new THREE.Shape(), pts = [];
   for (let i = 0; i <= 24; i++){ const u = i / 24, t = Math.min(1, u / .78), y = u < .14 ? 1 : .5 + .5 * (1 - t * t * (3 - 2 * t)) + .06 * Math.sin(Math.min(1, Math.max(0, (u - .45) / .4)) * Math.PI) ; pts.push([u * .5, u > .9 ? .5 : y]); }
@@ -76,7 +76,7 @@ function missionGeo(){
   GEO.dtMission = new THREE.ExtrudeGeometry(sh, {depth:1, bevelEnabled:false, curveSegments:1}).translate(0, 0, -.5).rotateY(Math.PI / 2);
 }
 // The curved gable on a face toward -x at x: w wide along z, its top h above y.
-const mission = (mat, x, y, z, w, h, t = .35) => P('dtMission', mat, x, y, z, t, h, w);
+export const mission = (mat, x, y, z, w, h, t = .35) => P('dtMission', mat, x, y, z, t, h, w);
 
 // ---------------------------------------------------------------- left side (east)
 // The motel on the Cervantes corner (stops 1.5 to 6.8): tan stucco, two floors of rooms along a parking lot, brown
@@ -349,19 +349,6 @@ function missionChurch(){
   lot(35.2, sd, backX(sd, 35.2) + 1.2); for (const z of [-.7, .7]) P('box', '#3a3c40', 0, .7, z, .12, 1.4, .12); P('box', signMat('dtNotice', 96, 64, (g, W2, H2) => { g.fillStyle = '#1e4a8a'; g.fillRect(0, 0, W2, H2); g.fillStyle = '#f2f0e8'; g.font = 'bold 11px Arial'; g.textAlign = 'center'; g.fillText('ALL ARE', W2 / 2, 24); g.fillText('WELCOME', W2 / 2, 40); }), -.07, 1.7, 0, .06, 1, 1.6);
   lot(km, sd, backX(sd, km) + .2); P('box', '#d8d2c4', (7 - 1.6) / 2, .14, 0, 7 - 1.4, .05, 2.4);
 }
-// Past Wright St on the right: the corner shop with red awnings on a brick corner plaza, then a mission-style hall
-// behind angled parking (37 on).
-function pastWright(){
-  const sd = 1, X = backX(sd, 37.5);
-  lot(37.55, sd, X + .1 + 7); stack('stucco#e4d4b4', 0, 0, 0, 14, 7.4, 13, 3.7); P('box', '#d0c09c', -.1, 7.7, 0, 14.3, .5, 13.3); grid(-7, 5.4, 0, 11, 4, 1, 0, 1.1, 1.6, '#f2ecd8');
-  for (let i = 0; i < 3; i++){ const z = -4.3 + i * 4.3; P('box', 'glass', -7.05, 1.6, z, .06, 2.4, 3); P('box', '#b8282a', -7.9, 2.95, z, 1.8, .08, 3.4, 0, 0, .35); P('box', '#a8222a', -8.75, 2.65, z, .04, .4, 3.4); }
-  P('box', sign('CAFE  &  BAKERY', '#e4d4b4', '#8a1e22', 'bold 24px Georgia, serif'), -7.06, 4, 0, .05, .7, 6);
-  pave(36.95, 37.0 + .3, sd, X + .1, X + 7, .125, flatMap(TXDref.pavers));
-  crape(sAt(37.1), sd * (X + 1.6)); fr(sAt(37.25), sd * (X + .6)); acorn();
-  const X2 = backX(sd, 39.4); lot(39.4, sd, X2 + 3 + 8); stack('stucco#ecdcb8', 0, 0, 0, 16, 7.4, 24, 3.7); roof('hip', 16, 24, 7.4, 2.2, 'btile#b8583a', '#ecdcb8', .5); missionGeo(); mission('stucco#ecdcb8', -8.12, 6.2, 0, 10, 3.6, .4);
-  for (let i = 0; i < 5; i++) arch(-8.1, .1, -8 + i * 4, 2.6, 2.4, '#3a3028', '#e2d2ae');
-}
-
 // The bronze: a horse up on its hind legs, a rider in a cocked hat with his arm out. One merged shape, about 4 m tall.
 export function horseGeo(){
   if (GEO.dtHorse) return;
@@ -400,7 +387,7 @@ let DTM = null, XSref = [];
 export function buildBlocks(len, TXD, mats, XS){
   TXDref = TXD; DTM = mats; XSref = XS;
   motel(); church(); churchLawn(); shopRow(); whiteOffice(); lawnAndTall(); brickOffice(); galleryHouse(); wrightCorner();
-  gasStation(); shingleHouse(); westLawn(); palmHedge(); oakTerrace(); redRoofHouse(); ironLot(); chapel(); missionChurch(); pastWright();
+  gasStation(); shingleHouse(); westLawn(); palmHedge(); oakTerrace(); redRoofHouse(); ironLot(); chapel(); missionChurch();
   cervantes(); backRows(len);
   // parked cars along the far curb below La Rua, where the drive shows the parking lane
   for (let k = 22.4; k < 35.8; k += rr(.9, 1.6)){ const s = sAt(k); if (XSref.some(x => Math.abs(s - x.s) < x.hw + 3)) continue; fr(s, leftCurb(k) + 1.15, 0, Math.PI); if (rng() < .75) car(0, 0, 0); }

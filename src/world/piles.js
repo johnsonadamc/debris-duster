@@ -8,7 +8,7 @@
 //   MIXED: a bit of everything in one pile
 // Local frame: x across (fx = toward the road), y up, z along the street. Footprint ~1.6 x 3.4 m.
 import { W } from '../state.js';
-import { rr } from '../rng.js';
+import { rr, pickA } from '../rng.js';
 import { put } from '../render/batch.js';
 import { frame, at, tp, tr } from './track.js';
 import { BROWN, MOSS } from './scenery.js';
@@ -183,6 +183,36 @@ export function buildPile(p){
       buoy(fx * .35, .3, .8, '#ff7a1a', .3); buoy(-fx * .25, .27, 1.15, '#f2f0e8', .26); buoy(fx * .1, .25, 1.55, '#f0c81e', .24); buoy(-fx * .3, .9, -.3, '#ff7a1a', .22);
       put('cyl', '#e8e4d8', -fx * .4, .2, .45, .19, .9, .19, 0, .4, Math.PI / 2); put('cyl', '#2a64c8', -fx * .4, .2, .45, .195, .25, .195, 0, .4, Math.PI / 2);
       rope(fx * .35, -.2); put('box', '#3f78b8', fx * .4, .1, -1.35, .7, .12, .5, 0, .5, .1);
+      break;
+    // Downtown (Palafox to the bay): what came off the shops and out of the streetscape.
+    case 'plywood': // storm boards off the shop windows, some still spray-painted, with the 2x4s that braced them
+      for (let i = 0; i < 4; i++) put('box', skin('ply'), rr(-.1, .1), .05 + i * .045, rr(-.25, .25), 1.2, .03, 2.4, rr(-.04, .04), rr(-.18, .18), 0);
+      put('box', skin(rr(0, 1) < .5 ? 'plyopen' : 'plygo'), -fx * .45, .78, -.1, .04, 1.2, 2.4, 0, 0, fx * .32);
+      put('box', skin('ply'), fx * .3, .62, .9, .03, 1.1, 1.3, .2, .3, -fx * .5);
+      for (let i = 0; i < 4; i++) board(rr(-.4, .4), .3 + i * .05, rr(-.4, .4), rr(1.8, 2.5), rr(-.5, .5), '#b8925a');
+      for (let i = 0; i < 2; i++) put('cyl', '#8a8e94', rr(-.3, .3), .25, rr(-1, 1), .012, .2, .012, rr(-1, 1), 0, rr(-1, 1));   // screws
+      break;
+    case 'cafe': // the patio set off a sidewalk cafe: bistro tables, a tangle of chairs, a broken umbrella
+      for (const [z, t] of [[-1.05, .3], [.95, -1.2]]){ put('cyl', '#1e3a2c', 0, .38, z, .34, .04, .34, t, 0, .2); put('cyl', '#2a2a2c', 0, .2, z + .05, .03, .4, .03, t + 1.2, 0, .2); put('cyl', '#2a2a2c', fx * .2, .03, z + .2, .2, .03, .2, t, 0, 0); }
+      for (let i = 0; i < 5; i++){ const z = -1.3 + i * .62, ry = rr(-1, 1), tl = rr(-.9, .9), y = .25 + (i % 2) * .2, c = i % 3 ? '#2a2a2c' : '#6a7078';
+        put('box', c, rr(-.25, .25), y, z, .42, .04, .42, tl, ry, 0); put('box', c, rr(-.25, .25), y + .2, z + .18, .42, .38, .03, tl, ry, 0);
+        for (const [a, b] of [[-.18, -.18], [.18, .18], [-.18, .18], [.18, -.18]]) put('cyl', c, a, y - .2, z + b, .012, .42, .012, tl, ry, 0); }
+      put('cone', pickA(['#c83a3a', '#1e5a8a', '#e8dcc0', '#2a6a4a']), fx * .3, .55, .2, .9, .5, .9, Math.PI / 2 - .3, .4, 0);
+      put('cyl', '#d8d4c8', fx * .1, .45, -.3, .025, 2.2, .025, Math.PI / 2 - .3, .4, 0);
+      put('box', '#c8c0b0', -fx * .4, .15, 1.6, .5, .3, .5, 0, .4, .3);   // a cracked planter
+      break;
+    case 'signs': // shop signs and street furniture the wind took: a blade sign, a sandwich board, a banner on its bent arm
+      put('box', skin('shopsign'), -fx * .2, .12, -.4, 1.0, .05, 2.2, .06, .15, 0); put('box', '#2a2a2c', -fx * .2, .08, -.4, 1.06, .04, 2.26, .06, .15, 0);
+      put('box', skin('chalk'), fx * .2, .5, .9, .05, .9, .62, 0, .4, fx * .9); put('box', skin('chalk'), fx * .45, .4, .95, .05, .9, .62, 0, .4, -fx * .2);
+      put('cyl', '#1a1a1c', 0, .1, .2, .03, 2.6, .03, Math.PI / 2, .2, 0); put('box', pickA(['#5a2a8a', '#1e5a8a', '#c8a020', '#2a7a4a']), .04, .35, -.2, .02, .6, .9, .3, .2, .2);
+      put('box', '#b9bcc0', fx * .3, .22, -1.4, .7, .05, .5, .2, .3, 0); put('cyl', '#9ea2a6', fx * .1, .05, -.9, .03, 1.6, .03, Math.PI / 2, .9, 0);
+      for (let i = 0; i < 3; i++) board(rr(-.4, .4), .2 + i * .05, rr(-.6, .6), rr(1.2, 1.8), rr(-.5, .5), '#a8885a');
+      break;
+    case 'wrack': // seagrass and marsh grass the surge rolled up the shore: dark wet mats, reeds, a few fronds
+      for (let i = 0; i < 7; i++) put('ico', pickA(['#3e4428', '#4a4a2a', '#36381f', '#5a5434']), rr(-.4, .4), .12, -1.4 + i * .45, rr(.45, .7), rr(.16, .26), rr(.4, .6), 0, rr(0, 3), 0);
+      for (let i = 0; i < 12; i++){ const a = rr(-.8, .8), L = rr(.8, 1.4); put('cyl', pickA(['#8a8450', '#a09a5a', '#6a6a3a']), rr(-.4, .4), .28, rr(-1.3, 1.3), .02, L, .02, rr(-.3, .3), Math.PI / 2 + a, Math.PI / 2); }
+      for (let i = 0; i < 3; i++) frond(rr(-.3, .3), .3 + i * .06, rr(-1, 1), rr(-.6, .6), rr(-.2, .2), true);
+      put('box', skin('leaf'), fx * .15, .32, .3, 1.1, .02, 1.6, rr(-.1, .1), rr(0, 3), 0);
       break;
     case 'mixed':
       if (p.wild){ // seashore mix: fronds, deck planks, a buoy and a tangle of sand fence in one heap

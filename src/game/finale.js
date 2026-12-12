@@ -8,14 +8,14 @@ import { W, G } from '../state.js';
 import { LEVELS } from '../levels/index.js';
 import { launchJets } from '../entities/jets.js';
 import { fireBurst, tickFireworks, clearFireworks } from '../entities/fireworks.js';
-import { noise, fanfare } from '../audio.js';
+import { fanfare, roar } from '../audio.js';
 import { setSt, saveHi } from './flow.js';
 
 export const FINALE = 13.2, SKIP = 1.5;   // seconds until the win card comes by itself; seconds before a tap can bring it early
 let step = 0, nextFw = 0;
 const CUES = [
-  [.35, () => { launchJets(0); noise(3.2, .11, 3000); }],
-  [6.7, () => { launchJets(6); noise(3.2, .1, 3000); }],
+  [.35, () => { launchJets(0); roar(2.6, .08); }],
+  [6.7, () => { launchJets(6); roar(2.6, .08); }],
 ];
 export function startFinale(){
   W.fin = true; step = 0; nextFw = 1.1; G.jetT = -1; G.diamond = 0; G.inv = 0; G.boosting = false;

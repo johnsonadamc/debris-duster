@@ -1,4 +1,4 @@
-// The pelican statues down the hill (Adam: decorated pelican statues the storm toppled into the street, "all decorated
+// The pelican statues, down the hill and on along the ride (Adam: decorated pelican statues the storm toppled into the street, "all decorated
 // differently in different styles, colors", wings open, standing on the ground in a pose, now knocked over). Each is a
 // fiberglass pelican on a square plinth, wings spread, head up, the long bill and pouch, painted with its own design.
 // They lie where they fell: face down with the wings flat, on their backs with the plinth in the air, or on one side
@@ -25,6 +25,36 @@ const DESIGNS = {
   tropic(g, w){ g.fillStyle = '#1e6a3a'; g.fillRect(0, 0, w, w); for (let i = 0; i < 26; i++){ g.save(); g.translate((i * 67) % w, (i * 41) % w); g.rotate(i); g.fillStyle = i % 2 ? '#3a9a4a' : '#5ab84a'; g.beginPath(); g.ellipse(0, 0, 30, 10, 0, 0, 7); g.fill(); g.restore(); } for (let i = 0; i < 9; i++) flower(g, (i * 97 + 30) % w, (i * 61 + 20) % w, i % 2 ? '#ff4a6a' : '#ff9ac8'); },
   checker(g, w){ const d = 32; for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++){ g.fillStyle = (x + y) % 2 ? '#141416' : '#f4f2ee'; g.fillRect(x * d, y * d, d, d); } g.fillStyle = '#d8282a'; g.fillRect(0, w * .42, w, 28); g.fillStyle = '#f4f2ee'; g.font = 'bold 22px Arial'; g.textAlign = 'center'; g.fillText('No. 7', w * .5, w * .42 + 21); },
   tiedye(g, w){ const C = ['#e8383a', '#ff8a1a', '#f2d21a', '#3ac84a', '#2a8ae8', '#8a4ae8']; for (let r = 260; r > 0; r -= 14){ g.fillStyle = C[(r / 14 | 0) % C.length]; g.beginPath(); for (let a = 0; a <= 6.3; a += .2){ const rr2 = r + Math.sin(a * 5 + r * .05) * 10; const x = w * .4 + Math.cos(a) * rr2, y = w * .5 + Math.sin(a) * rr2; a ? g.lineTo(x, y) : g.moveTo(x, y); } g.fill(); } },
+  // the ones that fell further down the ride
+  beacon(g, w){ const gr = g.createLinearGradient(0, 0, 0, w); gr.addColorStop(0, '#0c1a3a'); gr.addColorStop(1, '#2a4a7a'); g.fillStyle = gr; g.fillRect(0, 0, w, w);
+    g.fillStyle = 'rgba(255,226,140,.38)'; for (const sd of [-1, 1]){ g.beginPath(); g.moveTo(w * .5, w * .31); g.lineTo(w * .5 + sd * w, w * .16); g.lineTo(w * .5 + sd * w, w * .46); g.fill(); }
+    for (let i = 0; i < 6; i++){ const t = i * 3; g.fillStyle = i % 2 ? '#161616' : '#f4f2ee'; g.fillRect(w * .42 - t, w * .36 + i * w * .09, w * .16 + 2 * t, w * .09 + 1); }
+    g.fillStyle = '#ffe27a'; g.fillRect(w * .43, w * .27, w * .14, w * .09); g.fillStyle = '#161616'; g.beginPath(); g.moveTo(w * .39, w * .27); g.lineTo(w * .5, w * .19); g.lineTo(w * .61, w * .27); g.fill();
+    g.fillStyle = '#f4f2ee'; for (let i = 0; i < 34; i++) g.fillRect((i * 61) % w, (i * 37) % (w * .3), 2, 2); },
+  citrus(g, w){ g.fillStyle = '#fbf6e8'; g.fillRect(0, 0, w, w); const C = [['#ff8a1a', '#ffc070'], ['#f2d21a', '#fff08a'], ['#5ab83a', '#bfe88a'], ['#ff5a3a', '#ffb09a']];
+    for (let i = 0; i < 14; i++){ const [rind, pulp] = C[i % 4], x = (i * 83 + 20) % w, y = (i * 59 + 30) % w, r = 22 + (i % 3) * 6; g.fillStyle = rind; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.fillStyle = '#fffaf0'; g.beginPath(); g.arc(x, y, r - 4, 0, 7); g.fill(); g.fillStyle = pulp;
+      for (let j = 0; j < 8; j++){ const a = j / 8 * 6.283; g.beginPath(); g.moveTo(x + Math.cos(a + .08) * 3, y + Math.sin(a + .08) * 3); g.arc(x, y, r - 7, a + .1, a + .7); g.fill(); } } },
+  shrimp(g, w){ g.fillStyle = '#3ab8b0'; g.fillRect(0, 0, w, w); g.fillStyle = '#7adcd0'; for (let i = 0; i < 50; i++) g.fillRect((i * 47) % w, (i * 89) % w, 3, 3);
+    for (let i = 0; i < 9; i++){ const x = (i * 97 + 40) % w, y = (i * 71 + 36) % w; g.save(); g.translate(x, y); g.rotate(i * 1.3); g.strokeStyle = '#ff8a9a'; g.lineCap = 'round';
+      for (let j = 0; j < 6; j++){ g.lineWidth = 13 - j * 1.6; g.beginPath(); g.arc(0, 0, 18, j * .42, j * .42 + .5); g.stroke(); } g.strokeStyle = '#e8506a'; g.lineWidth = 2; g.beginPath(); g.moveTo(18, 0); g.lineTo(40, -10); g.moveTo(18, 2); g.lineTo(38, 8); g.stroke(); g.fillStyle = '#141414'; g.beginPath(); g.arc(16, -4, 2.2, 0, 7); g.fill(); g.restore(); } },
+  stained(g, w){ g.fillStyle = '#141414'; g.fillRect(0, 0, w, w); const C = ['#c8282e', '#1a5ab8', '#f2c21a', '#2a9a4a', '#8a3ab8', '#ff8a1a', '#3ab8d8'], n = 9, d = w / (n - 1), P2 = [];
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) P2.push([x * d + (x % (n - 1) ? Math.sin(x * 7 + y * 3) * 9 : 0), y * d + (y % (n - 1) ? Math.cos(x * 5 + y * 11) * 9 : 0)]);
+    for (let y = 0; y < n - 1; y++) for (let x = 0; x < n - 1; x++){ const a = P2[y * n + x], b = P2[y * n + x + 1], c = P2[(y + 1) * n + x + 1], e = P2[(y + 1) * n + x];
+      for (const [q, r, u, i] of [[a, b, c, 0], [a, c, e, 1]]){ g.fillStyle = C[(x * 3 + y * 5 + i * 2) % C.length]; g.beginPath(); g.moveTo(...q); g.lineTo(...r); g.lineTo(...u); g.closePath(); g.fill(); g.strokeStyle = '#141414'; g.lineWidth = 4; g.stroke(); } } },
+  gingham(g, w){ g.fillStyle = '#fbf8f2'; g.fillRect(0, 0, w, w); g.fillStyle = 'rgba(200,30,40,.55)'; for (let i = 0; i < w; i += 32){ g.fillRect(i, 0, 16, w); g.fillRect(0, i, w, 16); }
+    g.fillStyle = '#c81e28'; for (let x = 0; x < w; x += 32) for (let y = 0; y < w; y += 32) g.fillRect(x, y, 16, 16); },
+  zigzag(g, w){ const C = ['#1a8a8a', '#ff7a5a', '#f6ecd4', '#e8b42a', '#2a3a5a']; for (let r = 0; r < 10; r++){ g.fillStyle = C[r % C.length]; g.beginPath(); g.moveTo(0, r * 30 - 12);
+      for (let x = 0; x <= w; x += 32){ g.lineTo(x + 16, r * 30 + 12); g.lineTo(x + 32, r * 30 - 12); } g.lineTo(w, r * 30 + 40); g.lineTo(0, r * 30 + 40); g.fill(); } },
+  oyster(g, w){ g.fillStyle = '#cfcac0'; g.fillRect(0, 0, w, w); for (let i = 0; i < 11; i++){ const x = (i * 79 + 24) % w, y = (i * 53 + 30) % w; g.save(); g.translate(x, y); g.rotate(i * .9);
+      for (let j = 4; j >= 0; j--){ g.fillStyle = ['#7a7468', '#9a9488', '#b8b2a6', '#d8d2c8', '#efeae2'][j]; g.beginPath(); g.ellipse(0, 0, 30 - j * 4, 21 - j * 3, 0, 0, 7); g.fill(); }
+      g.fillStyle = '#c8b8d8'; g.beginPath(); g.ellipse(0, 0, 11, 7, 0, 0, 7); g.fill(); g.fillStyle = '#fbf8f2'; g.beginPath(); g.arc(3, -1, 4, 0, 7); g.fill(); g.restore(); } },
+  regatta(g, w){ for (let i = 0; i < 16; i++){ g.fillStyle = i % 2 ? '#f4f2ee' : '#1e4a8a'; g.fillRect(0, i * 16, w, 16); }
+    for (let i = 0; i < 10; i++){ const x = (i * 71 + 20) % w, y = (i * 47 + 40) % w; g.fillStyle = ['#e8383a', '#f2c21a', '#f4f2ee', '#3ab8d8'][i % 4]; g.beginPath(); g.moveTo(x, y - 30); g.lineTo(x + 20, y); g.lineTo(x, y); g.fill(); g.fillStyle = '#5a3a1e'; g.fillRect(x - 14, y + 2, 34, 6); } },
+  leopard(g, w){ g.fillStyle = '#e0b46a'; g.fillRect(0, 0, w, w); for (let i = 0; i < 46; i++){ const x = (i * 67) % w, y = (i * 113 + (i % 5) * 9) % w, r = 7 + (i % 3) * 2;
+      g.strokeStyle = '#2a1a10'; g.lineWidth = 4; g.beginPath(); g.arc(x, y, r, .3 + i, 5.2 + i); g.stroke(); g.fillStyle = '#b07a3a'; g.beginPath(); g.arc(x, y, r - 3, 0, 7); g.fill(); } },
+  stormy(g, w){ const gr = g.createRadialGradient(w * .5, w * .5, 10, w * .5, w * .5, w * .7); gr.addColorStop(0, '#e8ecf0'); gr.addColorStop(1, '#4a5260'); g.fillStyle = gr; g.fillRect(0, 0, w, w);
+      g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 7; for (let i = 0; i < 4; i++){ g.beginPath(); for (let a = 0; a < 9; a += .1){ const r = 8 + a * 13, x = w * .5 + Math.cos(a + i * 1.57) * r, y = w * .5 + Math.sin(a + i * 1.57) * r; a ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }
+      for (const [x, y] of [[40, 40], [196, 60], [60, 200], [200, 196]]){ g.fillStyle = '#5a4a3a'; g.fillRect(x - 2, y - 26, 3, 52); for (const dy of [-24, -6]){ g.fillStyle = '#d8282a'; g.fillRect(x + 1, y + dy, 26, 16); g.fillStyle = '#141414'; g.fillRect(x + 9, y + dy + 5, 9, 6); } } },
   mosaic(g, w){ const C = ['#1a5a9a', '#2a8ac8', '#3ab8c8', '#1a3a6a', '#e8e4d8', '#f2c21a']; for (let y = 0; y < w; y += 16) for (let x = 0; x < w; x += 16){ g.fillStyle = C[((x * 7 + y * 13) / 16 | 0) % C.length]; g.fillRect(x + 1, y + 1, 14, 14); } g.fillStyle = '#c8c4b8'; for (let i = 0; i < w; i += 16){ g.fillRect(i, 0, 1, w); g.fillRect(0, i, w, 1); } },
 };
 function star(g, x, y, r){ g.beginPath(); for (let i = 0; i < 10; i++){ const a = i / 10 * Math.PI * 2 - Math.PI / 2, rr2 = i % 2 ? r * .45 : r; i ? g.lineTo(x + Math.cos(a) * rr2, y + Math.sin(a) * rr2) : g.moveTo(x + Math.cos(a) * rr2, y + Math.sin(a) * rr2); } g.fill(); }
@@ -92,12 +122,23 @@ const PELICANS = [
   [16.7, -2.2, 'flag', 'face', .5], [18.5, 2.1, 'sunset', 'side', -1.1], [20.5, -.6, 'mardi', 'back', 2.2], [23.3, 2.7, 'ocean', 'face', -.7],
   [25.2, -2.6, 'dots', 'side', .9], [27.1, .5, 'navy', 'back', -2.4], [28.7, 3.0, 'tropic', 'face', 2.7], [31.1, -2.9, 'checker', 'side', -2], [33.3, 1.2, 'tiedye', 'face', 1.4], [34.9, -1.4, 'mosaic', 'back', .3],
 ];
-const OFFROAD = [[27.3, -13, 'flag', 'up', -1.9], [29.05, -8.3, 'sunset', 'side', 1.2]];   // one still standing on the lawn lot, one on the walk
+// Further down the ride (Adam, after the first playtest: more of them "in various other places beyond just the first
+// stretch", only one on Bayfront Pkwy): two from Main St to the bay, three up Jefferson beside the slip, one on E Main,
+// ONE on Bayfront (in the left lane, clear of the run club), two on 17th Ave, one blown onto the plaza. None in the
+// market (its spills are enough to dodge there), the parade, the plaza loop, the roundabout or under the bridge, and
+// each one between the birds' dives.
+const MORE = [
+  [114.6, -1.9, 'citrus', 'side', 1.9], [127.3, 2.4, 'shrimp', 'back', -.4],
+  [154.2, 1.8, 'gingham', 'face', 2.4], [162.4, .4, 'beacon', 'back', -1.5], [168.9, -2.1, 'zigzag', 'side', -1.2], [189.4, .9, 'oyster', 'back', 1.1],
+  [243.4, -2.5, 'regatta', 'face', .7], [305.6, 2.2, 'leopard', 'side', -2.2], [323.3, -1.6, 'stormy', 'face', 2.0],
+];
+const OFFROAD = [[27.3, -13, 'flag', 'up', -1.9], [29.05, -8.3, 'sunset', 'side', 1.2],   // one still standing on the lawn lot, one on the walk
+  [142.7, RH + 15, 'stained', 'side', .4]];                                             // one blown across the plaza's bricks
 const FALL = { face:new THREE.Euler(-Math.PI / 2 + .12, 0, 0), back:new THREE.Euler(Math.PI / 2 - .08, 0, 0), side:new THREE.Euler(0, 0, Math.PI / 2 - .05), up:new THREE.Euler(0, 0, 0) };
 export let STATUES = [];
 export function buildPelicans(){
   STATUES = [];
-  for (const [k, x, design, fall, yaw] of [...PELICANS, ...OFFROAD]){
+  for (const [k, x, design, fall, yaw] of [...PELICANS, ...MORE, ...OFFROAD]){
     const broken = fall === 'side' ? -1 : 0, g = statueGeo({broken});
     g.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(FALL[fall]));
     if (broken){ const wg = mergeGeometries(statueParts({}).slice(-2, -1)); wg.applyMatrix4(M4(0, 0, 0, 0, 0, 0)); wg.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(-Math.PI / 2, rr(-.5, .5), 0))); wg.applyMatrix4(new THREE.Matrix4().makeTranslation(-.4, 0, .9)); const m = mergeGeometries([g, wg]); g.copy(m); }

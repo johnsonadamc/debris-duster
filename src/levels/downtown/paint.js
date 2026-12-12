@@ -89,6 +89,21 @@ export function dtTextures(){
   // lamps that are lit: signal heads and the globes
   for (const [k, c] of [['sigR', '#ff3a2a'], ['sigY', '#ffb020'], ['sigG', '#3aff8a'], ['globe', '#fff4d8'], ['walkW', '#f4f4ee']]) defMat(k, new THREE.MeshLambertMaterial({color:'#000000', emissive:c}));
   defMat('sigOff', new THREE.MeshLambertMaterial({color:'#1a1c1e'}));
+  // Palafox's fronts (palafox.js): cast-iron lace for the galleries (white, tinted per use: 'lace#1e2022' is black),
+  // standing-seam metal for awnings and roofs, striped canvas, the posters in the empty shop windows
+  const cut = (name, w, h, fn) => defMat(name, new THREE.MeshLambertMaterial({map:tex(w, h, fn, true), alphaTest:.5, side:THREE.DoubleSide}));
+  cut('lace', 64, 32, (g, w, h) => {
+    g.strokeStyle = '#ffffff'; g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, 3); g.fillRect(0, h - 3, w, 3); g.lineWidth = 2;
+    for (let x = 0; x <= w; x += 16){ g.fillRect(x - 1, 0, 2, h); g.beginPath(); g.arc(x + 8, h / 2, 5.5, 0, 7); g.stroke(); g.beginPath(); g.arc(x + 8, h / 2, 2, 0, 7); g.fill();
+      for (const sy of [-1, 1]){ g.beginPath(); g.moveTo(x + 1, h / 2 + sy * 11); g.quadraticCurveTo(x + 8, h / 2 + sy * 4, x + 15, h / 2 + sy * 11); g.stroke(); } }
+  });
+  cut('fringe', 64, 16, (g, w, h) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, 5); for (let x = 0; x < w; x += 8){ g.beginPath(); g.moveTo(x, 4); g.quadraticCurveTo(x + 4, h + 2, x + 8, 4); g.fill(); } });   // the scalloped lace under a gallery's deck
+  defMat('seam', new THREE.MeshLambertMaterial({map:tex(32, 16, (g, w, h) => { g.fillStyle = '#e4e4e4'; g.fillRect(0, 0, w, h); for (let x = 0; x < w; x += 4){ g.fillStyle = '#ffffff'; g.fillRect(x, 0, 1, h); g.fillStyle = '#b4b4b4'; g.fillRect(x + 1, 0, 1, h); } }, true)}));
+  for (const [k, a, b] of [['awnBrown', '#f0e8d8', '#5a3a26'], ['awnGreen', '#f0ece0', '#1e5a3a'], ['awnRed', '#f4ece0', '#a8282a']]) defMat(k, new THREE.MeshLambertMaterial({map:tex(32, 8, (g, w, h) => { for (let x = 0; x < w; x += 8){ g.fillStyle = a; g.fillRect(x, 0, 4, h); g.fillStyle = b; g.fillRect(x + 4, 0, 4, h); } }, true)}));
+  defMat('posters', new THREE.MeshLambertMaterial({map:tex(128, 64, (g, w, h) => {
+    g.fillStyle = '#1a1e22'; g.fillRect(0, 0, w, h); const C = [['#5ab83a', 'LIVE.'], ['#e8383a', 'PLAY.'], ['#f2c21a', 'WORK.'], ['#2a7ae8', 'SHOP.']];
+    C.forEach(([c, t], i) => { const x = 4 + i * 31; g.fillStyle = c; g.fillRect(x, 8, 27, 48); g.fillStyle = '#ffffff'; g.font = 'bold 9px Arial'; g.textAlign = 'center'; g.fillText(t, x + 13.5, 22); g.fillRect(x + 4, 30, 19, 2); g.fillRect(x + 4, 36, 14, 2); g.fillRect(x + 4, 42, 17, 2); });
+  })}));
   // the rose window of the brick church: a wheel of colored glass in stone tracery
   defMat('rose', new THREE.MeshLambertMaterial({map:tex(128, 128, (g, w, h) => {
     g.fillStyle = '#d8cfb8'; g.fillRect(0, 0, w, h); const cx = w / 2, cy = h / 2;

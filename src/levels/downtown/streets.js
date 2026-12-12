@@ -4,6 +4,7 @@
 // Positions are by stop number k (sAt in route.js). Everything here is drawn the same way as piece 1 (street.js).
 import * as THREE from 'three';
 import { W } from '../../state.js';
+import { at, tp, tf, tr, worldAt } from '../../world/track.js';
 import { rng, rr, pickA } from '../../rng.js';
 import { P, fr, TX, signMat } from '../12th-avenue/kit.js';
 import { texMat } from '../12th-avenue/street.js';
@@ -16,7 +17,7 @@ import { free } from './base.js';
 export const asph = () => texMat('asph');
 export const mats = () => ({ walk:flatMap(TX.walk), curbC:flatCol('#b9b6ac'), curbF:flatCol('#a29f96'), grass:flatMap(TX.grass), mulch:flatCol('#6a5038'), sand:flatCol('#cfc3a0') });
 const K = f => s => f(stopAt(s));
-export const PARKED = [], SLOTS = [];            // SLOTS: [s, side, x] of every angled stall, filled or not                         // s of every car laid in a parking band (a moving car must not land on one)
+export const PARKED = [], SLOTS = [], PARKS = [];   // PARKS: [s, side] of every parked car (curb piles keep clear of them)            // SLOTS: [s, side, x] of every angled stall, filled or not                         // s of every car laid in a parking band (a moving car must not land on one)
 const num = v => typeof v === 'function' ? v : () => v;
 
 // The cross streets that meet side sd in [k0, k1].
@@ -41,17 +42,17 @@ export function lay(k0, k1, sd, bands, XS, opt = {}){
     const xa = s => X(i, s), xb = s => X(i + 1, s), lo = s => Math.min(xa(s), xb(s)), hi = s => Math.max(xa(s), xb(s));
     for (const [s0, s1] of spans){
       if (bd.t === 'lane' || bd.t === 'park' || bd.t === 'angle' || bd.t === 'bike' || bd.t === 'gutter') vstrip(s0, s1, lo, hi, 0, asph(), 'm', 'm', 4);
-      else if (bd.t === 'curb'){ vwall(s0, s1, xa, 0, .15, M.curbF); vstrip(s0, s1, lo, hi, .15, M.curbC, 0, 1, 4, 2); }
+      else if (bd.t === 'curb'){ vwall(s0, s1, bd.face === 'out' ? xb : xa, 0, .15, M.curbF); vstrip(s0, s1, lo, hi, .15, M.curbC, 0, 1, 4, 2); }   // face:'out' for a median's far curb
       else if (bd.t === 'walk') vstrip(s0, s1, lo, hi, .14, bd.mat || M.walk, 'm', 'm', 4, 2);
       else if (bd.t === 'grass') vstrip(s0, s1, lo, hi, .1, M.grass, 'm', 'm', 4, 3);
       else if (bd.t === 'mulch') vstrip(s0, s1, lo, hi, .12, M.mulch, 0, 1, 8, 2);
       else if (bd.t === 'sand') vstrip(s0, s1, lo, hi, .1, M.sand, 0, 1, 8, 2);
       else if (bd.t === 'seawall'){ vwall(s0, s1, xa, -1.6, .2, bd.mat || flatCol('#b4ae9e')); vstrip(s0, s1, lo, hi, .2, bd.mat || flatCol('#c6c0b0'), 0, 1, 4, 2); vwall(s0, s1, xb, -1.6, .2, bd.mat || flatCol('#b4ae9e')); }
-      if (bd.t === 'park') for (let s = s0 + rr(2, 5); s < s1 - 3; s += rr(6.2, 7.5)){ if (rng() < (bd.fill ?? .55)){ fr(s, (xa(s) + xb(s)) / 2, 0, sd > 0 ? 0 : Math.PI); car(0, 0, 0); PARKED.push(s); } }
+      if (bd.t === 'park') for (let s = s0 + rr(2, 5); s < s1 - 3; s += rr(6.2, 7.5)){ if (rng() < (bd.fill ?? .55)){ fr(s, (xa(s) + xb(s)) / 2, 0, sd > 0 ? 0 : Math.PI); car(0, 0, 0); PARKED.push(s); PARKS.push([s, sd]); } }
       if (bd.t === 'angle'){
         const ry = sd > 0 ? -.55 : Math.PI + .55, mid = s => (xa(s) + xb(s)) / 2;
         for (let s = s0 + 1.6; s < s1 - 1; s += 2.9){ fr(s, mid(s)); P('box', '#e8e6dc', 0, .013, 0, .1, .012, 5.6, 0, sd > 0 ? -.55 : .55, 0); }
-        for (let s = s0 + 3.05; s < s1 - 2; s += 2.9){ SLOTS.push([s, sd, mid(s) + sd * .1]); if (rng() < (bd.fill ?? .7)){ fr(s, mid(s) + sd * .1); car(0, 0, ry); PARKED.push(s); } }
+        for (let s = s0 + 3.05; s < s1 - 2; s += 2.9){ SLOTS.push([s, sd, mid(s) + sd * .1]); if (rng() < (bd.fill ?? .7)){ fr(s, mid(s) + sd * .1); car(0, 0, ry); PARKED.push(s); PARKS.push([s, sd]); } }
       }
     }
   });
@@ -68,7 +69,7 @@ export function sideStreet(x, edge, opt = {}){
     const e = edge(sd); let L = opt.len || 70;
     for (let d = e + 8; d < e + L; d += 6) if (!free(x.s, sd * d, 2)){ L = d - e - 4; break; }
     if (L < 6) continue;
-    vstrip(x.s - x.hw, x.s + x.hw, sd * RH, sd * (e + L), 0, asph(), 'm', 'm', 4);
+    vstrip(x.s - x.hw, x.s + x.hw, Math.min(sd * RH, sd * (e + L)), Math.max(sd * RH, sd * (e + L)), 0, asph(), 'm', 'm', 4);   // lo to hi: the asphalt is one-sided, and a left-hand strip laid hi to lo faced down (Adam saw grass in the crossings)
     for (const zz of [-1, 1]){
       const s = x.s + zz * (x.hw + .15); fr(s, 0);
       P('box', '#b9b6ac', sd * (e + .3 + L / 2), .075, 0, L, .15, .3);
@@ -108,6 +109,31 @@ export function trees(k0, k1, x, XS, kind = 'crape', every = 13, opt = {}){
   }
 }
 export function benches(k0, k1, x, sd, every = 40){ for (let s = sAt(k0) + every * rr(.3, .8); s < sAt(k1); s += every * rr(.8, 1.3)){ fr(s, x, 0, sd > 0 ? -Math.PI / 2 : Math.PI / 2); for (const z of [-.7, .7]) P('box', '#18191b', 0, .22, z, .5, .44, .06); for (let i = 0; i < 3; i++) P('box', '#3a2e24', -.1 + i * .14, .46, 0, .12, .04, 1.7); P('box', '#3a2e24', .25, .7, 0, .04, .3, 1.7); fr(s + 2.2, x); P('cyl', '#2a2c2e', 0, .45, 0, .26, .9, .26); P('cyl', '#1a1a1a', 0, .91, 0, .27, .04, .27); } }
+
+// A waterfront railing along a line of track spots [[s, x], ...] (any spacing, any curve): black bars laid in 1.6 m
+// panels of the alpha 'iron' texture so they keep their spacing round the plaza's curve, a cap rail, a post every
+// other panel. h tall, standing at y0 above the road. (Adam: the fence round the plaza and along the slip had gaps and
+// changed style; one railing, the whole way round.)
+const _a = new THREE.Vector3(), _b = new THREE.Vector3();
+export function railLine(pts, h = 1.1, y0 = .2, col = '#18191b'){
+  const P3 = pts.map(([s, x]) => worldAt(s, x, 0, new THREE.Vector3())), cum = [0];
+  for (let i = 1; i < P3.length; i++) cum.push(cum[i - 1] + P3[i].distanceTo(P3[i - 1]));
+  const L = cum[cum.length - 1]; if (L < .5) return; const n = Math.max(1, Math.round(L / 1.6)), d = L / n;
+  const pick = u => { let i = 1; while (i < cum.length - 1 && cum[i] < u) i++; const t = Math.min(1, (u - cum[i - 1]) / Math.max(1e-6, cum[i] - cum[i - 1]));
+    return {p:P3[i - 1].clone().lerp(P3[i], t), s:pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * t, x:pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * t}; };
+  const loc = (v, o) => { _b.copy(v).sub(o); return [_b.dot(tr), -_b.dot(tf)]; };
+  let a = pick(0);
+  for (let k = 1; k <= n; k++){
+    const b = pick(k * d), sm = (a.s + b.s) / 2, xm = (a.x + b.x) / 2;
+    fr(sm, xm); at(sm); const o = tp.clone().addScaledVector(tr, xm);
+    const [mx, mz] = loc(_a.copy(a.p).add(b.p).multiplyScalar(.5), o), [dx, dz] = loc(_a.copy(b.p).add(o).sub(a.p), o), ry = Math.atan2(dx, dz), len = Math.hypot(dx, dz);
+    P('box', 'iron', mx, y0 + h / 2, mz, .04, h, len, 0, ry, 0); P('box', col, mx, y0 + h, mz, .06, .06, len + .02, 0, ry, 0);
+    if (k % 2 === 1 || k === n){ const [px, pz] = loc(k === n ? b.p : a.p, o); P('box', col, px, y0 + h / 2 + .03, pz, .08, h + .08, .08, 0, ry, 0); P('sph', col, px, y0 + h + .1, pz, .07, .07, .07); }
+    a = b;
+  }
+}
+// Track spots [s, x(k)] every `step` m from stop k0 to k1 (for railLine).
+export const along = (k0, k1, fx, step = 1) => { const out = [], f = num(fx), a = sAt(k0), b = sAt(k1); for (let s = a; s < b; s += step) out.push([s, f(stopAt(s))]); out.push([b, f(k1)]); return out; };
 
 // Signs that are just text on a board (generic names only).
 export const board = (key, text, bg, fg, font = 'bold 26px Arial, sans-serif', w = 256, h = 48) => signMat('dtb:' + key, w, h, (g, W2, H2) => { g.fillStyle = bg; g.fillRect(0, 0, W2, H2); g.fillStyle = fg; g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, W2 / 2, H2 / 2 + 1); });

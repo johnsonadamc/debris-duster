@@ -14,6 +14,8 @@ import { townTextures, beachBall, resort, sandTower, glassTower, twinTowers, hot
 import { streetFurniture, gulfPier, lifeguard, umbrellas, parkBoard, nesting, ospreyPole, farShore, brokenRoad, sandFans, golfCart, boatTrailer, gulls, pelicanPost } from './extras.js';
 import { parkSign, feeStation, rangerHouse, batteryLangdon, langdonBeach, campground, batteryWorth, batteryCooper } from './park.js';
 import { fortStretch } from './fort.js';
+import { waveScenery } from './waves.js';
+import { useRng, seeded } from '../../rng.js';
 
 export const DMG = 1;                          // storm damage level (0 = Street View as-is, for comparing with the photos)
 export let NOPILE = [];                        // [s0, s1, side (0 = both)] where curb piles can't sit
@@ -99,6 +101,7 @@ export function buildBeach(){
   }
   W.sv = {sAt, miAt, END, stopS, STOPS};                       // test hook: screenshot scripts place the camera by route mile
   if (DMG) damage(S, len, rh);
+  { const main = useRng(seeded(2027)); waveScenery(); useRng(main); }   // the stilt houses and lifeguard stands for WAVE (waves.js), from their own stream
   setLift(null); makeSky('#b7d2d8', { cover:.3, cirrus:.65 });            // below the horizon is sea haze
   flushKit(W.LG); showChunks(-80, 460);
 }

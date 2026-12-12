@@ -78,7 +78,8 @@ export function update(dt){
   G.inv -= dt; G.diamond -= dt; G.cd -= dt; G.wet = false;
   for (const h of W.haz){
     if (Math.abs(h.s - G.ps) > h.d / 2 + .7 || Math.abs(h.x - G.px) > h.w / 2 + .35) continue;
-    if (h.slow){ G.wet = true; if (h.drain && !G.explore) G.battery = Math.max(0, G.battery - 10 * dt); }
+    if (h.slow){ if (!(h.sand && G.boosting)) G.wet = true;   // a sand drift (the beach) only slows a rider who is not boosting
+      if (h.drain && !G.explore) G.battery = Math.max(0, G.battery - 10 * dt); }
     else if (h.t === 'flagger') continue;   // never a crash, see above
     else if (h.t === 'pothole'){ if (!h.hit){ h.hit = true; jolt(); } }
     else if (G.inv <= 0){ crash(h); if (G.st !== 'play') return; }

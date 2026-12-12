@@ -90,7 +90,7 @@ export function lose(kind){ TALLY[kind + '-'] = (TALLY[kind + '-'] || 0) + 1; if
 export const tally = k => TALLY[k] || 0;
 
 // Dodges: any hazard with h.dodge = kind ('statue', 'bird') pays when passed clean.
-const DODGE = { statue:[50, 'DODGED', '#7dd8ff'], bird:[75, 'DUCKED', '#9fe8ff'] };
+export const DODGE = { statue:[50, 'DODGED', '#7dd8ff'], bird:[75, 'DUCKED', '#9fe8ff'] };
 export function tickDodges(){
   if (G.st !== 'play') return;
   for (const h of W.haz){

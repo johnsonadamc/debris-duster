@@ -278,6 +278,34 @@ for (let i = 0; i < levels; i++){
   const ok = r0 && r.rep && r.score > r0.score && !r.bad && !r.tg; if (!ok) failed = true;
   console.log(`${ok ? 'ok  ' : 'FAIL'} downed line: red flag reported it ${r.rep}, score ${r0 && r0.score} -> ${r.score}`);
 }
+// Pensacola Beach's set pieces (pensacola-beach/action.js): golf carts, crabs, drifts and umbrellas are on the street; D is
+// WAVE by the tourists' deck (a press scores, no red flag flies) and the red flag again elsewhere; a sand drift slows a
+// rider who is not boosting and not one who is.
+{
+  const lv = await page.evaluate(() => window.__dd.LEVELS.findIndex(l => l.name === 'PENSACOLA BEACH'));
+  await page.evaluate(i => window.__dd.startLevel(i), lv);
+  await page.waitForFunction(() => window.__dd.st === 'intro' && window.__dd.G.stTime > .5, null, { timeout: 60000 });
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => window.__dd.st === 'play', null, { timeout: 5000 }).catch(() => {});
+  const raf = () => page.evaluate(() => new Promise(f => requestAnimationFrame(() => f())));
+  const kinds = await page.evaluate(() => { const c = {}; for (const h of window.__dd.W.haz) c[h.t] = (c[h.t] || 0) + 1; return c; });
+  const w = await page.evaluate(() => { const d = window.__dd, f = d.W.level.probe().waves[0]; d.G.explore = false; d.G.inv = 99; d.piles.forEach(p => { if (p.s < f.s + 60) p.done = true; }); d.ps = f.s - 30; d.G.px = 2.5; return { s: f.s, score: d.G.score, flags: d.W.flagsOut.length }; });
+  for (let n = 0; n < 4; n++) await raf();
+  const w2 = await page.evaluate(() => { const d = window.__dd; d.G.cd = 0; d.flagPress(2); const b = document.querySelectorAll('.fb')[2]; return { label: b ? b.textContent : '', score: d.G.score, flags: d.W.flagsOut.length, done: d.W.level.probe().waves.filter(f => f.done).length }; });
+  const r = await page.evaluate(() => { const d = window.__dd; d.piles.forEach(p => { if (p.s < 2560) p.done = true; }); d.ps = 2500; d.G.cd = 0; d.flagPress(2); return d.W.flagsOut.length; });
+  for (let n = 0; n < 4; n++) await raf();
+  const r2 = await page.evaluate(() => document.querySelectorAll('.fb')[2].textContent);
+  const dr = { wade: 0, boost: 0 };
+  for (const k of ['wade', 'boost']){
+    await page.evaluate(b => { const d = window.__dd, h = d.W.haz.find(z => z.t === 'drift' && z.w > 8); d.ps = h.s - h.d / 2 + .5; d.G.px = h.x; d.G.pv = 2; d.G.battery = 100; d.touch.boost = b; }, k === 'boost');
+    for (let n = 0; n < 6; n++) await raf();
+    dr[k] = await page.evaluate(() => window.__dd.G.wet ? 1 : 0);   // update() leaves G.wet set from the last frame's sand
+    await page.evaluate(() => { window.__dd.touch.boost = false; });
+  }
+  const ok = kinds.cart >= 5 && kinds.crab >= 20 && kinds.drift >= 6 && kinds.umbrella >= 1 && /WAVE/.test(w2.label) && w2.score > w.score && w2.flags === w.flags && w2.done === 1 && r === w.flags + 1 && /CRANE/.test(r2) && dr.wade && !dr.boost;
+  if (!ok) failed = true;
+  console.log(`${ok ? 'ok  ' : 'FAIL'} beach set pieces: ${kinds.cart} carts, ${kinds.crab} crabs, ${kinds.drift} drifts, ${kinds.umbrella} umbrellas; D by the deck said "${w2.label.trim()}" and scored ${w2.score - w.score}, elsewhere "${r2.trim()}" threw ${r - w.flags} red flag; sand slowed ${dr.wade ? 'the rider' : 'NOBODY'}, boost ${dr.boost ? 'DID NOT plow through' : 'plowed through'}`);
+}
 // Flaggers are scenery: riding straight past every one (phones cannot brake) costs no tire, and the paddle never reads STOP.
 for (let lv = 0; lv < levels; lv++){
   if (!(await page.evaluate(i => !!window.__dd.LEVELS[i].haz.flagger, lv))) continue;

@@ -11,6 +11,8 @@ import { buildBeach, NOPILE, showChunks } from './pensacola-beach/build.js';
 import { sAt } from './pensacola-beach/route.js';
 import { HORIZON } from './12th-avenue/sky.js';
 import { makeSunset, tickSunset } from './pensacola-beach/sunset.js';
+import { buildAction, hazOk, redOk, tickBeachAction, beachStat, beachProbe } from './pensacola-beach/action.js';
+import { actionHook, zoneAt } from './downtown/action.js';
 
 // Late-morning sun from the south (the Gulf side), high: the towers on the sound side face it, as in the photos.
 const SUN = new THREE.Vector3(.22, .8, .56).normalize();
@@ -25,8 +27,10 @@ export default {
   // one bushwacker and one plate of blackened snapper as you pass PEG LEG'S OYSTER BAR (on the right)
   treats(){ const x = W.rh - 1.5, s = sAt(1.42) + 2; return [['bushwacker', s - 6, x], ['snapper', s + 8, x]]; },
   brag:'Rode the island to Fort Pickens at sunset.',
-  learn:'RIDE TO THE FORT. SAND AND WATER ON THE ROAD. KEEP RIGHT.',
-  scenery(){ dealt = [0, 0]; swaps = 0; buildBeach(); makeSunset(this, SUN); },
+  learn:'RIDE TO THE FORT. GOLF CARTS, CRABS AND SAND ON THE ROAD. BOOST THROUGH SAND.',
+  scenery(){ dealt = [0, 0]; swaps = 0; buildBeach(); makeSunset(this, SUN); buildAction(); },
+  hazOk, stat: beachStat, probe: beachProbe,
+  throwHook: c => c === 2 && !!zoneAt(G.ps) && actionHook(c),   // D is WAVE only where someone is waving; elsewhere it is the red flag
   // Inside Gulf Islands National Seashore nobody lives along the road (Adam: no appliances out there): past the park
   // sign every pile becomes a seashore one with the same flag, so the mix of calls stays as it was. They are dealt in
   // turn from these lists, not drawn from the rng. Big trunks keep the red flag; a mixed pile becomes a seashore mix.
@@ -37,6 +41,6 @@ export default {
     if (f === 1 && swaps++ % 3 === 2) f = 0;   // town piles are mostly household; out here more of it is plants
     const deal = this.parkPiles[f]; if (f < 0) p.wild = true; else if (deal) p.t = deal[dealt[f]++ % deal.length];
   },
-  pileOk: p => !NOPILE.some(([a, b, sd]) => p.s > a && p.s < b && (!sd || sd === p.side)),
-  tick(dt){ tickSunset(dt); showChunks(G.ps - (G.ps > sAt(8.9) ? 240 : 80), G.ps + 500, G.ps - 30, G.ps + 70); }
+  pileOk: p => !NOPILE.some(([a, b, sd]) => p.s > a && p.s < b && (!sd || sd === p.side)) && redOk(p),
+  tick(dt){ tickSunset(dt); tickBeachAction(dt); showChunks(G.ps - (G.ps > sAt(8.9) ? 240 : 80), G.ps + 500, G.ps - 30, G.ps + 70); }
 };

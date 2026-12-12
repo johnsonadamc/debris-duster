@@ -16,18 +16,22 @@ import { buildPelicans } from './pelicans.js';
 import { buildBlocks } from './blocks.js';
 import { buildBase } from './base.js';
 import { buildLayout } from './layout.js';
+import { resetAction } from './action.js';
+import { buildMarket } from './market.js';
+import { buildParade } from './parade.js';
 
 export let XS = [];
 export function buildPalafox(){
   const rh = W.rh;
   buildKitTextures(); signTextures(); buildingTextures(); const TXD = dtTextures();
-  initRoute(); XS = crossings(); initBuildings({rh, E:edge(rh), dmg:0}); resetCrane();
+  initRoute(); XS = crossings(); initBuildings({rh, E:edge(rh), dmg:0}); resetCrane(); resetAction();
   buildBase(TXD.road);
   buildStreet({XS, pavers:TXD.pavers});
   buildSquare(TXD);
   buildBlocks(sAt(P1), TXD, {coq:TXD.coqMat, grass:flatMap(TX.grass)}, XS);
   buildPelicans();
   buildLayout(XS, TXD);
+  buildMarket(); buildParade();
   makeSky(undefined, { cover:.4 });
   W.sv = {sAt, stopAt};                          // test hook: photo N of the drive is at W.sv.sAt(N)
   flushKit(W.LG); showChunks(-60, 300);

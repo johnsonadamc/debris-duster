@@ -9,9 +9,6 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { W, G } from '../../state.js';
 import { rng, rr } from '../../rng.js';
 import { place } from '../../world/track.js';
-import { tone } from '../../audio.js';
-import { pop } from '../../ui/hud.js';
-import { mult } from '../../game/flow.js';
 import { sAt, stopAt } from './route.js';
 import { RH } from './street.js';
 
@@ -110,25 +107,11 @@ export function buildPelicans(){
     if (Math.abs(x) > RH) continue;               // scenery on the walks and lawns
     // footprint across and along the street, a little forgiving
     const ex = (bb.max.x - bb.min.x) / 2, ez = (bb.max.z - bb.min.z) / 2, c = Math.abs(Math.cos(yaw)), sn = Math.abs(Math.sin(yaw));
-    const h = {t:'pelican', s, x, w:2 * (c * ex + sn * ez) * .85, d:2 * (sn * ex + c * ez) * .85, say:['PELICAN STATUE!', 'IT WAS HERE FIRST.'], design};
+    const h = {t:'pelican', s, x, w:2 * (c * ex + sn * ez) * .85, d:2 * (sn * ex + c * ez) * .85, say:['PELICAN STATUE!', 'IT WAS HERE FIRST.'], design, dodge:'statue'};
     W.haz.push(h); STATUES.push(h);
   }
 }
-// Dodges score: a statue passed with nothing touched builds the combo. Touching one counts against you even
-// while you are still flashing from the last crash.
-export function tickPelicans(){
-  if (G.st !== 'play') return;
-  for (const h of STATUES){
-    if (h.passed) continue;
-    if (Math.abs(h.s - G.ps) < h.d / 2 + .7 && Math.abs(h.x - G.px) < h.w / 2 + .35) h.hit = true;
-    if (G.ps - h.s > h.d / 2 + 1){
-      h.passed = true; if (G.explore) continue;
-      if (h.hit){ G.stats.miss++; continue; }
-      G.combo++; G.best = Math.max(G.best, G.combo); const pts = 50 * mult(); G.score += pts; G.stats.ok++;
-      pop('DODGED +' + pts, '#7dd8ff', G.ps, G.px, 2); tone(780, .06, 'triangle', 0, .04);
-    }
-  }
-}
+// Dodging them is scored with the street's other dodges (action.js: h.dodge = 'statue').
 // [passed clean, all]; pelicanStat(true) = how many are still ahead (not passed yet)
 export const pelicanStat = (ahead = false) => ahead ? STATUES.filter(h => !h.passed).length : [STATUES.filter(h => h.passed && !h.hit).length, STATUES.length];
 export const nearStatue = (s, pad = 6) => STATUES.some(h => Math.abs(h.s - s) < pad);

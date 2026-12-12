@@ -16,6 +16,7 @@ import { free } from './base.js';
 export const asph = () => texMat('asph');
 export const mats = () => ({ walk:flatMap(TX.walk), curbC:flatCol('#b9b6ac'), curbF:flatCol('#a29f96'), grass:flatMap(TX.grass), mulch:flatCol('#6a5038'), sand:flatCol('#cfc3a0') });
 const K = f => s => f(stopAt(s));
+export const PARKED = [], SLOTS = [];            // SLOTS: [s, side, x] of every angled stall, filled or not                         // s of every car laid in a parking band (a moving car must not land on one)
 const num = v => typeof v === 'function' ? v : () => v;
 
 // The cross streets that meet side sd in [k0, k1].
@@ -46,11 +47,11 @@ export function lay(k0, k1, sd, bands, XS, opt = {}){
       else if (bd.t === 'mulch') vstrip(s0, s1, lo, hi, .12, M.mulch, 0, 1, 8, 2);
       else if (bd.t === 'sand') vstrip(s0, s1, lo, hi, .1, M.sand, 0, 1, 8, 2);
       else if (bd.t === 'seawall'){ vwall(s0, s1, xa, -1.6, .2, bd.mat || flatCol('#b4ae9e')); vstrip(s0, s1, lo, hi, .2, bd.mat || flatCol('#c6c0b0'), 0, 1, 4, 2); vwall(s0, s1, xb, -1.6, .2, bd.mat || flatCol('#b4ae9e')); }
-      if (bd.t === 'park') for (let s = s0 + rr(2, 5); s < s1 - 3; s += rr(6.2, 7.5)){ if (rng() < (bd.fill ?? .55)){ fr(s, (xa(s) + xb(s)) / 2, 0, sd > 0 ? 0 : Math.PI); car(0, 0, 0); } }
+      if (bd.t === 'park') for (let s = s0 + rr(2, 5); s < s1 - 3; s += rr(6.2, 7.5)){ if (rng() < (bd.fill ?? .55)){ fr(s, (xa(s) + xb(s)) / 2, 0, sd > 0 ? 0 : Math.PI); car(0, 0, 0); PARKED.push(s); } }
       if (bd.t === 'angle'){
         const ry = sd > 0 ? -.55 : Math.PI + .55, mid = s => (xa(s) + xb(s)) / 2;
         for (let s = s0 + 1.6; s < s1 - 1; s += 2.9){ fr(s, mid(s)); P('box', '#e8e6dc', 0, .013, 0, .1, .012, 5.6, 0, sd > 0 ? -.55 : .55, 0); }
-        for (let s = s0 + 3.05; s < s1 - 2; s += 2.9) if (rng() < (bd.fill ?? .7)){ fr(s, mid(s) + sd * .1); car(0, 0, ry); }
+        for (let s = s0 + 3.05; s < s1 - 2; s += 2.9){ SLOTS.push([s, sd, mid(s) + sd * .1]); if (rng() < (bd.fill ?? .7)){ fr(s, mid(s) + sd * .1); car(0, 0, ry); PARKED.push(s); } }
       }
     }
   });

@@ -170,9 +170,13 @@ export function buildJets(jets){
 }
 // Start the next maneuver in the cycle (or maneuver n). Returns its name for the pickup message.
 export function launchJets(n){
-  if (n == null) n = next; show = SHOWS[((n % SHOWS.length) + SHOWS.length) % SHOWS.length]; next = n + 1;
+  if (n && typeof n === 'object') show = n;   // a street's own program can fly a maneuver of its own (downtown/bayfront.js)
+  else { if (n == null) n = next; show = SHOWS[((n % SHOWS.length) + SHOWS.length) % SHOWS.length]; next = n + 1; }
   G.jetT = 0; at(G.ps); yaw = yawOf(tf); return show.name;
 }
+// For those: the formation helpers and the maneuver table, and W.jetOff (meters to the right of the road, so a show can
+// be flown out over the water instead of over the street).
+export const JET_KIT = { slot, arc, DELTA, SECTION, sm, V, UP, shows:SHOWS };
 // Thin the smoke for one frame (the winner picture looks up the trails from behind, where full smoke hides the jets).
 export function thinSmoke(k){ if (smoke) smoke.material.opacity *= k; }
 export function tickJets(dt){
@@ -180,7 +184,7 @@ export function tickJets(dt){
   const t = G.jetT += dt; if (t > show.dur){ G.jetT = -1; jets.visible = false; return; }
   // the stage rides with the player and turns gently with the street
   at(G.ps); let dy = yawOf(tf) - yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); yaw += dy * (1 - Math.exp(-1.2 * dt));
-  jets.visible = true; jets.position.copy(tp); jets.rotation.y = yaw; jets.updateMatrixWorld(true);
+  jets.visible = true; jets.position.copy(tp); jets.rotation.y = yaw; if (W.jetOff) jets.translateX(W.jetOff); jets.updateMatrixWorld(true);
   _cam.copy(cam.position); jets.worldToLocal(_cam);
   const pos = smoke.geometry.attributes.position, A = pos.array;
   smoke.material.opacity = sm(t / .4) * (1 - sm((t - show.dur + .7) / .7));

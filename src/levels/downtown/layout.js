@@ -25,7 +25,7 @@ import { car } from '../12th-avenue/buildings.js';
 import { liveOak, sabal, crape, magnolia, shrub } from '../12th-avenue/flora.js';
 import { sAt, stopAt } from './route.js';
 import { RH, flatMap, flatCol, vstrip, vwall, acorn, signals } from './street.js';
-import { lay, sideStreet, yellow2, solid, dashed, bikeMarks, acorns, cobras, trees, benches, board, asph } from './streets.js';
+import { PARKED, SLOTS, lay, sideStreet, yellow2, solid, dashed, bikeMarks, acorns, cobras, trees, benches, board, asph } from './streets.js';
 import { front, frontS, shop, tower, civic, condo, warehouse, cottage, opening, awning, stack, walkProps } from './fronts.js';
 import { free, liftAt } from './base.js';
 import { horseGeo } from './blocks.js';
@@ -66,6 +66,7 @@ function backFill(k0, k1, sd, x0, x1, o = {}){
 
 // ================================================================ A: Wright to Garden, the boulevard
 const MED = 37.2;                                  // the median's nose, just south of Wright's crosswalk
+export const MEDTREES = [];                        // [s, x] of the median's trees (the market's tents keep clear of their trunks)
 export const BLVD = {k0:MED, k1:64.6, medX0:RH + .25 + .3 + 1.7, medX1:RH + .25 + .3 + 1.7 + 15.5};   // the median's mulch, from the track
 function stretchA(XS){
   const k0 = MED, k1 = 64.6, br = BRICK();
@@ -82,8 +83,8 @@ function stretchA(XS){
   solid(k0, k1, -RH + .2, XS, '#d8b23a'); dashed(k0, k1, 0, XS); solid(45.4, k1, RH - .1, XS); bikeMarks(45.6, k1, RH + .9, 55);
   solid(k0, k1, -(RH + 19.6), XS, '#d8b23a'); dashed(k0, k1, -(RH + 23.4), XS);
   // the median's trees, lamps and the statue plaza at its nose
-  for (let s = sAt(k0) + 14; s < sAt(k1) - 6; s += rr(11, 15)){ if (XS.some(x => Math.abs(s - x.s) < x.hw + 6)) continue; liveOak(s, -rr(9.5, 12.5), rr(1.1, 1.35), .5, 0); if (rng() < .7) liveOak(s + rr(4, 7), -rr(16, 19.5), rr(1.0, 1.3), .5, 0); }
-  for (let s = sAt(k0) + 9; s < sAt(k1) - 4; s += rr(9, 13)){ if (XS.some(x => Math.abs(s - x.s) < x.hw + 3)) continue; crape(s, -(RH + 2.9)); }
+  for (let s = sAt(k0) + 14; s < sAt(k1) - 6; s += rr(11, 15)){ if (XS.some(x => Math.abs(s - x.s) < x.hw + 6)) continue; const x1 = -rr(9.5, 12.5); liveOak(s, x1, rr(1.1, 1.35), .5, 0); MEDTREES.push([s, x1]); if (rng() < .7){ const s2 = s + rr(4, 7), x2 = -rr(16, 19.5); liveOak(s2, x2, rr(1.0, 1.3), .5, 0); MEDTREES.push([s2, x2]); } }
+  for (let s = sAt(k0) + 9; s < sAt(k1) - 4; s += rr(9, 13)){ if (XS.some(x => Math.abs(s - x.s) < x.hw + 3)) continue; crape(s, -(RH + 2.9)); MEDTREES.push([s, -(RH + 2.9)]); }
   acorns(k0, k1, -(RH + 1.3), XS, 18); acorns(k0, k1, RH + 1.4 + (5.6 * 0), XS, 26);
   statuePlaza();
   // right frontage after the existing corner shop and hall (blocks.js): offices, the church, the courthouse
@@ -131,12 +132,12 @@ function statuePlaza(){
 export const CORE = {k0:64.6, k1:102.3};
 function stretchC(XS){
   const k0 = 63.4, k1 = 102.3, br = BRICK();
-  const R = lay(k0, k1, 1, [{t:'angle', w:5.6, fill:.8}, {t:'curb', w:.3}, {t:'walk', w:4.8, mat:br}], XS);
-  const L = lay(k0, k1, -1, [{t:'lane', w:4.0}, {t:'park', w:2.6, fill:.6}, {t:'curb', w:.3}, {t:'walk', w:4.8, mat:br}], XS);
+  // parade day: the parking is cleared for the crowd (parade.js puts the barricades and the people there)
+  const R = lay(k0, k1, 1, [{t:'angle', w:5.6, fill:0}, {t:'curb', w:.3}, {t:'walk', w:4.8, mat:br}], XS);
+  const L = lay(k0, k1, -1, [{t:'lane', w:4.0}, {t:'park', w:2.6, fill:0}, {t:'curb', w:.3}, {t:'walk', w:4.8, mat:br}], XS);
   yellow2(k0, k1, -RH - .05, XS); solid(k0, k1, RH - .1, XS); dashed(k0, k1, 1.6, XS, '#e8e6dc', 2, 6);
   acorns(k0, k1, RH + 5.6 + 1.0, XS, 20); acorns(k0, k1, -(RH + 6.6 + 1.0), XS, 20);
   trees(k0, 89, RH + 5.6 + 2.6, XS, 'crape', 16, {grate:true}); trees(k0, 89, -(RH + 6.6 + 2.6), XS, 'crape', 16, {grate:true});
-  benches(66, 100, RH + 5.6 + 1.4, 1, 46); benches(66, 89, -(RH + 6.9 + 1.4), -1, 52);
   const XR = R(80), XL = L(80);
   // Garden St corners: the ten-story brown office block (right) and the cream four-story with arched windows (left)
   front(66.6, 1, XR); tower(20, 22, 10, {mat:'brk#6a4632', name:'BLOUNT & SONS', arch:true});
@@ -370,7 +371,7 @@ function stretchI(XS){
 // ================================================================ all of it
 export function buildLayout(XSall, TXD){
   const XS = XSall.filter(x => x.k > 37);
-  nameI = 0; PAV = TXD.pavers;
+  nameI = 0; PAV = TXD.pavers; MEDTREES.length = 0; PARKED.length = 0; SLOTS.length = 0;
   const A = stretchA(XS), C = stretchC(XS), D = stretchD(XS), E = stretchE(XS), F = stretchF(XS), G = stretchG(XS), H = stretchH(XS), I = stretchI(XS);
   // side streets and their signals, with the curb lines of the stretch they meet
   const edgeOf = k => k < 64 ? A : k < 102.3 ? C : k < 137 ? D : k < 147.2 ? E : k < 182 ? F : k < 196.6 ? G : k < 297 ? H : I;

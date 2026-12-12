@@ -16,7 +16,7 @@ page.on('pageerror', e => console.log('PAGE ERROR', e.message));
 await page.route(/fonts\.(googleapis|gstatic)/, r => r.fulfill({ body: '', contentType: 'text/css' }));
 await page.goto('file://' + resolve('dist/index.html') + '?unlock=all');
 await page.waitForFunction(() => window.__dd && window.__dd.st === 'title');
-await page.evaluate(() => { const d = window.__dd, i = d.ALL.findIndex(l => l.name === 'PALAFOX STREET'); d.G.explore = true; d.startLevel(i); });
+await page.evaluate(() => { const d = window.__dd, i = d.ALL.findIndex(l => l.name === 'DOWNTOWN'); d.G.explore = true; d.startLevel(i); });
 await page.waitForFunction(() => window.__dd.G.stTime > .5, null, { timeout: 120000 }); await page.keyboard.press('Enter');
 await page.waitForFunction(() => window.__dd.st === 'play');
 await page.addStyleTag({ content: '#ui,#pad,.hint,#touch,#hud{display:none!important}' }).catch(() => {});

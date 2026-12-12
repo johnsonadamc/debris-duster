@@ -1,12 +1,15 @@
 // The T onto Bayfront Pkwy. Adam, after his second ride: no gradual right bend before the corner, "continue going straight
 // and then just hit a T intersection, a T-shaped intersection. At that T intersection, you see the road continue to the
-// left, but you turn to the right. At that point, you are on Bayfront Parkway and that segment begins."
-// E Main St runs straight into the T (route.js): the ride turns right through a quarter circle of TJ.r m onto the cross
-// street, which is the parkway from there; to the left the cross street runs on as E Main St for MAIN.L m with its lanes,
-// parking, curbs, walks, frame houses, oaks and poles. Across the top of the T: the far curb, a walk, a lawn and an old
-// house looking down Main St, and a yellow double arrow sign. Signals over the junction, a T sign and a guide sign before
-// it, turn arrows in the lane and the blades on the corner name the turn.
-// Everything here is laid in the T's own frame: a along Main St from where the turn starts (stop 196), b to the right of
+// left, but you turn to the right. At that point, you are on Bayfront Parkway and that segment begins." After his third:
+// no curve off the pier either, the ship on the right, "a brief straightaway... into the intersection where you turn
+// right onto Bayfront Parkway immediately".
+// S Jefferson St runs straight into the T at Main St (route.js): the ride turns right through a quarter circle of TJ.r m
+// onto Main St, which is the parkway from there; to the left Main St runs on west one block to Palafox, with its lanes,
+// parking, curbs, walks, oaks and poles, and meets Palafox's own end of W Main St (laid by streets.js sideStreet(), MAINX.Ls
+// m out from Palafox's curb line): the leg's far end is cut to that street's end. Across the top of the T: the far curb,
+// a walk, a lawn and an old house looking down Jefferson, and a yellow double arrow sign. Signals over the junction, a T
+// sign and a guide sign before it, turn arrows in the lane and the blades on the corner name the turn.
+// Everything here is laid in the T's own frame: a along Jefferson from where the turn starts (stop 196), b to the right of
 // it. The ride runs along b = 0, turns round (0, TJ.r) and runs down the cross street along a = TJ.r. The junction and the
 // leg to the left are ONE sheet of asphalt laid just under the lanes, and the corner lots are lawn sheets laid just under
 // the grass strips (no two surfaces share a plane, so nothing can flicker).
@@ -21,13 +24,15 @@ import { RH, blade, acorn, flatMap } from './street.js';
 import { asph, board, mats } from './streets.js';
 import { cottage, opening, stack } from './fronts.js';
 
-const WR = RH + 1.4, WL = RH + 3.8;                 // Main St's pavement right of the ride (the bike lane) and left (the westbound lane)
+const WR = RH + 1.4, WL = RH + 3.6, WK = 2.4;       // Jefferson's pavement right of the ride (the bike lane) and left (the southbound lane), its left walk
 const aN = TJ.r - WR, aF = TJ.r + WL;               // the cross street's near and far curb lines (a)
 const rL = aN;                                       // the left corner's curb radius: its return starts right where Main St's left curb ends
 const LC = [0, -(WL + rL)];                          // ... round this point
 // sA0, sA1: the track at the start and the end of the turn; kA: the stop where the parkway's own left side starts (layout.js);
-// bE: the far end of the leg to the left (b).
-export const MAIN = {L:92, ok:false, sA0:0, sA1:0, kA:CORNER + 1, bE:0};
+// seam: the far end of the leg to the left, its two corners [a, b] (the near side's first), where Palafox's W Main St takes
+// over; bE: its b.
+export const MAIN = {ok:false, sA0:0, sA1:0, kA:CORNER + 1, bE:0, seam:null};
+export const MAINX = {k:102.3, Ls:10};               // Palafox's crossing at W Main St, and how far out from its curb line its own street runs
 const O = new THREE.Vector3(), F = new THREE.Vector3(), R = new THREE.Vector3(), _q = new THREE.Vector3();
 let Y = 0;
 const sm = (a, b, k) => { const t = Math.min(1, Math.max(0, (k - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -45,12 +50,15 @@ const tab = p => [(p.x - O.x) * F.x + (p.z - O.z) * F.z, (p.x - O.x) * R.x + (p.
 // The track spot nearest a world point, searched from s0 to s1.
 function sOf(p, s0, s1){ let best = 1e9, bs = s0; for (let s = s0; s <= s1; s += .05){ worldAt(s, 0, 0, _q); const d = (_q.x - p.x) ** 2 + (_q.z - p.z) ** 2; if (d < best){ best = d; bs = s; } } return bs; }
 
-// Where the T is (before any stretch is laid: Main St's sides stop where the turn starts).
-export function prepCorner(){
+// Where the T is (before any stretch is laid: Jefferson's sides stop where the turn starts). xm: Palafox's crossing at W
+// Main St (MAINX.k), eM: its curb line on the left (layout.js), so the leg to the left ends where that street's end is.
+export function prepCorner(xm, eM){
   const g = gp(CORNER), h = TJ.h0; F.set(Math.sin(h), 0, -Math.cos(h)); R.set(-F.z, 0, F.x);
   O.set(g[0], 0, g[1]); const s0 = sAt(CORNER); MAIN.sA0 = sOf(O, s0 - 3, s0 + 3); O.y = worldAt(MAIN.sA0, 0, 0, _q).y; Y = O.y - .05;
   const s1 = sAt(CORNER + 1); MAIN.sA1 = sOf(tw(TJ.r, TJ.r, _q.clone()), s1 - 3, s1 + 3);
-  MAIN.kA = stopAt(MAIN.sA1 + 2); MAIN.bE = LC[1] - MAIN.L; MAIN.ok = true;
+  const xo = -(eM + MAINX.Ls), q = [xm.s + xm.hw, xm.s - xm.hw].map(s => tab(worldAt(s, xo, 0, new THREE.Vector3())));
+  MAIN.seam = q[0][0] < q[1][0] ? q : [q[1], q[0]]; MAIN.bE = (q[0][1] + q[1][1]) / 2;
+  MAIN.kA = stopAt(MAIN.sA1 + 2); MAIN.ok = true;
 }
 // Is track spot (s, x) clear of what this file builds (the leg to the left and its lots, the lots across the top of the T),
 // by pad m? For the other stretches' builders.
@@ -64,18 +72,22 @@ export function offMain(s, x, pad = 2){
 export function buildCorner(){
   const bE = MAIN.bE, bJ = TJ.r + 2, C = [0, TJ.r], ri = 9;   // bJ: where the parkway's own lanes take over; ri: the sheet's inside edge round the turn (under the ride's lanes)
   const arc = (c, r, f0, f1, n) => { const out = []; for (let i = 0; i <= n; i++){ const f = f0 + (f1 - f0) * i / n; out.push([c[0] + r * Math.sin(f), c[1] + r * Math.cos(f)]); } return out; };
+  // the leg to the left runs from its corner (b = LC[1]) to the seam, where its curb lines move over a little to meet
+  // Palafox's W Main St (its street is not quite as wide, and Palafox runs a few degrees off Jefferson's line)
+  const [sN, sF] = MAIN.seam, at = (a0, a1, b) => a0 + (a1 - a0) * Math.min(1, Math.max(0, (b - LC[1]) / (bE - LC[1]))), aNb = b => at(aN, sN[0], b), aFb = b => at(aF, sF[0], b);
+  const ok = (b, w) => b - w / 2 > bE + 9;                    // a lot along the leg, clear of Palafox's frontage past the seam
 
-  // ---- the pavement: from Main St's left curb round the left corner, out along the leg to the left, across its end, back
-  // along the far curb to the parkway, and round the inside of the turn (under the ride's lanes) back to Main St
-  const pav = [[0, -WL], ...arc(LC, rL, 0, Math.PI / 2, 10).slice(1), [aN, bE], [aF, bE], [aF, bJ], [ri, bJ], ...arc(C, ri, Math.PI / 2, Math.PI, 10).map(([a, b]) => [a, b])];
+  // ---- the pavement: from Jefferson's left curb round the left corner, out along the leg to the left, across its end, back
+  // along the far curb to the parkway, and round the inside of the turn (under the ride's lanes) back to Jefferson
+  const pav = [[0, -WL], ...arc(LC, rL, 0, Math.PI / 2, 10).slice(1), sN, sF, [aF, LC[1]], [aF, bJ], [ri, bJ], ...arc(C, ri, Math.PI / 2, Math.PI, 10).map(([a, b]) => [a, b])];
   // arc(C, ri, PI/2..PI): a = ri sin f, b = TJ.r + ri cos f, from (ri, TJ.r) round to (0, TJ.r - ri)
   sheet(pav.map(([a, b]) => tw(a, b)), Y, asph());
 
   // ---- the corner lots' lawns, just under the grass strips
   const lawn = flatMap(TX.grass), LY = Y + .12;
   sheet([...arc(C, TJ.r - WR - .3 - 2.4, Math.PI, Math.PI / 2, 8), [TJ.r - WR - .3 - 2.4, 30], [-32, 30], [-32, WR + .3 + 2.4]].map(([a, b]) => tw(a, b)), LY, lawn);   // inside the turn
-  sheet([...arc(LC, rL - .3 - 2.6, 0, Math.PI / 2, 8), [aN - .3 - 2.6, bE - 6], [-30, bE - 6], [-30, -(WL + .3 + 2.6)]].map(([a, b]) => tw(a, b)), LY, lawn);     // the left corner
-  sheet([[aF + .3, bE - 6], [aF + .3, bJ], [aF + 32, bJ], [aF + 32, bE - 6]].map(([a, b]) => tw(a, b)), LY, lawn);                                                 // across the top
+  sheet([...arc(LC, rL - .3 - WK, 0, Math.PI / 2, 8), [sN[0] - .3 - WK, bE], [-30, bE], [-30, -(WL + .3 + WK)]].map(([a, b]) => tw(a, b)), LY, lawn);           // the left corner
+  sheet([[sF[0] + .3, bE], [aF + .3, LC[1]], [aF + .3, bJ], [aF + 32, bJ], [aF + 32, bE]].map(([a, b]) => tw(a, b)), LY, lawn);                                   // across the top
 
   // ---- curbs and walks: round the left corner, along both sides of the leg to the left, across the top of the T
   // along a curb line (pts in the T's frame, the street on the right of travel, the lot on the left): the curb, then a grass
@@ -87,9 +99,9 @@ export function buildCorner(){
     }
     band(pts, .3, .3 + grass, Y + .15, M.grass); band(pts, .3 + grass, .3 + grass + walk, Y + .19, M.walk);
   };
-  curbLine(arc(LC, rL, 0, Math.PI / 2, 10), 2.6);                                         // the left corner, Main St's walk round onto the leg's
-  curbLine([[aN, LC[1]], [aN, bE]], 2.6);                                                 // the leg's near side
-  curbLine([[aF, bE], [aF, bJ]], 1.8, 2.2);                                               // the far curb, the grass strip and the walk, out to the parkway's
+  curbLine(arc(LC, rL, 0, Math.PI / 2, 10), WK);                                          // the left corner, Jefferson's walk round onto the leg's
+  curbLine([[aN, LC[1]], sN], WK);                                                        // the leg's near side
+  curbLine([sF, [aF, LC[1]], [aF, bJ]], 1.8, 2.2);                                        // the far curb, the grass strip and the walk, out to the parkway's
 
   // ---- paint: the stop bar and a ladder crosswalk across Main St, one across the leg to the left and one across the parkway
   tfr(-4.8, (WR - RH) / 2); P('box', '#e8e6dc', 0, .063, 0, WR + RH, .012, .45);
@@ -97,10 +109,10 @@ export function buildCorner(){
   tfr(0, LC[1] - 1.7); for (let a = aN + .5; a < aF - .3; a += 1.1) P('box', '#e8e6dc', 0, .063, -a, 2.6, .012, .55);
   for (let x = -WL + .5; x < WR - .3; x += 1.1){ fr(MAIN.sA1 + 2.5, x); P('box', '#e8e6dc', 0, .013, 0, .55, .012, 2.6); }
   // the leg to the left: a double yellow down its middle, the parking lane lines, cars parked along both curbs
-  const am = (aN + aF) / 2, b0 = LC[1] - 3.6;
-  const bm = (b0 + bE + 1) / 2, bl = b0 - bE - 1;
-  tfr(am, bm); for (const d of [-.1, .1]) P('box', '#d8b23a', 0, .063, -d, bl, .012, .1); for (const a of [aN + 2.4, aF - 2.4]){ tfr(a, bm); P('box', '#e8e6dc', 0, .063, 0, bl, .012, .12); }
-  for (let b = b0 - rr(3, 8); b > bE + 6; b -= rr(6.2, 8.5)){ if (rng() < .5){ tfr(aN + 1.2, b, 0, -Math.PI / 2); car(0, 0, 0); } if (rng() < .5){ tfr(aF - 1.2, b - 3, 0, Math.PI / 2); car(0, 0, 0); } }
+  const b0 = LC[1] - 3.6, b1 = bE + .6, line = (fa, off, w, col) => { const a0 = fa(b0), a1 = fa(b1), l = Math.hypot(a1 - a0, b1 - b0), ry = Math.atan2(b1 - b0, a1 - a0); tfr((a0 + a1) / 2, (b0 + b1) / 2, 0, -ry); P('box', col, off, .063, 0, w, .012, l); };
+  const amb = b => (aNb(b) + aFb(b)) / 2;
+  for (const d of [-.1, .1]) line(amb, d, .1, '#d8b23a'); line(b => aNb(b) + 2.4, 0, .12, '#e8e6dc'); line(b => aFb(b) - 2.4, 0, .12, '#e8e6dc');
+  for (let b = b0 - rr(3, 8); b > bE + 6; b -= rr(6.2, 8.5)){ if (rng() < .5){ tfr(aNb(b) + 1.2, b, 0, -Math.PI / 2); car(0, 0, 0); } if (rng() < .5){ tfr(aFb(b - 3) - 1.2, b - 3, 0, Math.PI / 2); car(0, 0, 0); } }
   // turn arrows in Main St's lanes: left in the left half, right in the right half
   for (const a of [-11.5, -23.5]){ tfr(a, RH / 2 + .2); turnArrow(1); tfr(a, -RH / 2 - .2); turnArrow(-1); }
 
@@ -117,29 +129,28 @@ export function buildCorner(){
   P('box', board('gsBay', 'BAYFRONT PKWY  >', '#1e6a3a', '#ffffff', 'bold 26px Arial, sans-serif', 256, 48), 0, 3.75, .1, 2.6, .62, .05);
   P('box', board('gsMain2', '<  E MAIN ST', '#1e6a3a', '#ffffff', 'bold 26px Arial, sans-serif', 256, 48), 0, 3.08, .1, 2.6, .62, .05);
   tfr(aF + .3 + 1.1, -.6); for (const x of [-.75, .75]) P('box', '#8a8e96', x, .8, 0, .07, 1.6, .07); P('box', dblArrow(), 0, 1.95, .04, 2.0, .62, .03);
-  tfr(-1.4, WR + .3 + 2.0); P('cyl', '#9ea2a6', 0, 1.6, 0, .04, 3.2, .04); P('box', blade('BAYFRONT PKWY'), 0, 3.05, 0, 1.9, .26, .03); P('box', blade('E MAIN ST'), 0, 3.32, 0, .03, .26, 1.7);
+  tfr(-1.4, WR + .3 + 2.0); P('cyl', '#9ea2a6', 0, 1.6, 0, .04, 3.2, .04); P('box', blade('BAYFRONT PKWY'), 0, 3.05, 0, 1.9, .26, .03); P('box', blade('S JEFFERSON ST'), 0, 3.32, 0, .03, .26, 1.9);
   tfr(1.2, -(WL + .3 + 1.6)); acorn(0, 0, 4.2);
-  tfr(aN - .3 - 1.4, LC[1] - 4); P('cyl', '#9ea2a6', 0, 1.6, 0, .04, 3.2, .04); P('box', blade('E MAIN ST'), 0, 3.05, 0, .03, .26, 1.7);
+  tfr(aN - .3 - 1.4, LC[1] - 4); P('cyl', '#9ea2a6', 0, 1.6, 0, .04, 3.2, .04); P('box', blade('S JEFFERSON ST'), 0, 3.05, 0, .03, .26, 1.9); P('box', blade('E MAIN ST'), 0, 3.32, 0, 1.7, .26, .03);
 
   // ---- inside the turn: the lawn with a round marker on two posts and dark junipers (photo 195)
   tfr(-3.4, WR + .3 + 2.4 + 2.2, 0, -.6); for (const z of [-.5, .5]) P('cyl', '#3a3632', 0, 1, z, .06, 2, .06);
   P('cyl', '#3a3226', 0, 2.3, 0, .9, .08, .9, 0, 0, Math.PI / 2); P('cyl', '#c8b070', -.05, 2.3, 0, .62, .09, .62, 0, 0, Math.PI / 2);
   for (const [a, b] of [[-6.5, 11.2], [-4.6, 13.4], [-1.8, 12.2]]){ tfr(a, b); P('cone', pickA(['#24381e', '#2a3e22', '#1e3018']), 0, 2.4, 0, 1.1, 4.8, 1.1); P('blob', '#2a3e22', 0, .8, 0, 1.2, .9, 1.2); }
 
-  // ---- across the top of the T: an old two-story frame house looking straight down Main St on its lawn, a picket fence,
-  // oaks either side, then houses facing the leg to the left
+  // ---- across the top of the T: an old two-story frame house looking straight down Jefferson on its lawn, a picket fence,
+  // oaks either side, then houses facing the leg to the left (as far as there is room before Palafox's lots)
   const ah = aF + .3 + 2.2 + 1.8 + 6.5;
   tfr(ah, 1, 0, Math.PI / 2); oldHouse();
   for (let b = -7.5; b < 9.6; b += 1.6) if (Math.abs(b - 1) > 1.4){ tfr(aF + .3 + 2.2 + 1.8 + 1.2, b + .8, 0, Math.PI / 2); P('box', 'picket', 0, .55, 0, .04, .9, 1.6); }
   for (const [a, b, sc] of [[ah + 3, -12.5, 1.35], [ah + 1, 14.5, 1.25], [ah + 20, -4, 1.5]]) oakAt(tw(a, b), sc);
-  for (const [b, w] of [[-27, 10], [-45, 9], [-63, 11], [-81, 9.5]]){ tfr(aF + .3 + 2.2 + 1.8 + 3.5, b, 0, Math.PI / 2); cottage(w, rr(9, 12), {y0:.75, h:rng() < .3 ? 6.4 : 3.4, roof:rng() < .5 ? 'hip' : 'gable'}); }
-  // the near side of the leg to the left: houses facing it, their backs to Main St's lots
-  for (const [b, w] of [[-30, 9], [-49, 10], [-68, 8.5]]){ tfr(aN - .3 - 2.6 - 3.2, b, 0, -Math.PI / 2); cottage(w, rr(9, 11), {y0:.75, h:rng() < .3 ? 6.4 : 3.4, roof:rng() < .5 ? 'hip' : 'gable'}); }
-  // oaks along the leg, wood poles with the wires down its far side, and trees across its far end
-  for (const [a, b] of [[aN - 9, -21], [aN - 14, -40], [aN - 8, -58], [aN - 15, -77], [aF + 13, -36], [aF + 9, -54], [aF + 14, -72], [aF + 8, -90]]) oakAt(tw(a, b), rr(1, 1.3));
+  for (const [b, w] of [[-27, 10], [-45, 9], [-63, 11], [-81, 9.5]]){ if (!ok(b, w)) continue; tfr(aFb(b) + .3 + 2.2 + 1.8 + 3.5, b, 0, Math.PI / 2); cottage(w, rr(9, 12), {y0:.75, h:rng() < .3 ? 6.4 : 3.4, roof:rng() < .5 ? 'hip' : 'gable'}); }
+  // the near side of the leg to the left: houses facing it, their backs to Jefferson's lots
+  for (const [b, w] of [[-30, 9], [-49, 10], [-68, 8.5]]){ if (!ok(b, w)) continue; tfr(aNb(b) - .3 - WK - 3.2, b, 0, -Math.PI / 2); cottage(w, rr(9, 11), {y0:.75, h:rng() < .3 ? 6.4 : 3.4, roof:rng() < .5 ? 'hip' : 'gable'}); }
+  // oaks along the leg and wood poles with the wires down its far side (the leg runs on into Palafox's W Main St)
+  for (const [a, b] of [[aN - 9, -21], [aN - 14, -40], [aN - 8, -58], [aN - 15, -77], [aF + 13, -36], [aF + 9, -54], [aF + 14, -72], [aF + 8, -90]]) if (ok(b, 6)) oakAt(tw(a, b), rr(1, 1.3));
   let prev = null;
-  for (let b = LC[1] - 6; b > bE + 2; b -= 28){ tfr(aF + .3 + .7, b); P('cyl', '#6a5848', 0, 4.6, 0, .13, 9.2, .13); P('box', '#5a4a3a', 0, 8.6, 0, .12, .12, 2.2); for (const z of [-.9, .9]) P('cyl', '#3a3a3a', 0, 8.75, z, .05, .16, .05); const top = tw(aF + 1, b); top.y = Y + 8.8; if (prev) wire(prev, top); prev = top; }
-  for (let i = 0; i < 8; i++) oakAt(tw(rr(aN - 8, aF + 8), bE - rr(4, 18)), rr(1.1, 1.5));
+  for (let b = LC[1] - 6; b > bE + 4; b -= 28){ tfr(aFb(b) + .3 + .7, b); P('cyl', '#6a5848', 0, 4.6, 0, .13, 9.2, .13); P('box', '#5a4a3a', 0, 8.6, 0, .12, .12, 2.2); for (const z of [-.9, .9]) P('cyl', '#3a3a3a', 0, 8.75, z, .05, .16, .05); const top = tw(aFb(b) + 1, b); top.y = Y + 8.8; if (prev) wire(prev, top); prev = top; }
 }
 
 // The old house across the top of the T: two stories of white siding under a hip roof, a full-width porch on turned posts,

@@ -50,8 +50,8 @@ if (rules.length){ failed = true; console.log('FAIL flag rules:\n  ' + rules.joi
 const levels = await page.evaluate(() => window.__dd.W.level && document.querySelectorAll('#ov [data-lv]').length);
 for (let i = 0; i < levels; i++){
   await page.evaluate(i => window.__dd.startLevel(i), i);
-  // advance() ignores input for the first 0.4 s of game time on each screen; slow CI frames stretch that.
-  await page.waitForFunction(() => window.__dd.st === 'intro' && window.__dd.G.stTime > .5, null, { timeout: 20000 });
+  // advance() ignores input for the first 0.4 s of game time on each screen; slow CI frames stretch that (downtown most).
+  await page.waitForFunction(() => window.__dd.st === 'intro' && window.__dd.G.stTime > .5, null, { timeout: 60000 });
   await page.keyboard.press('Enter');
   await page.waitForFunction(() => window.__dd.st === 'play', null, { timeout: 5000 }).catch(() => {});
   const st = await page.evaluate(() => window.__dd.st);
@@ -72,8 +72,44 @@ for (let i = 0; i < levels; i++){
   if (!ok) failed = true;
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${after.name}: state ${st} -> ${after.st}, moved ${(after.ps - before).toFixed(1)} m, ${after.piles} piles, ${food.n} pickups (${food.got} of ${food.want} placed by a landmark)`);
 }
-// Bonus and preview streets (Jackson St; downtown while it is being built): not in the picker on the public page, ride,
-// clear back to the title, open nothing.
+// Downtown (street 3, Adam's action street): the third button takes each stretch's job and a press there scores, the
+// parade's floats come down the middle with nobody running into the street, its trash is flagged orange, and clearing
+// the street goes on to the next one. (scripts/downtownplay.mjs plays every action; this is the quick version.)
+{
+  const di = await page.evaluate(() => window.__dd.LEVELS.findIndex(l => l.probe)), un0 = await page.evaluate(() => [window.__dd.G.unlocked, localStorage.getItem('dd3_unlock')]);
+  await page.evaluate(i => { const d = window.__dd; d.G.explore = false; d.G.run = {from:i, streets:[]}; d.startLevel(i); }, di);
+  await page.waitForFunction(() => window.__dd.st === 'intro' && window.__dd.G.stTime > .5, null, { timeout: 60000 });
+  const card = await page.evaluate(() => document.querySelector('#ov').textContent);
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => window.__dd.st === 'play', null, { timeout: 5000 }).catch(() => {});
+  const par = await page.evaluate(() => { const d = window.__dd, P = d.W.level.probe().parade, S = d.W.sv.sAt, a = S(65.6), b = S(101.8), in_ = d.piles.filter(p => p.s > a && p.s < b);
+    return { floats: P.floats, mid: P.fx.every(x => x === 0), wide: P.fw.every(w => w / 2 + .35 > d.W.rh / 2), kids: d.W.haz.filter(h => h.t === 'kid').length, trash: in_.length, orange: in_.every(p => d.PILES[p.t].f === 1 && /cups|beadtangle|floatbits/.test(p.t)) }; });
+  const pok = di === 2 && /STREET 3 OF/.test(card) && par.floats === 4 && par.mid && par.wide && !par.kids && par.trash >= 4 && par.orange;
+  if (!pok) failed = true;
+  console.log(`${pok ? 'ok  ' : 'FAIL'} downtown: street ${di + 1}, parade ${par.floats} floats ${par.mid ? 'down the middle' : 'OFF THE MIDDLE'}, ${par.kids} kids in the road, ${par.trash} trash piles ${par.orange ? 'all orange' : 'NOT ALL ORANGE'}`);
+  // the third button: BEADS in the parade, TAG at the bridge, hidden past them; a press there scores
+  const dt = await page.evaluate(async () => { const d = window.__dd, L = d.W.level, raf = () => new Promise(f => requestAnimationFrame(f)); if (!L.probe) return null;
+    const P = L.probe, btn = () => { const b = document.querySelectorAll('.fb')[2]; return b && !b.classList.contains('hide') ? b.textContent : ''; }, out = { labels: [] };
+    const go = s => { d.piles.forEach(p => { if (p.s < s + 26) p.done = true; }); d.ps = s; };
+    d.G.inv = 1e6; d.G.cd = 0; const sc = d.G.score; d.W.LG.visible = false;   // logic only: software WebGL on CI draws the parade at a frame or two a second
+    const z = P().zones.find(q => q.label === 'BEADS'); go(z.s0 + 40); d.G.px = 0; for (let n = 0; n < 3; n++) await raf(); out.labels.push(btn());
+    d.G.cd = 0; d.flagPress(2); for (let n = 0; n < 240 && !P().tally.beads; n++) await raf(); out.beads = P().tally.beads;
+    const sp = P().tags[0]; go(sp.s - 26); for (let n = 0; n < 3; n++) await raf(); out.labels.push(btn()); go(sp.s - 24); d.G.cd = 0; d.flagPress(2); for (let n = 0; n < 200 && !P().tally.tag; n++) await raf(); out.tag = P().tally.tag;
+    go(300); for (let n = 0; n < 3; n++) await raf(); out.labels.push(btn()); out.pts = d.G.score - sc; d.W.LG.visible = true; return out; });
+  if (dt){ const ok = /BEADS/.test(dt.labels[0]) && /TAG/.test(dt.labels[1]) && !dt.labels[2] && dt.beads > 0 && dt.tag > 0 && dt.pts > 0; if (!ok) failed = true; console.log(`${ok ? 'ok  ' : 'FAIL'} downtown actions: button ${dt.labels.map(t => t.replace(/\s+/g, ' ').trim() || '(hidden)').join(' / ')}, beads caught ${dt.beads}, tags ${dt.tag}, +${dt.pts}`); }
+  // the end: it stops at the Cervantes light, the cleared card, then the beach's intro (the next street)
+  await page.evaluate(() => { const d = window.__dd; d.W.LG.visible = false; d.G.inv = 99; d.piles.forEach(p => { p.done = true; }); d.G.stats.ok = 9; d.ps = d.W.T.len - 11; });
+  await page.waitForFunction(() => window.__dd.st === 'clear' && window.__dd.G.stTime > 1, null, { timeout: 60000 }).catch(() => {});
+  const cl = await page.evaluate(() => window.__dd.st);
+  await page.evaluate(() => { window.__dd.advance(); window.__dd.W.LG.visible = true; });
+  await page.waitForFunction(() => window.__dd.st === 'intro', null, { timeout: 60000 }).catch(() => {});
+  const nx = await page.evaluate(() => ({ st: window.__dd.st, li: window.__dd.W.li, name: window.__dd.W.level.name, un: window.__dd.G.unlocked }));
+  const ok = cl === 'clear' && nx.st === 'intro' && nx.li === di + 1 && nx.un >= di + 2;
+  if (!ok) failed = true;
+  console.log(`${ok ? 'ok  ' : 'FAIL'} downtown flow: cleared ${cl}, then ${nx.st} on ${nx.name}, ${nx.un} streets open`);
+  await page.evaluate(([u, ls]) => { window.__dd.G.unlocked = u; if (ls == null) localStorage.removeItem('dd3_unlock'); else localStorage.setItem('dd3_unlock', ls); }, un0);   // as it was, for the checks below
+}
+// Bonus and preview streets (Jackson St): not in the picker on the public page, ride, clear back to the title, open nothing.
 {
   let listed = -1; const n = await page.evaluate(() => window.__dd.LEVELS.length);
   for (let i = n; i < await page.evaluate(() => window.__dd.ALL.length); i++){
@@ -114,17 +150,6 @@ for (let i = 0; i < levels; i++){
       d.G.inv = 99; d.piles.forEach(p => { if (p.s < f.s0) p.done = true; }); d.ps = f.s0 + .5 * (f.s1 - f.s0); for (let n = 0; n < 3; n++) await raf();
       return { mid: d.W.gone, haz: d.W.haz.filter(h => h.s > f.s0).length, open: d.piles.filter(p => p.s > f.s0 && !p.done).length, short: Math.round(d.W.T.len - f.s1) }; });
     if (fd){ const ok = fd.mid > .2 && fd.mid < .7 && !fd.haz && !fd.open && fd.short > 30; if (!ok) failed = true; console.log(`${ok ? 'ok  ' : 'FAIL'} bonus fade-out: ${Math.round(fd.mid * 100)}% of the picture gone halfway through, ${fd.haz} hazards and ${fd.open} piles to flag in that stretch, over ${fd.short} m before the built end`); }
-    // downtown: the third button takes each stretch's job, and a press there scores
-    // (scripts/downtownplay.mjs plays every action; this is the quick version)
-    const dt = await page.evaluate(async () => { const d = window.__dd, L = d.W.level, raf = () => new Promise(f => requestAnimationFrame(f)); if (!L.probe) return null;
-      const P = L.probe, btn = () => { const b = document.querySelectorAll('.fb')[2]; return b && !b.classList.contains('hide') ? b.textContent : ''; }, out = { labels: [] };
-      const go = s => { d.piles.forEach(p => { if (p.s < s + 26) p.done = true; }); d.ps = s; };
-      d.G.inv = 1e6; d.G.cd = 0; const sc = d.G.score; d.W.LG.visible = false;   // logic only: software WebGL on CI draws the parade at a frame or two a second
-      const z = P().zones.find(q => q.label === 'BEADS'); go(z.s0 + 40); d.G.px = 0; for (let n = 0; n < 3; n++) await raf(); out.labels.push(btn());
-      d.G.cd = 0; d.flagPress(2); for (let n = 0; n < 240 && !P().tally.beads; n++) await raf(); out.beads = P().tally.beads;
-      const sp = P().tags[0]; go(sp.s - 26); for (let n = 0; n < 3; n++) await raf(); out.labels.push(btn()); go(sp.s - 24); d.G.cd = 0; d.flagPress(2); for (let n = 0; n < 200 && !P().tally.tag; n++) await raf(); out.tag = P().tally.tag;
-      go(300); for (let n = 0; n < 3; n++) await raf(); out.labels.push(btn()); out.pts = d.G.score - sc; d.W.LG.visible = true; return out; });
-    if (dt){ const ok = /BEADS/.test(dt.labels[0]) && /TAG/.test(dt.labels[1]) && !dt.labels[2] && dt.beads > 0 && dt.tag > 0 && dt.pts > 0; if (!ok) failed = true; console.log(`${ok ? 'ok  ' : 'FAIL'} bonus actions: button ${dt.labels.map(t => t.replace(/\s+/g, ' ').trim() || '(hidden)').join(' / ')}, beads caught ${dt.beads}, tags ${dt.tag}, +${dt.pts}`); }
     // the flow is what is tested from here, so the scenery is hidden: software WebGL on CI draws the oak tunnel at the end at under a frame a second
     await page.evaluate(() => { const d = window.__dd; d.W.LG.visible = false; d.G.inv = 99; d.piles.forEach(p => { p.done = true; }); d.G.stats.ok = 9; d.ps = d.W.T.len - 11; });
     await page.waitForFunction(() => window.__dd.st === 'clear' && window.__dd.G.stTime > 1, null, { timeout: 60000 }).catch(() => {});
@@ -156,7 +181,8 @@ for (let i = 0; i < levels; i++){
   const tm = await page.evaluate(() => { const r = window.__dd.G.report; return { time:r.time, par:r.par, tbonus:r.tbonus, card:/TIME BONUS/.test(document.querySelector('#ov').textContent), clock:document.querySelector('#clock').textContent }; });
   const timeOk = tm.time > 0 && tm.par > 60 && tm.tbonus === Math.max(0, Math.round(tm.par - tm.time)) * 20 && tm.tbonus > 0 && tm.card && /^\d+:\d\d$/.test(tm.clock) && /in \d+:\d\d/.test(sh.text);
   if (!timeOk){ failed = true; console.log('FAIL time: ' + JSON.stringify(tm)); } else console.log(`ok   time: ${tm.time.toFixed(1)} s against par ${tm.par} s, bonus +${tm.tbonus}, clock ${tm.clock}`);
-  const ok = sh.buttons === 2 && un[0] === 4 && un[1] === 4 && /Pensacola Pickup/.test(sh.text) && /\d points/.test(sh.text) && /debris pile/.test(sh.text) && !/tires/i.test(sh.text) && sh.card.length > 20000 && /COPIED|SELECT AND COPY/.test(said) && still === 'clear';
+  const nL = await page.evaluate(() => window.__dd.LEVELS.length);
+  const ok = sh.buttons === 2 && un[0] === nL + 1 && un[1] === nL + 1 && /Pensacola Pickup/.test(sh.text) && /\d points/.test(sh.text) && /debris pile/.test(sh.text) && !/tires/i.test(sh.text) && sh.card.length > 20000 && /COPIED|SELECT AND COPY/.test(said) && still === 'clear';
   if (!ok) failed = true;
   console.log(`${ok ? 'ok  ' : 'FAIL'} score sharing: ${sh.buttons} buttons, card ${Math.round(sh.card.length * .75 / 1024)} KB, copy says "${said}", text "${sh.text.replace(/\n/g, ' ')}"`);
 }
@@ -172,7 +198,7 @@ for (let i = 0; i < levels; i++){
 // The finale and the winner picture: after the last street the finale plays (titles, jets, fireworks, the rider's fist up),
 // a tap brings the win card, and a scored run's card shows the winner picture; SHARE sends that same picture.
 {
-  await page.evaluate(() => { const d = window.__dd, G = d.G; G.explore = false; G.score = 31000; G.run = {from:0, explored:false, time:600, streets:[{name:'12TH AVENUE', grade:'A', acc:92, time:160, ok:30}, {name:'SCENIC HWY', grade:'B', acc:84, time:240, ok:35}, {name:'PENSACOLA BEACH', grade:'A+', acc:97, time:200, ok:40}]}; d.startFinale(); });
+  await page.evaluate(() => { const d = window.__dd, G = d.G; G.explore = false; G.score = 31000; G.run = {from:0, explored:false, time:930, streets:[{name:'12TH AVENUE', grade:'A', acc:92, time:160, ok:30}, {name:'SCENIC HWY', grade:'B', acc:84, time:240, ok:35}, {name:'DOWNTOWN', grade:'B+', acc:88, time:330, ok:52}, {name:'PENSACOLA BEACH', grade:'A+', acc:97, time:200, ok:40}]}; d.startFinale(); });
   await page.waitForFunction(() => window.__dd.st === 'finale' && window.__dd.G.stTime > 2.5, null, { timeout: 60000 }).catch(() => {});
   const f = await page.evaluate(() => { const d = window.__dd; return { st:d.st, jets:d.G.jetT >= 0 && d.W.jets.visible, cheer:d.W.bike.userData.cheer, titles:!!document.querySelector('#ov .fin h1'), hud:document.querySelector('#hud').classList.contains('on') }; });
   await page.screenshot({ path: 'test-results/finale.png' });

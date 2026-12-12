@@ -3,6 +3,7 @@
 // cross-fading the end of a pass into the start of the next. A pass is a whole number of bars, so the beat holds.
 import { ctx, isMuted, musicOn } from './audio.js';
 import { W, G } from './state.js';
+import { ALL, songOf } from './levels/index.js';
 import twelfth from './assets/music/12th-avenue.mp3?url';
 import scenic from './assets/music/scenic-highway.mp3?url';
 import beach from './assets/music/pensacola-beach.mp3?url';
@@ -16,7 +17,10 @@ export const SONGS = [
   { name: 'Behind the Beat', url: jackson, bpm: 68.48, bars: 39 }, // Jackson St, the bonus street: Adam's own track (made with Suno). He asked for the whole song, then the loop: 39 bars and the cross-fade bar are all 2:20 of it
 ];
 const VOL = .2;        // the tracks are mastered loud; this keeps them under the effects
-export const songFor = (st, li) => st === 'title' || st === 'boot' ? SONGS[0] : SONGS[li % SONGS.length];
+// A street's track is named by the street (songOf in levels/index.js), not by its place in the list, so reordering the
+// streets does not swap their music.
+const songIx = li => ALL[li] ? songOf(ALL[li]) : 0;
+export const songFor = (st, li) => st === 'title' || st === 'boot' ? SONGS[0] : SONGS[songIx(li) % SONGS.length];
 const pass = s => s.bars * 240 / s.bpm, bar = s => 240 / s.bpm;
 
 // The bytes of a track. In the single-file build (the artifact) the mp3 is inlined as a data: address and is unpacked
@@ -76,7 +80,7 @@ export function musicTick(){
   const ac = ctx(), want = ac && ac.state === 'running' && musicOn() && !isMuted() && !document.hidden;
   if (!want){ if (cur) stopSong(.25); return; }
   const song = songFor(G.st, W.li || 0);
-  if (!cur || cur.song !== song){ stopSong(.6); startSong(ac, song); if (G.st !== 'title' && G.st !== 'boot') warm((W.li || 0) + 1); }
+  if (!cur || cur.song !== song){ stopSong(.6); startSong(ac, song); if (G.st !== 'title' && G.st !== 'boot') warm(songIx((W.li || 0) + 1)); }
   const c = cur, now = ac.currentTime;
   if (c.buf && now > c.next - .5){
     if (c.next < now) c.next = now + .05;                         // the frame loop stalled: restart the pass from here

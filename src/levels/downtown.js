@@ -71,7 +71,7 @@ function pileOk(p){
   const k = stopAt(p.s), sb = sAt(HILL.bridge);
   if (p.s < START() + 20 || p.s > END.s - 14 || p.s - lastS < 22) return false;
   if ((k > PARADE.k0 - 2 && k < PARADE.k1 + 1.5) || (k > 138.4 && k < 141.6) || (k > 295.2 && k < 303.5) || (p.s > sb - 75 && p.s < sb + 12)) return false;
-  if (k > CORNER - 1.2 && k < CORNER + 1.4) return false;                 // nothing in the turn itself
+  if (k > CORNER - 1.2 && k < CORNER + 1.5) return false;                 // nothing in the T or the turn
   const bay = k > BAYF.med1 && k < 292, left = (k > SQ.n + .4 && k < SQ.s - .4) || (k > 137.2 && k < 146.8) || bay || (k > 319.8 && wid(k) < .02), right = !bay;   // the left curb moves out where 17th Ave widens for the light
   if (bay && p.s - lastS < 60) return false;
   if (p.side < 0 ? !left : !right){ if (!(p.side < 0 ? right : left)) return false; p.side = -p.side; }

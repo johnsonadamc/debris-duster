@@ -282,9 +282,22 @@ export function makeBike(){
   for (const A of arms){
     // glove: palm, fingers curled over the grip, thumb, a cuff at the wrist (built along the forearm's axis, +y toward the fingers)
     const kg = new Kit(); kg.round(C.glove, ballG(.04, .05, .03, 0, .01, 0, 8, 6)); kg.round(C.glove, ballG(.036, .03, .028, 0, .05, -.018, 8, 5)); kg.round(C.glove, ballG(.014, .028, .014, -A.s * .04, .015, -.012, 6, 4));
-    kg.round('#55565c', tubeG(V(0, -.05, 0), V(0, -.02, 0), .034, .036, 8)); kg.build(A.hand);
+    kg.round('#55565c', tubeG(V(0, -.05, 0), V(0, -.02, 0), .034, .036, 8)); kg.build(A.fist = new THREE.Group());
+    // the same glove open, fingers spread, for a wave (gesture())
+    const ko = new Kit(); ko.round(C.glove, ballG(.042, .05, .02, 0, .02, 0, 8, 6));
+    for (let i = 0; i < 4; i++){ const x = (i - 1.5) * .02; ko.round(C.glove, tubeG(V(x, .055, 0), V(x * 1.6, .135 - Math.abs(i - 1.5) * .014, -.004), .011, .009, 6)); }
+    ko.round(C.glove, tubeG(V(-A.s * .032, .005, -.006), V(-A.s * .078, .055, -.014), .012, .01, 6));
+    ko.round('#55565c', tubeG(V(0, -.05, 0), V(0, -.02, 0), .034, .036, 8)); ko.build(A.open = new THREE.Group()); A.open.visible = false;
+    A.hand.add(A.fist, A.open);
     rider.add(A.upper, A.sleeve, A.fore, A.elbow, A.hand);
   }
+  // a spray can for TAG (gesture('spray')): silver, a band in the paint's color, the nozzle facing -z; hidden till then
+  const can = new THREE.Group(), ksc = new Kit(); can.visible = false;
+  ksc.round('#c9ccd2', tubeG(V(0, -.075, 0), V(0, .045, 0), .032, .032, 12)); ksc.round('#c9ccd2', ballG(.032, .026, .032, 0, .045, 0, 12, 6));
+  ksc.round('#e8e8ea', tubeG(V(0, .062, 0), V(0, .084, 0), .009, .009, 8)); ksc.add('#e8e8ea', boxG(.018, .014, .024, 0, .084, -.006));
+  ksc.build(can);
+  const band = new THREE.Mesh(tubeG(V(0, -.06, 0), V(0, .02, 0), .0335, .0335, 12), new THREE.MeshLambertMaterial({color: '#ff3a6a'})); can.add(band);
+  rider.add(can);
 
   // blob shadow (unlit, under the whole bike)
   const shadow = new THREE.Mesh(new THREE.CircleGeometry(1, 14).rotateX(-Math.PI / 2).scale(.42, 1, 1.05),
@@ -296,14 +309,29 @@ export function makeBike(){
   const tgt = new THREE.Object3D(); tgt.position.set(0, -1.2, -12); g.add(tgt); lamp.target = tgt; g.add(lamp);
 
   g.userData = {body, wheels: [frontW, rearW], head: lamp,
-    rig: {steer, crank, pedals, rider, torso, shoulders: [shoulderL, shoulderR], headG: head, legs, arms, rackFlags, lens, shadow}};
+    rig: {steer, crank, pedals, rider, torso, shoulders: [shoulderL, shoulderR], headG: head, legs, arms, rackFlags, lens, shadow,
+      can, canBand: band, spray: {on: false, pos: V(0, 0, 0), dir: V(0, 0, -1)}}};
   return g;
 }
 
+// ---- gestures (asked for by a level: downtown's WAVE and TAG) --------------------------------
+// gesture('wave', to): the hand on the side of `to` (a world point) goes up open over the shoulder and waves from the
+// elbow (Adam: "I need to see the rider raise a hand and actually indicate with a wave motion"). gesture('spray', to,
+// dur, color): that hand holds a spray can out at `to`, scribbling a little; while it is up, rig.spray holds the
+// nozzle's world place and the direction to `to` for the mist (downtown/mist.js). The rider looks at `to` and turns a
+// little toward it. `to` is kept, not copied, so the caller can move it with what it points at (a runner). A flag
+// throw on the same side takes the hand first.
+export function gesture(kind, to, dur = 1.5, color){
+  const up = P.gk === kind && P.gt > .2 && P.gt < P.gd - .3;   // already up doing it: stay up, no drop to the bar and back
+  Object.assign(P, {gk: kind, gt: up ? .2 : 0, gd: dur, gto: to});
+  if (color && W.bike) W.bike.userData.rig.canBand.material.color.set(color);
+}
+
 // ---- animation ----------------------------------------------------------------------------
-const P = {crank: 0, lean: 0, steer: 0, lastPh: 0, look: 0, twist: 0, throwT: -1, throwSide: 1, pitch: 0};
+const P = {crank: 0, lean: 0, steer: 0, lastPh: 0, look: 0, twist: 0, throwT: -1, throwSide: 1, pitch: 0, gk: null, gt: 0, gd: 0, gs: 1, gto: V(0, 0, 0)};
 const seen = new WeakSet();
 const _hip = V(0, 0, 0), _a = V(0, 0, 0), _t = V(0, 0, 0), _j = V(0, 0, 0), _e = V(0, 0, 0), _p = V(0, 0, 0), _pole = V(0, 0, 0), _w = V(0, 0, 0);
+const _g = V(0, 0, 0), _h = V(0, 0, 0), _n = V(0, 0, 0), _o = V(0, 0, 0);
 const THIGH = .45, SHIN = .45, UPPER = .29, FORE = .27, LEAN_FWD = .58;
 const smooth = (cur, tgt, rate, dt) => cur + (tgt - cur) * (1 - Math.exp(-rate * dt));
 const ss = t => t * t * (3 - 2 * t);
@@ -352,19 +380,24 @@ export function poseBike(dt){
   if (P.throwT >= 0){ P.throwT += dt; if (P.throwT > .5) P.throwT = -1; }
   P.cheer = smooth(P.cheer || 0, u.cheer || 0, 5, dt);   // set by game/finale.js
   const throwing = P.throwT >= 0, thr = throwing ? Math.sin(Math.min(1, P.throwT / .3) * Math.PI) : 0;
+  // a gesture (gesture()): eases in, holds, eases out, on the side of its target (_g, body-local)
+  let gw = 0;
+  if (P.gk){ P.gt += dt; if (P.gt >= P.gd) P.gk = null; else { gw = ss(Math.max(0, Math.min(1, P.gt / .2, (P.gd - P.gt) / .3))); body.worldToLocal(_g.copy(P.gto)); P.gs = _g.x >= 0 ? 1 : -1; } }
+  const gOn = gw > 0 && !(throwing && P.throwSide === P.gs), wave = gOn && P.gk === 'wave', spray = gOn && P.gk === 'spray';
 
   // look at the marked pile
   let lookT = 0;
   if (W.marker && W.marker.visible){ body.worldToLocal(_w.copy(W.marker.position)); lookT = Math.max(-1.1, Math.min(1.1, Math.atan2(-_w.x, -_w.z))); }
   if (throwing) lookT = -P.throwSide * .9;
+  else if (gw > 0) lookT += (Math.max(-1.2, Math.min(1.2, Math.atan2(-_g.x, -_g.z))) - lookT) * gw;
   P.look = smooth(P.look, lookT, 6, dt || 1);
-  P.twist = smooth(P.twist, throwing ? -P.throwSide * .45 * thr : 0, 14, dt || 1);
+  P.twist = smooth(P.twist, throwing ? -P.throwSide * .45 * thr : gOn ? -P.gs * (spray ? .3 : .12) * gw : 0, 14, dt || 1);
 
   // hips on the saddle, pedaling bob and sway; torso leans forward and a little into turns
   const c = P.crank;
   _hip.set(Math.sin(c) * .012, SADDLE.y + .07 + Math.abs(Math.cos(c)) * .008 * Math.min(1, v / 6), SADDLE.z - .02);
   R.torso.position.copy(_hip);
-  R.torso.rotation.set(-LEAN_FWD + thr * .15 + P.cheer * .3, P.twist, -P.lean * .3 + Math.sin(c) * .025 * Math.min(1, v / 6));
+  R.torso.rotation.set(-LEAN_FWD + thr * .15 + P.cheer * .3 + (wave ? .2 : spray ? .1 : 0) * gw, P.twist, -P.lean * .3 + Math.sin(c) * .025 * Math.min(1, v / 6));
   R.headG.rotation.set(LEAN_FWD - .15 - thr * .15, P.look, P.lean * .3);
   R.torso.updateMatrix();
 
@@ -388,10 +421,27 @@ export function poseBike(dt){
     // grips turn with the bars
     _t.set(s * GRIP.x, GRIP.y, GRIP.z).sub(HB).applyQuaternion(R.steer.quaternion).add(HB);
     if (throwing && s === P.throwSide) throwHand(P.throwT, s, _t.clone(), _t);
+    else if (gOn && s === P.gs){
+      if (wave){ const ph = P.gt * 12.5; _t.lerp(_h.set(s * (.45 + .11 * Math.sin(ph)), 1.93 + .025 * Math.cos(ph * 2), -.1), gw); }   // up over the head, rocking from the elbow
+      else {   // spray: the arm out at the target (never across the body or behind it), the can scribbling a little
+        _n.subVectors(_g, _a).normalize(); if (s * _n.x < .4) _n.x = s * .4; _n.z = Math.min(_n.z, -.2); _n.y = Math.max(-.3, Math.min(.5, _n.y)); _n.normalize();
+        _h.copy(_a).addScaledVector(_n, .5); _h.x += .03 * Math.sin(P.gt * 17); _h.y += .025 * Math.sin(P.gt * 11 + 1); _t.lerp(_h, gw);
+      }
+    }
     else if (s > 0 && P.cheer > .01) _t.lerp(_e.set(.34, 1.96 + Math.sin(G.time * 7) * .05, -.02), ss(P.cheer));   // finale: right fist in the air, pumping
     _pole.set(s * .55, -.7, .45);
     ik(_a, _t, UPPER, FORE, _pole, _j, _t);
     aim(A.upper, _a, _j); aim(A.sleeve, _a, _j, -.08, .5); aim(A.fore, _j, _t); A.elbow.position.copy(_j);
     A.hand.position.copy(_t); A.hand.quaternion.copy(A.fore.quaternion);
+    const open = wave && s === P.gs && gw > .35; A.open.visible = open; A.fist.visible = !open;
+    if (s === P.gs){   // the spray can in that hand, its nozzle (local -z) at the target
+      R.can.visible = spray && gw > .3; R.spray.on = spray && gw > .9;
+      if (R.can.visible){
+        _o.subVectors(_g, _t).normalize(); _m.lookAt(_w.set(0, 0, 0), _o, UP); R.can.quaternion.setFromRotationMatrix(_m);
+        R.can.position.copy(_t).addScaledVector(_o, .025); R.can.position.y -= .01;
+        R.spray.pos.set(0, .084, -.02).applyQuaternion(R.can.quaternion).add(R.can.position); R.rider.localToWorld(R.spray.pos);
+        R.spray.dir.subVectors(P.gto, R.spray.pos).normalize();
+      }
+    }
   }
 }

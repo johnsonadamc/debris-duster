@@ -12,8 +12,8 @@
 //   E  The loop round the plaza at the foot of Palafox: brick plaza, the explorer's statue in its ring of bollards, the
 //      pier out into the bay.
 //   F  S Jefferson St north beside the ship slip (a ship at the quay), then warehouses and brick hotels.
-//   G  E Main St east: the corner, old frame houses, to S Tarragona St and the fork (corner.js: E Main St goes on, bearing
-//      left; the ride turns right onto the parkway).
+//   G  E Main St east: the corner, old frame houses, straight into the T (corner.js: the ride turns right onto the
+//      parkway, E Main St goes on to the left).
 //   H  Bayfront Pkwy: two-way past the old porch house, then divided, grasses, palmettos and oaks in the median, the
 //      promenade, seawall and rip-rap on the bay side, the bluff of houses on the left; lawns and oaks at the park.
 //   I  The bridge approach and the roundabout, then 17th Ave north: grass, the bayou on the right, Heinberg St, the
@@ -34,7 +34,7 @@ import { front, frontS, shop, tower, civic, condo, warehouse, cottage, opening, 
 import { free, liftAt, wet } from './base.js';
 import { horseGeo } from './blocks.js';
 import { palafoxA, palafoxC } from './palafox.js';
-import { buildCorner, offMain, medW, westW, MAIN } from './corner.js';
+import { prepCorner, buildCorner, offMain, medW, westW, MAIN } from './corner.js';
 import { prepRing, buildRing, clearRing, RB } from './ring.js';
 import { BRIDGE, offBank } from './bridge.js';
 import { prepHill, hillLots, buildEnd, wid, WIDE } from './hill.js';
@@ -243,19 +243,19 @@ function stretchF(XS){
 }
 // ================================================================ G: E Main St, east to the fork
 function stretchG(XS){
-  const k0 = 183.6, k1 = CORNER;                       // the right side runs on round the corner into Bayfront's (stretch H)
+  const k0 = 183.6, k1 = stopAt(MAIN.sA0), kx = stopAt(MAIN.sA0 - 3.4);   // to where the turn starts: the right side runs on round it (stretch H), the left side's corner is corner.js's; kx: the crosswalk
   const R = lay(k0, k1, 1, [{t:'bike', w:1.4}, {t:'curb', w:.3}, {t:'walk', w:2.4}, {t:'grass', w:k => 5 - 2.5 * sm(194.4, 195.8, k)}], XS);
-  const L = lay(k0, 195.45, -1, [{t:'lane', w:3.8}, {t:'curb', w:.3}, {t:'walk', w:2.6}, {t:'grass', w:4}], XS);   // to S Tarragona St: past it, the fork (corner.js)
+  const L = lay(k0, k1, -1, [{t:'lane', w:3.8}, {t:'curb', w:.3}, {t:'walk', w:2.6}, {t:'grass', w:4}], XS);
   // the corner itself (181.6 to 183.6): just walks and curbs, narrow on the inside of the turn
   lay(181.6, k0, 1, [{t:'curb', w:.3}, {t:'walk', w:2.4}], XS, {nocut:true}); lay(181.6, k0, -1, [{t:'lane', w:3.8}, {t:'curb', w:.3}, {t:'walk', w:2.6}, {t:'grass', w:3}], XS, {nocut:true});
-  yellow2(181.6, 195.45, -RH - .05, XS); solid(k0, k1, RH - .1, XS);
-  cobras(k0, CORNER - .6, RH + 1.4 + .3 + 2.6, XS, 1, 34);
+  yellow2(181.6, kx, -RH - .05, XS); solid(k0, stopAt(MAIN.sA0 - 5.2), RH - .1, XS);
+  cobras(k0, stopAt(MAIN.sA0 - 46), RH + 1.4 + .3 + 2.6, XS, 1, 34);
   // a white block on the corner, frame houses, the I-110 sign
   front(184.6, -1, L(185) + .4); shop(14, 16, 2, {mat:'stucco#f2f0ea', name:'CENTER', fh:4.4, awn:null});
   front(185.6, 1, R(186) + .4); warehouse(18, 14, 7, {mat:'brk#9a4e3a', arch:true});
   for (const [k, sd] of [[188.4, -1], [190.2, -1], [189.4, 1], [192, -1], [193.6, 1]]){ const X = sd > 0 ? R(k) : L(k); if (free(sAt(k), sd * (X + 12), 2)){ front(k, sd, X + 3); cottage(rr(8, 10), rr(10, 12)); } }
   fr(sAt(189.8), RH + 1.5 + .3); P('cyl', '#8a8e92', 0, 1.4, 0, .05, 2.8, .05); P('box', board('i110', 'TO I-110', '#1e4a8a', '#ffffff', 'bold 26px Arial, sans-serif'), 0, 2.8, .05, 1.1, .5, .04);
-  for (let s = sAt(k0) + 6; s < sAt(195.45) - 6; s += rr(16, 24)){ const x = -(L(190) + rr(2, 6)); if (free(s, x, 2)) liveOak(s, x, rr(.9, 1.2), .5, 0); }
+  for (let s = sAt(k0) + 6; s < MAIN.sA0 - 22; s += rr(16, 24)){ const x = -(L(190) + rr(2, 6)); if (free(s, x, 2) && offMain(s, x, 3)) liveOak(s, x, rr(.9, 1.2), .5, 0); }
   backFill(k0, 195, 1, R(190) + 18, R(190) + 50); backFill(k0, k1, -1, L(190) + 18, L(190) + 50, {ok:(s, x) => offMain(s, x, 6)});
   return {R, L};
 }
@@ -269,26 +269,28 @@ function porchHouse(){
 }
 
 // ================================================================ H: Bayfront Pkwy
-// From the fork (corner.js) the parkway is two-way with a double yellow past the old porch house on the right, its median
+// From the T (corner.js) the parkway is two-way with a double yellow past the old porch house on the right, its median
 // opens from BAYF.med0 to med1 (the westbound side grows to two lanes), and the bay comes up on the right at BAYF.bay.
 export const BAY = {k0:BAYF.bay, k1:RING.k0};
 function stretchH(XS){
-  const k0 = CORNER, k1 = RING.k1, kb = BAYF.bay, m0 = BAYF.med0, m1 = BAYF.med1, kc = stopAt(RB.sCut), sc = RB.sCut;   // the right side runs on round the ring; the left stops at the cut (ring.js)
-  // the right side: first dry land (the porch house's lawn), then the bay side: bike lane, curb, walk, the park's lawn,
-  // the promenade, grass, the seawall (the lawn is wider at the park by the fork and at Bartram Park)
+  const k0 = stopAt(MAIN.sA0), kT = stopAt(MAIN.sA1), k1 = RING.k1, kb = BAYF.bay, m0 = BAYF.med0, m1 = BAYF.med1, kc = stopAt(RB.sCut), sc = RB.sCut;   // the right side runs on round the ring; the left stops at the cut (ring.js)
+  // the right side: round the inside of the turn just the bike lane, curb and walk (the corner's lawn is corner.js's), then
+  // dry land (the porch house's lawn), then the bay side: bike lane, curb, walk, the park's lawn, the promenade, grass, the
+  // seawall (the lawn is wider at the park past the T and at Bartram Park)
   const park = k => 30 * (1 - sm(214, 217, k)) + 9 * sm(252, 254, k) * (1 - sm(266, 268, k)) + .4;
-  const R1 = lay(k0, kb, 1, [{t:'bike', w:k => 1.4 + .2 * sm(k0 + 1, kb, k)}, {t:'curb', w:.3}, {t:'walk', w:2.4}, {t:'grass', w:k => 2.5 + 32 * sm(k0 + 1.2, k0 + 3, k)}], XS, {nocut:true});
+  const R1 = lay(k0, kb, 1, [{t:'bike', w:k => 1.4 + .2 * sm(kT + .2, kb, k)}, {t:'curb', w:.3}, {t:'walk', w:2.4}, {t:'grass', w:k => 34.5 * sm(kT + .05, kT + 1.6, k)}], XS, {nocut:true});
   const R2 = lay(kb, k1, 1, [{t:'bike', w:k => 1.6 * (1 - sm(295.3, 296.8, k))}, {t:'curb', w:.3}, {t:'walk', w:2.4}, {t:'grass', w:park}, {t:'walk', w:3.6, mat:flatCol('#d4cfc2')}, {t:'grass', w:1.8}, {t:'seawall', w:.7}], XS);   // the bike lane ends into the ring
   const R = k => k < kb ? R1(k) : R2(k);
-  // the left side: the westbound lane from the gore's nose, then the median, the westbound roadway, the bluff
-  const kA = MAIN.kApex;
+  // the left side: the westbound lane from the T's far side, then the median, the westbound roadway, the bluff
+  const kA = MAIN.kA;
   const L1 = lay(kA, m0, -1, [{t:'lane', w:westW}, {t:'curb', w:.3}, {t:'grass', w:2.2}, {t:'walk', w:1.8}, {t:'grass', w:5}], XS, {nocut:true});
   const L2 = lay(m0, kc, -1, [{t:'gutter', w:.3}, {t:'curb', w:.3}, {t:'sand', w:medW}, {t:'curb', w:.3, face:'out'}, {t:'lane', w:westW}, {t:'curb', w:.3}, {t:'grass', w:2.2}, {t:'walk', w:1.8}, {t:'grass', w:5}], XS);
   const L = k => k < m0 ? L1(k) : L2(k);
   fr(sAt(m0), -(RH + .45)); P('cyl', '#b9b6ac', 0, .075, 0, .45, .15, .45);                // the median's nose
-  yellow2(kA + .2, m0 - .05, -RH - .05, XS); solid(m0, stopAt(RB.sSp), -RH + .2, XS, '#d8b23a'); dashed(m0 + .4, RING.k0 - .6, 0, XS); solid(k0, 295.3, RH - .1, XS); bikeMarks(kb, 295, RH + .8, 90);
+  const kX = stopAt(MAIN.sA1 + 4.4);                  // past the crosswalk across the parkway
+  yellow2(kX, m0 - .05, -RH - .05, XS); solid(m0, stopAt(RB.sSp), -RH + .2, XS, '#d8b23a'); dashed(m0 + .4, RING.k0 - .6, 0, XS); solid(kX, 295.3, RH - .1, XS); bikeMarks(kb, 295, RH + .8, 90);
   const medX = k => RH + .6 + medW(k) / 2;
-  // the old two-story porch house on the right just past the fork (photos 197 to 200), on its lawn by the walk
+  // the old two-story porch house on the right just past the T (photos 197 to 200), on its lawn by the walk
   front(198.4, 1, RH + 1.4 + .3 + 2.4 + 3.2); porchHouse();
   // a path from the walk out to the promenade where the bay begins
   fr(sAt(kb) - 1.2, (RH + 6.6 + 38) / 2); P('box', '#d4cfc2', 0, .12, 0, 38 - RH - 6.6, .06, 2.2);
@@ -309,8 +311,8 @@ function stretchH(XS){
   // the park lawn: big oaks, a white event tent (stops 200 to 215)
   for (const [k, x] of [[201.6, 20], [205.2, 22], [209.5, 14], [212.6, 25]]) liveOak(sAt(k), RH + x, rr(1.3, 1.6), .6, 0);
   fr(sAt(206.4), RH + 30); P('box', '#f4f4f0', 0, 2.2, 0, 10, .1, 14); P('cone4', '#f4f4f0', 0, 3.4, 0, 7.4, 2.4, 10.2); for (const [a, b] of [[-5, -7], [5, -7], [-5, 7], [5, 7], [0, -7], [0, 7]]) P('cyl', '#d8d8d4', a, 1.1, b, .06, 2.2, .06);
-  // the left side past the fork: a house and the old brick-and-shingle building in the gore (photos 199, 202), then houses
-  // and oaks up the bluff, backfill (all clear of E Main St going on past the fork)
+  // the left side past the T: a house and the old brick-and-shingle building (photos 199, 202), then houses and oaks up the
+  // bluff, backfill (all clear of E Main St going on to the left and the lots across the top of the T)
   for (const [k, w, dep, o] of [[199.6, 10, 11, {roof:'gable', wall:'#5a6068'}], [201.9, 16, 10, {roof:'hip', wall:'#8a5a40', h:3}]]){ const x = L(k) + 1.5; if (!offMain(sAt(k), -(x + dep), 1) || !offMain(sAt(k), -x, 1)) continue; front(k, -1, x); cottage(w, dep, {...o, y0:.6}); }
   for (let s = sAt(m1) + 2; s < sc; s += rr(16, 26)){
     const k = stopAt(s), x = -(L(k) + rr(4, 10)); if (!free(s, x, 6) || !offMain(s, x, 8) || !clearRing(s, x, 14) || !clearRing(s, x - 12, 14)) continue; const y = liftAt(s, x);
@@ -406,8 +408,9 @@ function endView(cx){
 export function buildLayout(XSall, TXD){
   const XS = XSall.filter(x => x.k > 37);
   nameI = 0; PAV = TXD.pavers; MEDTREES.length = 0; PARKED.length = 0; SLOTS.length = 0; PARKS.length = 0;
+  prepCorner();                                    // where the T onto Bayfront is (Main St's sides stop where the turn starts)
   const A = stretchA(XS), C = stretchC(XS), D = stretchD(XS), E = stretchE(XS), F = stretchF(XS), G = stretchG(XS);
-  buildCorner();                                   // the fork onto Bayfront and E Main St going on past it (the parkway keeps clear of it)
+  buildCorner();                                   // the T onto Bayfront and E Main St going on to the left (the parkway keeps clear of it)
   prepRing();                                      // where the roundabout and the decks are: Bayfront and 17th Ave stop short of them
   const H = stretchH(XS), I = stretchI(XS);
   buildRing();                                     // the ring, its islands, the legs' mouths and the bay bridge's approach overhead

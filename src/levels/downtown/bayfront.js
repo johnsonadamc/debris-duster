@@ -17,6 +17,7 @@ import { rng, rr, pickA } from '../../rng.js';
 import { at, tp, tf, tr, yawOf, worldAt } from '../../world/track.js';
 import { launchJets, JET_KIT } from '../../entities/jets.js';
 import { tone, roar } from '../../audio.js';
+import { gesture } from '../../entities/bike.js';
 import { sAt, BAYF } from './route.js';
 import { RH } from './street.js';
 import { figGeo, Mob, STRIDE } from './people.js';
@@ -70,7 +71,8 @@ const aimWave = () => { const r = pickWave(); return r ? {s:r.s, x:r.x, y:2.45} 
 function wave(){
   const best = pickWave();
   if (!best) return false;
-  best.done = true; best.wt = 1.3; win('wave', 100, pickA(['WAVE!', 'HEY!', 'NICE PACE!', 'KEEP IT UP!', 'LOOKING STRONG!']), '#8fd4ff', best.s, best.x, 2.5);
+  best.done = true; best.wt = 1.3; best.gp = worldAt(best.s, best.x, 1.7, new THREE.Vector3()); gesture('wave', best.gp, 1.5);   // the rider waves back
+  win('wave', 100, pickA(['WAVE!', 'HEY!', 'NICE PACE!', 'KEEP IT UP!', 'LOOKING STRONG!']), '#8fd4ff', best.s, best.x, 2.5);
   tone(784, .06, 'triangle', 0, .035); tone(1175, .1, 'triangle', 0, .035, .07); return true;
 }
 function tickRunners(dt){
@@ -82,6 +84,7 @@ function tickRunners(dt){
     const up = r.five && (!r.done || r.wt > 0);                    // a hand up, or waving back for a moment once waved to
     r.shape = (up ? 'f' : 'r') + f + r.look; r.x = r.x0 + Math.sin(r.ph * .5) * r.sway; r.y = Math.abs(Math.sin(r.ph * Math.PI * 2)) * .05;
     if (r.h){ r.h.s = r.s; r.h.x = r.x; }
+    if (r.gp && r.wt > -1) worldAt(r.s, r.x, 1.7, r.gp);           // where the rider's wave is aimed, kept on the runner
     if (r.sp){ const wv = r.done ? Math.sin(G.time * 16) * .22 : 0; worldAt(r.s, r.x + wv, 2.25 + Math.sin(G.time * 6 + r.ph) * .06, r.sp.position); r.sp.visible = up && r.s - G.ps < 60 && r.s - G.ps > -3; }
   }
   mob.update(at, tp, tf, tr, yawOf, G.ps - 30, G.ps + 230);

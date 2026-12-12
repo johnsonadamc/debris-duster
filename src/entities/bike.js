@@ -379,6 +379,7 @@ export function poseBike(dt){
   }
   if (P.throwT >= 0){ P.throwT += dt; if (P.throwT > .5) P.throwT = -1; }
   P.cheer = smooth(P.cheer || 0, u.cheer || 0, 5, dt);   // set by game/finale.js
+  P.duck = smooth(P.duck || 0, u.duck || 0, 9, dt);     // set by a level: tucked down low under something (Scenic's leaning poles)
   const throwing = P.throwT >= 0, thr = throwing ? Math.sin(Math.min(1, P.throwT / .3) * Math.PI) : 0;
   // a gesture (gesture()): eases in, holds, eases out, on the side of its target (_g, body-local)
   let gw = 0;
@@ -395,10 +396,10 @@ export function poseBike(dt){
 
   // hips on the saddle, pedaling bob and sway; torso leans forward and a little into turns
   const c = P.crank;
-  _hip.set(Math.sin(c) * .012, SADDLE.y + .07 + Math.abs(Math.cos(c)) * .008 * Math.min(1, v / 6), SADDLE.z - .02);
+  _hip.set(Math.sin(c) * .012, SADDLE.y + .07 + Math.abs(Math.cos(c)) * .008 * Math.min(1, v / 6) - P.duck * .05, SADDLE.z - .02 + P.duck * .06);
   R.torso.position.copy(_hip);
-  R.torso.rotation.set(-LEAN_FWD + thr * .15 + P.cheer * .3 + (wave ? .2 : spray ? .1 : 0) * gw, P.twist, -P.lean * .3 + Math.sin(c) * .025 * Math.min(1, v / 6));
-  R.headG.rotation.set(LEAN_FWD - .15 - thr * .15, P.look, P.lean * .3);
+  R.torso.rotation.set(-LEAN_FWD + thr * .15 + P.cheer * .3 + (wave ? .2 : spray ? .1 : 0) * gw - P.duck * .62, P.twist, -P.lean * .3 + Math.sin(c) * .025 * Math.min(1, v / 6));
+  R.headG.rotation.set(LEAN_FWD - .15 - thr * .15 + P.duck * .5, P.look, P.lean * .3);
   R.torso.updateMatrix();
 
   // legs: hip -> ankle above the pedal

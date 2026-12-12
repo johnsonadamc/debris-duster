@@ -36,7 +36,7 @@ export function buildLevel(i){
   const { piles, haz, pups, npcs, sparks } = W;
   scene.background = new THREE.Color(L.sky); scene.fog = new THREE.Fog(L.fog[0], L.fog[1], L.fog[2]);
   hemi.color.set(L.hemi[0]); hemi.groundColor.set(L.hemi[1]); hemi.intensity = L.hemi[2]; sun.color.set(L.sun[0]); sun.intensity = L.sun[1];
-  W.bike.userData.head.intensity = L.head ? 60 : 0;
+  W.bike.userData.head.intensity = L.head ? 60 : 0; W.bike.userData.duck = 0;
   // Optional level hooks (see levels/index.js): scenery() builds custom streetside geometry in place of
   // the default road/ground/curbs/houses/oaks/poles; shadows turns on sun shadows (the hook positions the sun).
   const custom = typeof L.scenery === 'function';

@@ -12,6 +12,7 @@ import { initTerrain, buildTerrain, buildRoad, groundY, edge, R, onBayou, onI10,
 import { ZONES, warn, slash } from './zones.js';
 import { i10Textures, i10Stretch } from './i10.js';
 import { cervTextures, cervantes, stopS } from './cervantes.js';
+import { buildAction } from './action.js';
 import { landmarkTextures, runningWild, appleMarket, bayBluffs, chimneyPark, redBluff, tajMahal, startCap, endCap, messageBoard, peanutStand, chevrons, signals } from './landmarks.js';
 
 export const DMG = 1;                          // storm damage level (0 = Street View as-is, for comparing with the photos)
@@ -71,6 +72,7 @@ export function buildScenic(){
   farShores(len);
   if (DMG) damage(E, len, rh, mine);
   setClip(null);
+  NOPILE.push(...buildAction());                     // bike lane, gawkers, line crews, leaning poles, puddles (action.js; its own random stream)
   setLift(null); makeSky('#c3d2dc', { cover:.4 });            // below the horizon is bay haze, not lawn
   flushKit(W.LG); showChunks(-80, 380);
 }

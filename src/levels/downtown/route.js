@@ -1,7 +1,7 @@
 // Downtown Pensacola and the bayfront: Adam's Street View drive (palafox_bayfront_17th_streetview_part1 to 7 zips,
 // stops.csv, 336 stops). Riding SOUTH from Cervantes St (US 90) down Palafox over Gage Hill to the bay, round the plaza at
 // the foot of Palafox (the drive went out onto the pier and back; the game loops round the plaza instead), north up
-// S Jefferson St beside the ship slip, east on Main St, out along Bayfront Pkwy beside the bay, round the roundabout at
+// S Jefferson St beside the ship slip to Main St, right there onto Bayfront Pkwy beside the bay, round the roundabout at
 // Gregory St and north up 17th Ave under the Graffiti Bridge to Cervantes again (where Scenic Hwy starts).
 // Each stop: meters east / north of stop 1. Places are positioned by STOP NUMBER (sAt(k), k may be fractional) and each
 // stretch has its own squeeze (SCALE, game m per real m).
@@ -13,27 +13,31 @@ const RAW = [[0,0],[-16,-25],[-10,-39],[-8,-50],[-4,-70],[-1,-80],[2,-99],[-2,-1
 const EN = RAW.map(p => [...p]);
 const mend = (a, b) => { for (let k = a + 1; k < b; k++){ const t = (k - a) / (b - a); EN[k - 1] = [RAW[a - 1][0] + (RAW[b - 1][0] - RAW[a - 1][0]) * t, RAW[a - 1][1] + (RAW[b - 1][1] - RAW[a - 1][1]) * t]; } };
 mend(44, 50); mend(107, 110); mend(156, 162); mend(203, 207); mend(318, 321);
-// The turn onto Bayfront: a T (Adam, after his second ride: no gradual right bend before it, "continue going straight
-// and then just hit a T intersection... you see the road continue to the left, but you turn to the right. At that point,
-// you are on Bayfront Parkway"). E Main St runs dead straight from stop 187 (stops 188 to 195 are put on its line) to
-// stop 196, TJ.lead m past stop 195, where the ride starts to turn: a quarter circle of TJ.r m to the right (stop 197 at
-// its end) puts it on the cross street, which runs on to the left as E Main St (corner.js builds the junction and that
-// leg). The parkway runs TJ.run m straight (stop 198), then swings left round to the bay's heading through a TJ.R m
-// curve (stops 199 and 200 on it), and everything after keeps its own shape, moved to follow. The curves are drawn by
-// extra control points (TJ.pts) between the stops, all at full scale.
-export const TJ = {lead:12, r:12, run:14, R:52, h0:0, pts:{}};
+// The turn onto Bayfront: a T at the top of S Jefferson St (Adam, after his second ride: "continue going straight and then
+// just hit a T intersection... you see the road continue to the left, but you turn to the right. At that point, you are
+// on Bayfront Parkway"; and after his third: no gradual right curve off the pier, "directly from returning off of the
+// pier with the ship on your right-hand side to a brief straightaway... into the intersection where you turn right onto
+// Bayfront Parkway immediately"). The drive turned right off Jefferson onto E Main St at stop 182 and ran east to the
+// parkway; the ride goes straight on up Jefferson instead (stops 183 to 195 are put on its line, so the stretch of E Main
+// St is gone) to Main St, TJ.lead m past stop 195, where it turns: a quarter circle of TJ.r m to the right (stop 197 at
+// its end) puts it on Main St heading east, which is the parkway from there, and E Main St runs on to the left (west) to
+// Palafox (corner.js builds the junction and that leg, which meets Palafox's own end of W Main St). TJ.d is how far up
+// Jefferson past stop 182 the turn starts, in real meters, set so that the leg to the left lines up with Palafox's
+// crossing at stop 102.3 (one block over: about 24 m of game track from stop 182 to the turn).
+// The parkway runs TJ.run m straight (stop 198), and everything after keeps its own shape, moved to follow: the turn
+// leaves Jefferson at the parkway's own heading, so there is no swing back. The curve is drawn by extra control points
+// (TJ.pts) between the stops, at full scale.
+export const TJ = {lead:12, r:12, run:14, d:23.2, h0:0, pts:{}};
 (() => { const nm = v => { const l = Math.hypot(v[0], v[1]); return [v[0] / l, v[1] / l]; }, add = (p, v, d) => [p[0] + v[0] * d, p[1] + v[1] * d];
-  const p0 = RAW[186], u = nm([RAW[194][0] - p0[0], RAW[194][1] - p0[1]]), rv = [u[1], -u[0]];   // Main St's line (east, north) and its right
-  const A0 = add(RAW[194], u, TJ.lead), n = 196 - 187;
-  for (let k = 188; k <= 196; k++) EN[k - 1] = add(p0, u, Math.hypot(A0[0] - p0[0], A0[1] - p0[1]) * (k - 187) / n);
-  TJ.h0 = Math.atan2(u[0], u[1]);
-  const C = add(A0, rv, TJ.r), arc = f => add(add(C, rv, -TJ.r * Math.cos(f)), u, TJ.r * Math.sin(f));        // the turn: f = 0 at A0, PI/2 onto the cross street
-  const A1 = arc(Math.PI / 2), S0 = add(A1, rv, TJ.run), D = add(S0, u, TJ.R);                              // the parkway's curve, round D to the left
-  const old = RAW[199], h2 = Math.atan2(RAW[200][0] - old[0], RAW[200][1] - old[1]), sweep = TJ.h0 + Math.PI / 2 - h2;
-  const curve = g => add(add(D, u, -TJ.R * Math.cos(g)), rv, TJ.R * Math.sin(g));
-  EN[196] = A1; EN[197] = S0; EN[198] = curve(sweep / 2); EN[199] = curve(sweep);
-  TJ.en = {195:[add(A0, u, -4)], 196:[1, 2, 3].map(i => arc(Math.PI / 2 * i / 4)), 197:[add(A1, rv, 3), add(A1, rv, TJ.run - 3)], 198:[1, 2].map(i => curve(sweep / 2 * i / 3)), 199:[1, 2].map(i => curve(sweep / 2 + sweep / 2 * i / 3))};
-  const dx = EN[199][0] - old[0], dy = EN[199][1] - old[1]; for (let i = 200; i < EN.length; i++) EN[i] = [EN[i][0] + dx, EN[i][1] + dy]; })();
+  const p0 = RAW[181], u = nm([p0[0] - RAW[151][0], p0[1] - RAW[151][1]]), rv = [u[1], -u[0]];   // Jefferson's line (stops 152 to 182: east, north) and its right
+  const B = add(p0, u, TJ.d), A0 = add(B, u, TJ.lead);                                                   // stop 195, and where the turn starts (stop 196)
+  for (let k = 183; k <= 195; k++) EN[k - 1] = add(p0, u, TJ.d * (k - 182) / 13);
+  EN[195] = A0; TJ.h0 = Math.atan2(u[0], u[1]);
+  const C = add(A0, rv, TJ.r), arc = f => add(add(C, rv, -TJ.r * Math.cos(f)), u, TJ.r * Math.sin(f));        // the turn: f = 0 at A0, PI/2 onto Main St
+  const A1 = arc(Math.PI / 2), S0 = add(A1, rv, TJ.run), old = RAW[197];
+  EN[196] = A1; EN[197] = S0;
+  TJ.en = {195:[add(A0, u, -4)], 196:[1, 2, 3].map(i => arc(Math.PI / 2 * i / 4)), 197:[add(A1, rv, 3), add(A1, rv, TJ.run - 3)]};
+  const dx = S0[0] - old[0], dy = S0[1] - old[1]; for (let i = 198; i < EN.length; i++) EN[i] = [EN[i][0] + dx, EN[i][1] + dy]; })();
 // The roundabout under the bay bridge's approach (photos 294 to 302; Adam asked for the overpass and the roundabout under
 // it): the camera car's line round it was ragged, so stops 297 to 301 are put on a true circle (RING.r m round its
 // center, entered at the south heading the way Bayfront runs, left at the east heading north up 17th Ave); stop 302
@@ -49,20 +53,20 @@ export const CORNER = 196;                        // the stop at the corner onto
 // (photo 202 has the curb and the grasses). The bay comes up on the right from `bay` (the porch house and its lawn first).
 export const BAYF = {med0:202, med1:204, bay:203.6};
 
-// [from stop, game m per real m]: the square, the plaza loop and the T onto Bayfront with the parkway's curve after it
-// at full size (a real street corner needs room to turn in), the rest squeezed, Bayfront the most.
+// [from stop, game m per real m]: the square, the plaza loop and the T onto Bayfront at full size (a real street corner
+// needs room to turn in), the rest squeezed, Bayfront the most.
 const SCALE = [[1, .8], [7, 1], [15, .75], [37, .7], [63, 1], [68, .65], [102, .5], [137, 1], [147, .45], [182, .5], [195, 1], [200, .33], [286, .7], [296, 1], [302, .8], [319, .34], [331.6, .46]];
 export const scaleAt = k => { let f = SCALE[0][1]; for (const [a, v] of SCALE) if (k >= a) f = v; return f; };
 // Road height (m) by stop: Gage Hill tops out by the square at about 70 ft and Palafox runs down to the bay; the drive
 // stays low along the water, dips under the rail bridge on 17th Ave and climbs East Hill to Cervantes.
 const ELEV = [[1, 19.2], [7, 20.6], [11, 21], [16, 20.8], [19, 20.2], [22, 18.8], [25, 16.8], [30, 13.2], [33, 11.2], [37, 9], [42, 7.2], [50, 5.8], [57, 5], [63, 4.1], [77, 3.5], [90, 3], [102, 2.5], [120, 2], [137, 1.8], [141, 1.6],
-  [150, 1.8], [165, 2.3], [182, 3], [193, 3.2], [202, 3.2], [212, 2.6], [230, 2.2], [260, 2.4], [286, 3.1], [302, 3.1], [312, 3.8], [318, 3.2], [323, 5.6], [327, 9.4], [331, 12.6], [336, 14.6]];
+  [150, 1.8], [165, 2.3], [182, 2.5], [196, 2.5], [202, 3.2], [212, 2.6], [230, 2.2], [260, 2.4], [286, 3.1], [302, 3.1], [312, 3.8], [318, 3.2], [323, 5.6], [327, 9.4], [331, 12.6], [336, 14.6]];
 export const elevAt = k => { if (k <= ELEV[0][0]) return ELEV[0][1]; for (let i = 1; i < ELEV.length; i++) if (k <= ELEV[i][0]){ const a = ELEV[i - 1], b = ELEV[i], t = (k - a[0]) / (b[0] - a[0]); return a[1] + (b[1] - a[1]) * t * t * (3 - 2 * t); } return ELEV[ELEV.length - 1][1]; };
 export const LEAD = 22, TAIL = 34, LAST = 336;
 
 // Game-space position of each stop (index k - 1): walk the real polyline, scaling each step by its stretch's factor.
 const GP = (() => { const out = [[0, 0]]; for (let i = 1; i < EN.length; i++){ const [e0, n0] = EN[i - 1], [e1, n1] = EN[i], f = scaleAt(i + .5), q = out[i - 1]; out.push([q[0] + (e1 - e0) * f, q[1] - (n1 - n0) * f]); } return out; })();
-// The T's curves in game space: the extra control points after stops 195 to 199 (TJ.en, real meters: they hold the
+// The T's curves in game space: the extra control points after stops 195 to 197 (TJ.en, real meters: they hold the
 // straights straight and the curves round) put on the same footing as their stop.
 for (const k in TJ.en){ const b = GP[k - 1], e = EN[k - 1], f = scaleAt(+k + .5); TJ.pts[k] = TJ.en[k].map(p => [b[0] + (p[0] - e[0]) * f, b[1] - (p[1] - e[1]) * f]); }
 export const gp = k => { const i = Math.min(EN.length - 2, Math.max(0, Math.floor(k - 1))), t = k - 1 - i, a = GP[i], b = GP[i + 1]; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; };

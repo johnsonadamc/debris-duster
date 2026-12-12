@@ -11,9 +11,9 @@
 //   D  Main St to the bay: the white bank on the corner, the oyster house, newer brick condos, lots, oaks; the bay ahead.
 //   E  The loop round the plaza at the foot of Palafox: brick plaza, the explorer's statue in its ring of bollards, the
 //      pier out into the bay.
-//   F  S Jefferson St north beside the ship slip (a ship at the quay), then warehouses and brick hotels.
-//   G  E Main St east: the corner, old frame houses, straight into the T (corner.js: the ride turns right onto the
-//      parkway, E Main St goes on to the left).
+//   F  S Jefferson St north beside the ship slip (a ship at the quay), then warehouses and brick hotels, straight on
+//      into the T at Main St (corner.js: the ride turns right onto the parkway, E Main St goes on to the left to Palafox).
+//      (Adam, after his third ride, cut the stretch of E Main St the drive took east to the parkway, with its curve.)
 //   H  Bayfront Pkwy: two-way past the old porch house, then divided, grasses, palmettos and oaks in the median, the
 //      promenade, seawall and rip-rap on the bay side, the bluff of houses on the left; lawns and oaks at the park.
 //   I  The bridge approach and the roundabout, then 17th Ave north: grass, the bayou on the right, Heinberg St, the
@@ -34,7 +34,7 @@ import { front, frontS, shop, tower, civic, condo, warehouse, cottage, opening, 
 import { free, liftAt, wet } from './base.js';
 import { horseGeo } from './blocks.js';
 import { palafoxA, palafoxC } from './palafox.js';
-import { prepCorner, buildCorner, offMain, medW, westW, MAIN } from './corner.js';
+import { prepCorner, buildCorner, offMain, medW, westW, MAIN, MAINX } from './corner.js';
 import { prepRing, buildRing, clearRing, RB } from './ring.js';
 import { BRIDGE, offBank } from './bridge.js';
 import { prepHill, hillLots, buildEnd, wid, WIDE } from './hill.js';
@@ -165,7 +165,7 @@ function stretchD(XS){
   // a surface lot with crape myrtles (right, 118 to 121)
   vstrip(sAt(117.4), sAt(120.4), XR, XR + 30, .12, asph(), 'm', 'm', 4);
   for (let s = sAt(117.6); s < sAt(120.2); s += 2.7){ fr(s, XR + 8); P('box', '#e8e6dc', 0, .135, 0, 5.2, .012, .1); if (rng() < .6) car(0, 0, -Math.PI / 2); }
-  backFill(k0, k1, 1, XR + 24, XR + 60, {hmax:14}); backFill(k0, 128, -1, XL + 22, XL + 32, {hmax:10, pad:16});
+  backFill(k0, k1, 1, XR + 24, XR + 60, {hmax:14}); backFill(k0, 128, -1, XL + 22, XL + 32, {hmax:10, pad:16, ok:(s, x) => offMain(s, x, 6)});   // clear of E Main St running over to the T on Jefferson
   return {R, L};
 }
 
@@ -215,13 +215,18 @@ function pier(s, x0){
   P('box', '#cfcabe', 0, .1, -L - 5, 12, .3, 10); P('cone4', '#4a6a7a', 0, 5.2, -L - 5, 6.4, 1.6, 5); for (const [a, b] of [[-5, -1], [5, -1], [-5, -9], [5, -9]]) P('cyl', '#f2f0ea', a, 2.3, -L + b, .14, 4.4, .14);
 }
 
-// ================================================================ F: S Jefferson St beside the ship slip
+// ================================================================ F: S Jefferson St beside the ship slip, on to the T
 function stretchF(XS){
-  const k0 = 147.2, k1 = 181.6;
+  const k0 = 147.2, k1 = stopAt(MAIN.sA0), kP = stopAt(MAIN.sA0 - 44), kx = stopAt(MAIN.sA0 - 3.4);   // k1: where the turn starts (the right side runs on round it in stretch H, the left side's corner is corner.js's); kP: the parking ends; kx: the crosswalk
   const R1 = lay(k0, 165.5, 1, [{t:'curb', w:.3}, {t:'walk', w:4.4}, {t:'seawall', w:.7}], XS);
-  const R2 = lay(165.5, k1, 1, [{t:'park', w:2.4, fill:.55}, {t:'curb', w:.3}, {t:'walk', w:3}], XS);
+  const R2 = lay(165.5, kP, 1, [{t:'park', w:2.4, fill:.55}, {t:'curb', w:.3}, {t:'walk', w:3}], XS);
+  // the last block before Main St: a bike lane, a narrower walk and a lawn (what the turn's corner continues), the curb
+  // stepping out where the parking stops
+  const kG = k => 5 - 2.5 * sm(stopAt(MAIN.sA0 - 14), stopAt(MAIN.sA0 - 2), k);
+  const R3 = lay(kP, k1, 1, [{t:'bike', w:1.4}, {t:'curb', w:.3}, {t:'walk', w:2.4}, {t:'grass', w:kG}], XS);
+  fr(sAt(kP), RH + 1.4); P('box', '#b9b6ac', .65, .075, 0, 1.3, .15, .3); vstrip(sAt(kP) - .15, sAt(kP) + .15, RH + 1.7, RH + 2.7, .14, flatMap(TX.walk));
   const L = lay(k0, k1, -1, [{t:'lane', w:3.6}, {t:'curb', w:.3}, {t:'walk', w:2.4}, {t:'grass', w:3.5}], XS);
-  yellow2(k0, k1, -RH - .05, XS); solid(k0, k1, RH - .1, XS);
+  yellow2(k0, kx, -RH - .05, XS); solid(k0, stopAt(MAIN.sA0 - 5.2), RH - .1, XS);
   // the slip's rail and lamps, the ship at the quay across the water
   // the plaza's seawall turns the corner here (a wall face down to the water and its rail), then the slip's rail runs on
   const wsl = RH + .3 + 4.4 + .35, wpl = RH + .3 + 26 + .4, sc = sAt(k0);
@@ -237,27 +242,10 @@ function stretchF(XS){
   // left: palms, low warehouses and lots, the brick office at Cedar
   const XL = L(160);
   for (const [k, w, h, n] of [[151.5, 26, 7, 'MARINE SUPPLY'], [163.5, 30, 8, null], [174.2, 22, 10, 'CEDAR STREET LOFTS']]){ if (!free(sAt(k), -(XL + 10), 2)) continue; front(k, -1, XL + .4); warehouse(w, 14, h, {name:n, arch:k > 170}); }
-  trees(k0, k1, -(RH + 3.9 + 2.6 + 1.6), XS, 'palm', 17, {free:2});
-  backFill(k0, k1, 1, R2(170) + 24, R2(170) + 60, {pad:10});
-  return {R:k => k < 165.5 ? R1(k) : R2(k), L};
-}
-// ================================================================ G: E Main St, east to the fork
-function stretchG(XS){
-  const k0 = 183.6, k1 = stopAt(MAIN.sA0), kx = stopAt(MAIN.sA0 - 3.4);   // to where the turn starts: the right side runs on round it (stretch H), the left side's corner is corner.js's; kx: the crosswalk
-  const R = lay(k0, k1, 1, [{t:'bike', w:1.4}, {t:'curb', w:.3}, {t:'walk', w:2.4}, {t:'grass', w:k => 5 - 2.5 * sm(194.4, 195.8, k)}], XS);
-  const L = lay(k0, k1, -1, [{t:'lane', w:3.8}, {t:'curb', w:.3}, {t:'walk', w:2.6}, {t:'grass', w:4}], XS);
-  // the corner itself (181.6 to 183.6): just walks and curbs, narrow on the inside of the turn
-  lay(181.6, k0, 1, [{t:'curb', w:.3}, {t:'walk', w:2.4}], XS, {nocut:true}); lay(181.6, k0, -1, [{t:'lane', w:3.8}, {t:'curb', w:.3}, {t:'walk', w:2.6}, {t:'grass', w:3}], XS, {nocut:true});
-  yellow2(181.6, kx, -RH - .05, XS); solid(k0, stopAt(MAIN.sA0 - 5.2), RH - .1, XS);
-  cobras(k0, stopAt(MAIN.sA0 - 46), RH + 1.4 + .3 + 2.6, XS, 1, 34);
-  // a white block on the corner, frame houses, the I-110 sign
-  front(184.6, -1, L(185) + .4); shop(14, 16, 2, {mat:'stucco#f2f0ea', name:'CENTER', fh:4.4, awn:null});
-  front(185.6, 1, R(186) + .4); warehouse(18, 14, 7, {mat:'brk#9a4e3a', arch:true});
-  for (const [k, sd] of [[188.4, -1], [190.2, -1], [189.4, 1], [192, -1], [193.6, 1]]){ const X = sd > 0 ? R(k) : L(k); if (free(sAt(k), sd * (X + 12), 2)){ front(k, sd, X + 3); cottage(rr(8, 10), rr(10, 12)); } }
-  fr(sAt(189.8), RH + 1.5 + .3); P('cyl', '#8a8e92', 0, 1.4, 0, .05, 2.8, .05); P('box', board('i110', 'TO I-110', '#1e4a8a', '#ffffff', 'bold 26px Arial, sans-serif'), 0, 2.8, .05, 1.1, .5, .04);
-  for (let s = sAt(k0) + 6; s < MAIN.sA0 - 22; s += rr(16, 24)){ const x = -(L(190) + rr(2, 6)); if (free(s, x, 2) && offMain(s, x, 3)) liveOak(s, x, rr(.9, 1.2), .5, 0); }
-  backFill(k0, 195, 1, R(190) + 18, R(190) + 50); backFill(k0, k1, -1, L(190) + 18, L(190) + 50, {ok:(s, x) => offMain(s, x, 6)});
-  return {R, L};
+  trees(k0, stopAt(MAIN.sA0 - 34), -(RH + 3.9 + 2.6 + 1.6), XS, 'palm', 17, {free:2});
+  fr(sAt(kP) + 6, RH + 1.5 + .3); P('cyl', '#8a8e92', 0, 1.4, 0, .05, 2.8, .05); P('box', board('i110', 'TO I-110', '#1e4a8a', '#ffffff', 'bold 26px Arial, sans-serif'), 0, 2.8, .05, 1.1, .5, .04);
+  backFill(k0, k1, 1, R2(170) + 24, R2(170) + 60, {pad:10, ok:(s, x) => offMain(s, x, 8)});
+  return {R:k => k < 165.5 ? R1(k) : k < kP ? R2(k) : R3(k), L};
 }
 // The two-story wood house with porches all round both floors and a hip roof with a chimney (Tarragona St corner).
 function porchHouse(){
@@ -408,18 +396,23 @@ function endView(cx){
 export function buildLayout(XSall, TXD){
   const XS = XSall.filter(x => x.k > 37);
   nameI = 0; PAV = TXD.pavers; MEDTREES.length = 0; PARKED.length = 0; SLOTS.length = 0; PARKS.length = 0;
-  prepCorner();                                    // where the T onto Bayfront is (Main St's sides stop where the turn starts)
-  const A = stretchA(XS), C = stretchC(XS), D = stretchD(XS), E = stretchE(XS), F = stretchF(XS), G = stretchG(XS);
+  // where the T onto Bayfront is (Jefferson's sides stop where the turn starts), and where E Main St going on to the left
+  // meets Palafox's W Main St: MAINX.Ls m out from the curb line edge() gives that crossing (stretch D's left bands, lane,
+  // parking, curb and walk, less 2.6)
+  const xm = XS.find(x => x.k === MAINX.k), eM = RH + 4.0 + 2.6 + .3 + 4.0 - 2.6;
+  prepCorner(xm, eM);
+  const A = stretchA(XS), C = stretchC(XS), D = stretchD(XS), E = stretchE(XS), F = stretchF(XS);
+  if (Math.abs(D.L(MAINX.k) - 2.6 - eM) > .01) console.warn('downtown: E Main St no longer meets W Main St (stretch D changed)');
   buildCorner();                                   // the T onto Bayfront and E Main St going on to the left (the parkway keeps clear of it)
   prepRing();                                      // where the roundabout and the decks are: Bayfront and 17th Ave stop short of them
   const H = stretchH(XS), I = stretchI(XS);
   buildRing();                                     // the ring, its islands, the legs' mouths and the bay bridge's approach overhead
   // side streets and their signals, with the curb lines of the stretch they meet
-  const edgeOf = k => k < 64 ? A : k < 102.3 ? C : k < 137 ? D : k < 147.2 ? E : k < 182 ? F : k < CORNER ? G : k < RING.k1 ? H : I;
+  const edgeOf = k => k < 64 ? A : k < 102.3 ? C : k < 137 ? D : k < 147.2 ? E : k < CORNER ? F : k < RING.k1 ? H : I;
   for (const x of XS){
-    const st = edgeOf(x.k), main = x.k < 137 ? 'PALAFOX ST' : x.k < 182 ? 'S JEFFERSON ST' : x.k < CORNER ? 'E MAIN ST' : x.k < 297 ? 'BAYFRONT PKWY' : 'N 17TH AVE';
-    const edge = sd => x.k > 64 && x.k < 102.3 ? RH + 2.9 : x.k > 183 && x.k < CORNER ? (sd > 0 ? RH + 1.4 : RH + 3.8) : sd > 0 ? (x.k < 64 && x.k > 45 ? RH + 1.8 : x.k < 64 ? RH + 5.6 : st.R(x.k) - (st.R(x.k) - RH > 9 ? st.R(x.k) - RH - 5.9 : 2.4 + .3)) : (x.k < 64 ? RH + 28.75 - 3 - .3 : -(-st.L(x.k)) - 2.6);
-    sideStreet(x, sd => Math.max(RH + .3, edge(sd)), {main, len:x.k === 336 ? 160 : x.k > 297 ? 60 : 70});
+    const st = edgeOf(x.k), main = x.k < 137 ? 'PALAFOX ST' : x.k < CORNER ? 'S JEFFERSON ST' : x.k < 297 ? 'BAYFRONT PKWY' : 'N 17TH AVE';
+    const edge = sd => x.k > 64 && x.k < 102.3 ? RH + 2.9 : sd > 0 ? (x.k < 64 && x.k > 45 ? RH + 1.8 : x.k < 64 ? RH + 5.6 : st.R(x.k) - (st.R(x.k) - RH > 9 ? st.R(x.k) - RH - 5.9 : 2.4 + .3)) : (x.k < 64 ? RH + 28.75 - 3 - .3 : -(-st.L(x.k)) - 2.6);
+    sideStreet(x, sd => Math.max(RH + .3, edge(sd)), {main, len:x.k === MAINX.k ? sd => sd < 0 ? MAINX.Ls : 70 : x.k === 336 ? 160 : x.k > 297 ? 60 : 70});   // W Main St's left side is short: E Main St (corner.js) runs on from its end
     if (x.signal && x.k < 336) signals(x, x.big ? 1 : 0, -Math.max(RH + .3, edge(-1)));
   }
 }

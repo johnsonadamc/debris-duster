@@ -81,7 +81,7 @@ export function finishLevel(){
   const time = G.lt, par = parTime(), tbonus = G.explore || G.run.explored ? 0 : Math.max(0, Math.round(par - time)) * TIME_BONUS;
   G.run.time = (G.run.time || 0) + time;
   G.score += bonus + tbonus; G.report = {acc, bonus, time, par, tbonus, grade:acc >= 95 ? 'A+' : acc >= 90 ? 'A' : acc >= 80 ? 'B' : acc >= 70 ? 'C' : acc >= 60 ? 'D' : 'F'};
-  if (!W.level.bonus && W.li + 2 > G.unlocked){ G.unlocked = W.li + 2; try { localStorage.setItem('dd3_unlock', G.unlocked); } catch (e) {} }   // opens the next street in the picker
+  if (!W.level.bonus && !G.explore && W.li + 2 > G.unlocked){ G.unlocked = W.li + 2; try { localStorage.setItem('dd3_unlock', G.unlocked); } catch (e) {} }   // opens the next street in the picker (a scored ride only: Explore has every street open already)
   G.run.streets.push({name:W.level.name, grade:G.report.grade, acc, time, ok:stats.ok});
   saveHi(); setSt('clear'); if (!(W.gone >= 1)) jingle([523, 659, 784, 659, 784, 1047], .1);   // a street that faded out ends quietly
 }

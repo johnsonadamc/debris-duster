@@ -123,13 +123,13 @@ const PELICANS = [
   [25.2, -2.6, 'dots', 'side', .9], [27.1, .5, 'navy', 'back', -2.4], [28.7, 3.0, 'tropic', 'face', 2.7], [31.1, -2.9, 'checker', 'side', -2], [33.3, 1.2, 'tiedye', 'face', 1.4], [34.9, -1.4, 'mosaic', 'back', .3],
 ];
 // Further down the ride (Adam, after the first playtest: more of them "in various other places beyond just the first
-// stretch", only one on Bayfront Pkwy): two from Main St to the bay, three up Jefferson beside the slip, one on E Main,
+// stretch", only one on Bayfront Pkwy): two from Main St to the bay, three up Jefferson beside the slip, one before the T,
 // ONE on Bayfront (in the left lane, clear of the run club), two on 17th Ave, one blown onto the plaza. None in the
 // market (its spills are enough to dodge there), the parade, the plaza loop, the roundabout or under the bridge, and
 // each one between the birds' dives.
 const MORE = [
   [114.6, -1.9, 'citrus', 'side', 1.9], [127.3, 2.4, 'shrimp', 'back', -.4],
-  [154.2, 1.8, 'gingham', 'face', 2.4], [162.4, .4, 'beacon', 'back', -1.5], [168.9, -2.1, 'zigzag', 'side', -1.2], [189.4, .9, 'oyster', 'back', 1.1],
+  [154.2, 1.8, 'gingham', 'face', 2.4], [162.4, .4, 'beacon', 'back', -1.5], [168.9, -2.1, 'zigzag', 'side', -1.2], [176.2, .9, 'oyster', 'back', 1.1],
   [243.4, -2.5, 'regatta', 'face', .7], [305.6, 2.2, 'leopard', 'side', -2.2], [323.3, -1.6, 'stormy', 'face', 2.0],
 ];
 const OFFROAD = [[27.3, -13, 'flag', 'up', -1.9], [29.05, -8.3, 'sunset', 'side', 1.2],   // one still standing on the lawn lot, one on the walk

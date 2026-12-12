@@ -20,9 +20,11 @@
 import * as THREE from 'three';
 import { W } from '../../state.js';
 import { rng, rr, pickA } from '../../rng.js';
-import { P, fr, TX, seg } from '../12th-avenue/kit.js';
+import { P, fr, TX, seg, withOffset } from '../12th-avenue/kit.js';
 import { car } from '../12th-avenue/buildings.js';
-import { liveOak, sabal, crape, magnolia, shrub } from '../12th-avenue/flora.js';
+import { liveOak, sabal, crape, magnolia, shrub, pine, backdrop } from '../12th-avenue/flora.js';
+import { initFlora } from '../pensacola-beach/flora.js';
+import { buildShip } from './ship.js';
 import { sAt, stopAt } from './route.js';
 import { RH, flatMap, flatCol, vstrip, vwall, acorn, signals } from './street.js';
 import { PARKED, SLOTS, lay, sideStreet, yellow2, solid, dashed, bikeMarks, acorns, cobras, trees, benches, board, asph } from './streets.js';
@@ -246,9 +248,9 @@ function stretchF(XS){
   // the slip's rail and lamps, the ship at the quay across the water
   for (let s = sAt(k0) + 2; s < sAt(165.3); s += 5.4){ fr(s, RH + 4.5); P('box', 'iron', 0, .7, 0, .04, 1.1, 5.3); }
   acorns(k0, 165.3, RH + 1.2, XS, 20); acorns(165.5, k1, RH + 2.4 + 1.2, XS, 22);
-  ship(sAt(152), RH + 24);
-  // the far side of the slip: the port's sheds
-  for (const [k, w] of [[150.5, 40], [158, 46]]){ frontS(sAt(k), 1, RH + 52); warehouse(w, 24, 9, {mat:'#c8c4b8', gable:true, roofCol:'#8a8e92', name:k < 155 ? 'PORT OF PENSACOLA' : null}); }
+  buildShip(sAt(150), RH + 62);
+  // the far side of the slip: the port's long tan sheds on the pier
+  for (const [k, w] of [[149.6, 64], [157.4, 70], [163.6, 52]]){ frontS(sAt(k), 1, RH + 104); warehouse(w, 30, 10, {mat:'#d6c6a4', gable:true, roofCol:'#9a8c76', name:k < 152 ? 'PORT WAREHOUSE' : null}); }
   // right, past the slip: the brick hotel and a parking deck
   front(171, 1, R2(171) + .4); condo(30, 18, 5, {mat:'brk#a85a42', name:'HARBOR INN', allBalc:false});
   front(178.2, 1, R2(178) + .4); condo(26, 18, 6, {mat:'brk#8a4232', name:'THE HOTEL', allBalc:false});
@@ -259,17 +261,6 @@ function stretchF(XS){
   backFill(k0, k1, 1, R2(170) + 24, R2(170) + 60, {pad:10});
   return {R:k => k < 165.5 ? R1(k) : R2(k), L};
 }
-// A ship at the quay: a long dark hull, a white superstructure aft with bridge windows, masts and a crane.
-function ship(s, x){
-  fr(s, x, 0, 0); const L = 92;
-  P('box', '#1e2a36', 0, 2.2, 0, 13, 7.4, L); P('box', '#8a2a22', 0, -.9, 0, 12.6, 1.4, L - 2); P('cone4', '#1e2a36', 0, 2.2, -L / 2 - 3.6, 4.6, 7.4, 4.6);
-  P('box', '#f2f2ee', 0, 9.6, L / 2 - 14, 11, 7.6, 16); P('box', '#f2f2ee', 0, 14.6, L / 2 - 16, 9.4, 2.6, 10); P('box', 'glass', -4.75, 14.8, L / 2 - 16, .06, 1.2, 9);
-  for (let f = 0; f < 3; f++) for (let i = 0; i < 6; i++) P('box', 'glass', -5.55, 7.6 + f * 2.2, L / 2 - 20.5 + i * 2.4, .06, .8, 1.2);
-  P('cyl', '#c8c8c4', 0, 20, L / 2 - 16, .25, 8, .25); P('box', '#c8c8c4', 0, 22, L / 2 - 16, .2, .2, 4); P('cyl', '#3a3a3a', 0, 18, L / 2 - 8, 1.4, 3, 1.8);
-  P('cyl', '#d8a028', 0, 9, -10, .5, 10, .5); seg('#d8a028', 0, 13, -10, -4, 14.5, 4, .35, .3);
-  P('box', '#e8e4d8', -6.55, 5.6, -L / 2 + 14, .05, .7, 12);
-}
-
 // ================================================================ G: E Main St, east to Tarragona
 function stretchG(XS){
   const k0 = 183.6, k1 = 196.6;
@@ -316,7 +307,12 @@ function stretchH(XS){
   for (let s = sAt(k0) + 20; s < sAt(k1); s += 55){ const x = R(stopAt(s)) - 1.8 - 1.2; fr(s, x, 0, -Math.PI / 2); for (const z of [-.7, .7]) P('box', '#18191b', 0, .22, z, .5, .44, .06); for (let i = 0; i < 3; i++) P('box', '#3a2e24', -.1 + i * .14, .46, 0, .12, .04, 1.7); }
   for (let s = sAt(k0) + 18; s < sAt(k1); s += 40){ if (XS.some(x => Math.abs(s - x.s) < x.hw + 4)) continue; const x = -medX(stopAt(s)); fr(s, x); P('cyl', '#9a9ea2', 0, 5, 0, .12, 10, .12); for (const d of [-1, 1]){ P('cyl', '#9a9ea2', d * 1.3, 9.75, 0, .06, 2.7, .06, 0, 0, d * (Math.PI / 2 - .2)); P('box', '#a8acb0', d * 2.6, 10.02, 0, .85, .2, .4); P('box', 'globe', d * 2.6, 9.9, 0, .55, .03, .26); } }
   // the median's planting: palmettos and sabal palms, oaks where it is wider
-  for (let s = sAt(k0) + 4; s < sAt(k1); s += rr(3, 5)){ if (XS.some(x => Math.abs(s - x.s) < x.hw + 3)) continue; const k = stopAt(s), w = 6.5 + 3 * sm(250, 256, k); fr(s, -(RH + .6 + rr(.8, w - .8)), .1, rng() * 6); P('frond', pickA(['#5a7a3a', '#4a6a32', '#62803e']), 0, .5, 0, rr(.9, 1.4), rr(.5, .9), rr(.9, 1.4)); }
+  initFlora();
+  for (let s = sAt(k0) + 3; s < sAt(k1); s += rr(1.3, 2.4)){
+    if (XS.some(x => Math.abs(s - x.s) < x.hw + 3)) continue; const k = stopAt(s), w = 6.5 + 3 * sm(250, 256, k); fr(s, -(RH + .6 + rr(.7, w - .7)), .08, rng() * 6);
+    if (rng() < .78) P('tuft', pickA(['#8a9a5a', '#a0a468', '#7c8e50', '#b0a874', '#94a060', '#a89a66']), 0, 0, 0, rr(1.5, 2.3), rr(1, 1.5), rr(1.5, 2.3));
+    else P('blob', pickA(['#3c5a2c', '#46622f', '#52683a']), 0, .3, 0, rr(.6, 1), rr(.35, .55), rr(.6, 1), 0, rng() * 3, 0);
+  }
   for (let s = sAt(k0) + 12; s < sAt(k1); s += rr(22, 34)){ if (XS.some(x => Math.abs(s - x.s) < x.hw + 6)) continue; const k = stopAt(s); if (rng() < .5) sabal(s, -medX(k), 0); else liveOak(s, -medX(k), rr(.7, .95), .4, 0); }
   // the park lawn: big oaks, a white event tent (stops 200 to 215)
   for (const [k, x] of [[202.5, 18], [205.2, 22], [209.5, 14], [212.6, 25]]) liveOak(sAt(k), RH + x, rr(1.3, 1.6), .6, 0);
@@ -332,21 +328,23 @@ function stretchH(XS){
   backFill(k0, k1, -1, 44, 110, {roofs:.5, pad:12, step:8});
   // road works by 9th Ave (stop 245): cones down the bike lane, a detour sign, a mixer truck parked on the median side
   for (let s = sAt(241); s < sAt(248); s += 6){ fr(s, RH + .8); P('cone', '#ff6a1a', 0, .35, 0, .22, .7, .22); P('cyl', '#f2f2ee', 0, .42, 0, .16, .08, .16); }
+  for (let s = sAt(233); s < sAt(251); s += 8.5){ if (XS.some(x => Math.abs(s - x.s) < x.hw + 2)) continue; fr(s, -(RH + .3)); P('cyl', '#1a1a1a', 0, .04, 0, .42, .08, .42); P('cyl', '#ff6a1a', 0, .5, 0, .3, .92, .3); for (const y of [.36, .66]) P('cyl', '#f2f2ee', 0, y, 0, .31, .1, .31); }
   fr(sAt(243.2), RH + 2.4, 0, Math.PI); P('box', '#8a8e96', 0, .9, 0, .05, 1.8, .05); P('box', board('detour', 'DETOUR AHEAD', '#ff8a1f', '#141416', 'bold 22px Arial, sans-serif', 128, 128), 0, 2.05, 0, 1.0, 1.0, .03, 0, 0, Math.PI / 4);
   return {R, L};
 }
 
 // ================================================================ I: the approach, the roundabout, 17th Ave to Cervantes
-export const HILL = {k0:297, bridge:317.4, k1:336};
+export const HILL = {k0:297, bridge:317.9, k1:336};
 function stretchI(XS){
   const k0 = 297, k1 = 336;
   // the approach and the roundabout: grass both sides, the bay then the bayou on the right
   const R1 = lay(k0, 312, 1, [{t:'curb', w:.3}, {t:'grass', w:6}, {t:'walk', w:1.8}, {t:'grass', w:k => 14 + 6 * sm(298, 302, k)}, {t:'seawall', w:.7}], XS);
   const L1 = lay(k0, 312, -1, [{t:'lane', w:3.8}, {t:'curb', w:.3}, {t:'grass', w:4}, {t:'walk', w:1.8}, {t:'grass', w:6}], XS);
   // 17th Ave: one lane each way, grass strips and walks, then the yards
-  const R2 = lay(312, k1, 1, [{t:'curb', w:.3}, {t:'grass', w:2.4}, {t:'walk', w:1.5}, {t:'grass', w:6}], XS);
-  const L2 = lay(312, k1, -1, [{t:'lane', w:3.8}, {t:'curb', w:.3}, {t:'grass', w:2.4}, {t:'walk', w:1.5}, {t:'grass', w:6}], XS);
-  yellow2(k0, k1, -RH - .05, XS); solid(k0, k1, RH - .1, XS);
+  const kE = 338.8;                                    // the end of the built track, 34 m past Cervantes
+  const R2 = lay(312, kE, 1, [{t:'curb', w:.3}, {t:'grass', w:2.4}, {t:'walk', w:1.5}, {t:'grass', w:6}], XS);
+  const L2 = lay(312, kE, -1, [{t:'lane', w:3.8}, {t:'curb', w:.3}, {t:'grass', w:2.4}, {t:'walk', w:1.5}, {t:'grass', w:6}], XS);
+  yellow2(k0, kE, -RH - .05, XS); solid(k0, kE, RH - .1, XS);
   cobras(k0, 318, RH + 2.2, XS, 1, 38); cobras(k0, 318, -(RH + 3.8 + 2.3), XS, -1, 38);
   // wood poles and wires up the hill on the left
   for (let s = sAt(319.5); s < sAt(k1) - 4; s += 34){ if (XS.some(x => Math.abs(s - x.s) < x.hw + 3)) continue; const x = -(L2(330) - 1.5); fr(s, x); P('taper', '#6a5a46', 0, 5.5, 0, .17, 11, .17); P('box', '#5e4e3a', 0, 10.4, 0, 2.4, .12, .12); for (const z of [-1.05, 0, 1.05]) P('cyl', '#cfd6d8', z, 10.55, 0, .05, .18, .05); }
@@ -358,6 +356,12 @@ function stretchI(XS){
     const ty = rng(); if (ty < .35) liveOak(s + rr(-5, 5), sd * (X - rr(1, 3)), rr(.9, 1.3), .5, 0); else if (ty < .55) sabal(s + rr(-4, 4), sd * (X - 1.2), 0); else if (ty < .7) crape(s + rr(-4, 4), sd * (X - 1));
     if (rng() < .3){ fr(s + rr(-3, 3), sd * (X - .6), 0, sd > 0 ? 0 : Math.PI); P('box', '#8a6a4a', 0, .9, 0, .08, 1.8, rr(6, 12)); }
   }
+  // the wooded slope on the left from the roundabout to the bridge (photos 300 to 312), and the white condo up on the hill
+  for (let s = sAt(299.6); s < sAt(315.4); s += rr(4, 7)){
+    const k = stopAt(s), x = -(L1(k) + rr(1.5, 30)); if (!free(s, x, 4)) continue; const t = rng();
+    if (t < .4) liveOak(s, x, rr(.8, 1.25), .5, 0); else if (t < .62) pine(s, x); else if (t < .74) magnolia(s, x); else if (t < .9) backdrop(s, x); else { fr(s, x); shrub(0, 0, 0, rr(.8, 1.4)); }
+  }
+  front(305.5, -1, L1(305.5) + 58); condo(30, 18, 5, {mat:'stucco#f2f0ea', allBalc:true, roofCol:'#3a6a8a'});
   // the big oak over the road at stop 322, as in the photo
   liveOak(sAt(321.8), -(L2(322) - 1), 1.7, .9, 0);
   // the roundabout's island (left of the curve), grass and palms
@@ -365,7 +369,43 @@ function stretchI(XS){
   sabal(sAt(298.7), -(RH + 12), 0);
   backFill(k0, k1, 1, R2(330) + 14, R2(330) + 50, {pad:8}); backFill(k0, k1, -1, L2(330) + 14, L2(330) + 50, {pad:8});
   signals(XS.find(x => x.k === 336), 1, -(RH + 3.8 + .3));
+  endView(XS.find(x => x.k === 336));
   return {R:k => k < 312 ? R1(k) : R2(k), L:k => k < 312 ? L1(k) : L2(k)};
+}
+// What the rider sees as they stop at Cervantes (photo 336): N 17th Ave going on north between bungalows, oaks and palms,
+// the houses across Cervantes facing it, a brick church on the far corner, wood poles and wires along Cervantes, trees
+// beyond. All of it is past the end of the track, laid out from the track's last point.
+function endView(cx){
+  const sE = W.T.len - .01, sC = cx.s, back = sC - sE;          // Cervantes' center line, as a z offset from the end (positive: behind)
+  const LEN = 150, ROW = [-1, 1];
+  // the street: pavement, the double yellow, curbs, grass strips, walks
+  withOffset(0, -LEN / 2, () => { fr(sE, 0);
+    P('box', '#58595b', 0, .005, 0, 2 * RH, .02, LEN); for (const d of [-.1, .1]) P('box', '#d8b23a', d, .02, 0, .1, .01, LEN);
+    for (const sd of ROW){ P('box', '#b9b6ac', sd * (RH + .15), .075, 0, .3, .15, LEN); P('box', '#6f8a46', sd * (RH + 1.5), .06, 0, 2.4, .1, LEN); P('box', '#c9c6bd', sd * (RH + 3.45), .07, 0, 1.5, .12, LEN); }
+  });
+  // bungalows along 17th beyond Cervantes, facing it, with oaks, palms and crape myrtles in the yards
+  for (const sd of ROW) for (let z = -16; z > -LEN + 8; z -= rr(15, 20)){
+    withOffset(0, z, () => {
+      frontS(sE, sd, RH + 4.2 + rr(6, 9)); cottage(rr(9, 12), rr(10, 13), {roof:rng() < .5 ? 'hip' : 'gable', h:rng() < .2 ? 6.4 : 3.3});
+      const t = rng(); if (t < .4) liveOak(sE, sd * (RH + 4.6 + rr(0, 2)), rr(.9, 1.3), .5, 0); else if (t < .6) sabal(sE, sd * (RH + 5), 0); else if (t < .75) crape(sE, sd * (RH + 4.8));
+    });
+  }
+  // across Cervantes: houses facing it on both sides of 17th, a brick church on the left corner
+  for (const sd of ROW) for (let d = 18; d < 140; d += rr(16, 22)){
+    withOffset(sd * d, back - cx.hw - 13, () => {
+      if (sd < 0 && d < 30){ fr(sE, 0, 0, Math.PI / 2); const w = 14, dd = 24, h = 7; P('box', 'brk#9a4e3a', dd / 2, h / 2, 0, dd, h, w); P('gable', '#4e4440', dd / 2, h, 0, dd + .8, 4.2, w + .8); P('box', 'brk#8a4434', 1.6, h + 2.6, 0, 3.2, 5.2, 3.2); P('cone4', '#3e3a3a', 1.6, h + 7.2, 0, 2.4, 4, 2.4); P('box', '#f2eee4', -.06, 2.2, 0, .1, 3.6, 2.2); P('box', 'glass', -.06, h + 1.4, 0, .1, 1.6, .9); return; }
+      fr(sE, 0, 0, Math.PI / 2); cottage(rr(9, 12), rr(10, 12), {roof:rng() < .5 ? 'hip' : 'gable', h:rng() < .2 ? 6.4 : 3.3});
+    });
+    const t = rng(); withOffset(sd * (d + rr(4, 8)), back - cx.hw - 4, () => { if (t < .45) sabal(sE, 0, 0); else if (t < .75) liveOak(sE, 0, rr(.9, 1.3), .5, 0); });
+  }
+  // and along Cervantes this side of it, the corners: houses facing Cervantes past the first ones on 17th
+  for (const sd of ROW) for (let d = 34; d < 140; d += rr(17, 23)) withOffset(sd * d, back + cx.hw + 13, () => { fr(sE, 0, 0, -Math.PI / 2); cottage(rr(9, 12), rr(10, 12), {roof:rng() < .5 ? 'hip' : 'gable', h:3.3}); });
+  // wood poles and wires down the far side of Cervantes
+  for (let d = -150; d <= 150; d += 38) withOffset(d, back - cx.hw - 2, () => { fr(sE, 0); P('taper', '#6a5a46', 0, 5.5, 0, .17, 11, .17); P('box', '#5e4e3a', 0, 10.4, 0, .12, .12, 2.4); });
+  withOffset(0, back - cx.hw - 2, () => { fr(sE, 0); for (const z of [-1.05, 0, 1.05]) P('box', '#26282a', 0, 10.5, z, 300, .03, .03); });
+  // trees on the rise beyond, the far edge of what is drawn
+  for (let i = 0; i < 46; i++){ const x = rr(-260, 260), z = rr(-LEN - 10, -LEN - 120); if (Math.abs(x) < 12) continue; withOffset(x, z, () => backdrop(sE, 0)); }
+  for (let i = 0; i < 30; i++){ const x = (rng() < .5 ? -1 : 1) * rr(150, 280), z = rr(-LEN, back + 40); withOffset(x, z, () => backdrop(sE, 0)); }
 }
 
 // ================================================================ all of it
@@ -378,7 +418,7 @@ export function buildLayout(XSall, TXD){
   for (const x of XS){
     const st = edgeOf(x.k), main = x.k < 137 ? 'PALAFOX ST' : x.k < 182 ? 'S JEFFERSON ST' : x.k < 196.6 ? 'E MAIN ST' : x.k < 297 ? 'BAYFRONT PKWY' : 'N 17TH AVE';
     const edge = sd => sd > 0 ? (x.k < 64 && x.k > 45 ? RH + 1.8 : x.k < 64 ? RH + 5.6 : st.R(x.k) - (st.R(x.k) - RH > 9 ? st.R(x.k) - RH - 5.9 : 2.4 + .3)) : (x.k < 64 ? RH + 28.75 - 3 - .3 : -(-st.L(x.k)) - 2.6);
-    sideStreet(x, sd => Math.max(RH + .3, edge(sd)), {main, len:x.k > 297 ? 60 : 70});
+    sideStreet(x, sd => Math.max(RH + .3, edge(sd)), {main, len:x.k === 336 ? 160 : x.k > 297 ? 60 : 70});
     if (x.signal && x.k < 336) signals(x, x.big ? 1 : 0, -Math.max(RH + .3, edge(-1)));
   }
 }

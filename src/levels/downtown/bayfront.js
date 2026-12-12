@@ -37,8 +37,10 @@ function shapes(){
 function handMat(){
   if (handTex) return handTex; const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
   g.fillStyle = '#ffd23a'; g.strokeStyle = '#3a2a10'; g.lineWidth = 3;
-  const r = (x, y, w, h) => { g.beginPath(); g.roundRect(x, y, w, h, w / 2); g.fill(); g.stroke(); };
-  r(14, 8, 8, 26); r(24, 4, 8, 30); r(34, 6, 8, 28); r(44, 12, 7, 22); g.beginPath(); g.roundRect(14, 26, 37, 30, 10); g.fill(); g.stroke(); g.save(); g.translate(14, 40); g.rotate(-.8); r(-4, -18, 8, 22); g.restore();
+  // rounded boxes drawn by hand (older iPhone Safari has no roundRect)
+  const rr2 = (x, y, w, h, k) => { g.beginPath(); g.moveTo(x + k, y); g.arcTo(x + w, y, x + w, y + h, k); g.arcTo(x + w, y + h, x, y + h, k); g.arcTo(x, y + h, x, y, k); g.arcTo(x, y, x + w, y, k); g.closePath(); g.fill(); g.stroke(); };
+  const r = (x, y, w, h) => rr2(x, y, w, h, w / 2);
+  r(14, 8, 8, 26); r(24, 4, 8, 30); r(34, 6, 8, 28); r(44, 12, 7, 22); rr2(14, 26, 37, 30, 10); g.save(); g.translate(14, 40); g.rotate(-.8); r(-4, -18, 8, 22); g.restore();
   g.fillStyle = '#ffd23a'; g.fillRect(16, 28, 33, 12);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return handTex = new THREE.SpriteMaterial({map:t, depthTest:false, transparent:true});
 }

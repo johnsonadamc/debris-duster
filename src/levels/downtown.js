@@ -16,6 +16,9 @@ import { tickCrane, craneState } from './downtown/square.js';
 import { actionHook, tickAction, tickDodges, tally, dodgeStat } from './downtown/action.js';
 import { tickMarket } from './downtown/market.js';
 import { tickParade, paradeStat } from './downtown/parade.js';
+import { tickBirds, fishGot } from './downtown/birds.js';
+import { tickBayfront, fiveStat } from './downtown/bayfront.js';
+import { tickBridge, tagStat } from './downtown/bridge.js';
 
 const SUN = new THREE.Vector3(-.3, .82, .48).normalize();   // late morning from the south-east: the rider heads south, the east side lit
 export default {
@@ -29,7 +32,10 @@ export default {
   scenery(){ buildPalafox(); },
   throwHook: actionHook,
   // the cleared card: what was done instead of piles
-  card(){ const [a, b] = dodgeStat('statue'), [c, d] = dodgeStat('bird'), [e] = paradeStat(); return [['STATUES DODGED', `${a} OF ${b}`], ['BEADS CAUGHT', e], ['HIGH FIVES', tally('five')], ['BRIDGE TAGS', tally('tag')], ['BIRDS DUCKED', `${c} OF ${d}`], ['BEST COMBO', G.best]]; },
+  card(){
+    const [a, b] = dodgeStat('statue'), [c, d] = dodgeStat('bird'), [e] = paradeStat(), [f, g] = fiveStat(), [h, i] = tagStat();
+    return [['STATUES DODGED', `${a} OF ${b}`], ['BEADS CAUGHT', e], ['BIRDS DUCKED', `${c} OF ${d}`], ['THE FISH', fishGot() ? 'CAUGHT' : 'DROPPED'], ['HIGH FIVES', `${f} OF ${g}`], ['BRIDGE TAGS', `${h} OF ${i}`]];
+  },
   crane: craneState,
-  tick(dt){ tickSky(SUN); showChunks(G.ps - 60, G.ps + 300, G.ps - 30, G.ps + 66); tickCrane(dt); tickAction(); tickDodges(); tickMarket(); tickParade(dt); }
+  tick(dt){ tickSky(SUN); showChunks(G.ps - 60, G.ps + 300, G.ps - 30, G.ps + 66); tickCrane(dt); tickAction(); tickDodges(); tickMarket(); tickParade(dt); tickBirds(dt); tickBayfront(dt); tickBridge(dt); }
 };

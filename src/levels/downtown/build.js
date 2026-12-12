@@ -19,6 +19,9 @@ import { buildLayout } from './layout.js';
 import { resetAction } from './action.js';
 import { buildMarket } from './market.js';
 import { buildParade } from './parade.js';
+import { buildBirds } from './birds.js';
+import { buildBayfront } from './bayfront.js';
+import { buildBridge } from './bridge.js';
 
 export let XS = [];
 export function buildPalafox(){
@@ -31,7 +34,7 @@ export function buildPalafox(){
   buildBlocks(sAt(P1), TXD, {coq:TXD.coqMat, grass:flatMap(TX.grass)}, XS);
   buildPelicans();
   buildLayout(XS, TXD);
-  buildMarket(); buildParade();
+  buildMarket(); buildParade(); buildBirds(); buildBayfront(); buildBridge();
   makeSky(undefined, { cover:.4 });
   W.sv = {sAt, stopAt};                          // test hook: photo N of the drive is at W.sv.sAt(N)
   flushKit(W.LG); showChunks(-60, 300);

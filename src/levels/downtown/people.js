@@ -86,7 +86,7 @@ export class Mob {
       at(a.s); _p4.copy(tp).addScaledVector(tr, a.x); _p4.y += a.y || 0; _q4.setFromAxisAngle(_Y, yawOf(tf) + (a.face || 0)); _s4.setScalar(a.sc || 1);
       _m4.compose(_p4, _q4, _s4); const i = m.count++; m.setMatrixAt(i, _m4); m.setColorAt(i, _c4.set(a.col || '#ffffff'));
     }
-    for (const m of Object.values(this.meshes)){ m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
+    for (const m of Object.values(this.meshes)){ m.visible = m.count > 0; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
   }
 }
 // One figure's geometry (not registered with the kit), for a Mob.

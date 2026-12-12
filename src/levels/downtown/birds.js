@@ -156,6 +156,7 @@ export function buildBirds(){
   buildDivers(); buildOsprey(); buildGulls(); buildPlungers();
 }
 export function tickBirds(dt){ tickDivers(dt); tickOsprey(dt); tickGulls(dt); tickPlungers(dt); }
+export { geos as birdGeo, SP as BIRDS, MAT as BIRD_MAT, wings };   // the beach's pelicans and sandpipers (pensacola-beach/wildlife.js)
 export const fishGot = () => !!(osprey && osprey.got);
 export const fishPeek = () => osprey && {s:osprey.s, x:osprey.x, st:osprey.st, got:osprey.got, dropped:!!osprey.dropped, fy:osprey.f.position.y};   // for tests
 void pickA;

@@ -72,7 +72,7 @@ export function crash(h){
   if (G.tires <= 0) gameOver(['OUT OF TIRES.', 'THE E-BIKE IS TOAST.']);
 }
 // Par time for the current street: the ride at cruising speed with no boost, plus a little slack.
-export const parTime = () => Math.round((W.T.len - (W.level.start || 0)) / W.level.speed * PAR_SLACK);
+export const parTime = () => Math.round(((W.level.endAt || W.T.len) - (W.level.start || 0)) / W.level.speed * PAR_SLACK);   // endAt: a street that ends short of its track
 export function finishLevel(){
   const stats = G.stats;
   for (const p of W.piles) if (!p.done && !p.tg){ p.done = true; if (p.t === 'mixed') stats.ok++; else stats.miss++; }

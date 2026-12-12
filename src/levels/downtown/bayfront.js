@@ -17,14 +17,16 @@ import { rng, rr, pickA } from '../../rng.js';
 import { at, tp, tf, tr, yawOf, worldAt } from '../../world/track.js';
 import { launchJets, JET_KIT } from '../../entities/jets.js';
 import { tone, roar } from '../../audio.js';
-import { sAt } from './route.js';
+import { sAt, BAYF } from './route.js';
 import { RH } from './street.js';
 import { figGeo, Mob, STRIDE } from './people.js';
 import { addZone, win } from './action.js';
 
 // ---------------------------------------------------------------- the run club
 const CLUB = ['#c8f02a', '#c8f02a', '#c8f02a', '#20b8a8', '#20b8a8', '#f4f4f2', '#ff6a3a', '#2a2a30', '#e83a8a'];
-const GROUPS = [[200.5, 5], [207, 7], [214.5, 4], [221, 6], [229, 8], [237.5, 5], [251, 6], [258.5, 7], [266, 4], [272.5, 6], [279, 5]];   // [stop, runners]
+// [stop, runners]: one club out on its long run, in four bunches (Adam found Bayfront "too busy and redundant" and asked
+// to keep the run club).
+const GROUPS = [[205, 7], [226, 9], [248, 7], [270, 9]];
 let mob = null, runners = [], handTex = null, hands = [];
 function shapes(){
   const looks = [
@@ -112,9 +114,9 @@ function tickShow(dt){
 }
 
 export function buildBayfront(){
-  J0 = sAt(197.5); J1 = sAt(294); prog = 0; gap = 0; showOn = false; line = '';
+  J0 = sAt(BAYF.med0); J1 = sAt(294); prog = 0; gap = 0; showOn = false; line = '';
   buildRunners();
-  addZone({s0:sAt(199), s1:sAt(286), label:'WAVE', sub:'hand up? wave back', color:'#1e6aa8', glow:'#6ac4ff', banner:['THE RUN CLUB TAKES BAYFRONT.', 'WAVE TO EVERY RUNNER WITH A HAND UP.'], use:wave, aim:aimWave});
+  addZone({s0:sAt(GROUPS[0][0] - 2), s1:sAt(286), label:'WAVE', sub:'hand up? wave back', color:'#1e6aa8', glow:'#6ac4ff', banner:['THE RUN CLUB TAKES BAYFRONT.', 'WAVE TO EVERY RUNNER WITH A HAND UP.'], use:wave, aim:aimWave});
 }
 export function tickBayfront(dt){ tickRunners(dt); tickShow(dt); }
 export const waveStat = () => [hands.filter(r => r.done).length, hands.length];

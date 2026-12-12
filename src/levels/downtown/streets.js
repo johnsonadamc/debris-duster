@@ -42,7 +42,7 @@ export function lay(k0, k1, sd, bands, XS, opt = {}){
     const xa = s => X(i, s), xb = s => X(i + 1, s), lo = s => Math.min(xa(s), xb(s)), hi = s => Math.max(xa(s), xb(s));
     for (const [s0, s1] of spans){
       if (bd.t === 'lane' || bd.t === 'park' || bd.t === 'angle' || bd.t === 'bike' || bd.t === 'gutter') vstrip(s0, s1, lo, hi, 0, asph(), 'm', 'm', 4);
-      else if (bd.t === 'curb'){ vwall(s0, s1, xa, 0, .15, M.curbF); vstrip(s0, s1, lo, hi, .15, M.curbC, 0, 1, 4, 2); }
+      else if (bd.t === 'curb'){ vwall(s0, s1, bd.face === 'out' ? xb : xa, 0, .15, M.curbF); vstrip(s0, s1, lo, hi, .15, M.curbC, 0, 1, 4, 2); }   // face:'out' for a median's far curb
       else if (bd.t === 'walk') vstrip(s0, s1, lo, hi, .14, bd.mat || M.walk, 'm', 'm', 4, 2);
       else if (bd.t === 'grass') vstrip(s0, s1, lo, hi, .1, M.grass, 'm', 'm', 4, 3);
       else if (bd.t === 'mulch') vstrip(s0, s1, lo, hi, .12, M.mulch, 0, 1, 8, 2);

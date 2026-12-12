@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import { W } from '../../state.js';
 import { SPECIAL } from '../../render/materials.js';
 import { TX, chunks } from '../12th-avenue/kit.js';
-import { stopAt } from './route.js';
+import { stopAt, BAYF } from './route.js';
 import { RH, vstrip, flatMap } from './street.js';
 
 const CELL = 25;                                   // spatial hash of track samples
@@ -47,8 +47,8 @@ function at2(s, x){ const T = W.T, u = Math.max(0, Math.min(1, s / T.len)), fi =
 export function wet(k, x){
   if (k >= 138 && k <= 146.5 && x > 3) return true;
   if (k > 146.5 && k <= 166 && x > 4 && x < 80) return true;
-  if (k >= 196 && k <= 297 && x > 3) return true;
-  if (k > 297 && k <= 312 && x > 28) return true;
+  if (k >= BAYF.bay && k <= 301.5 && x > 3) return true;    // before it, the corner onto Bayfront and the porch house's lawn are dry land; on round the outside of the ring
+  if (k > 301.5 && k <= 312 && x > 22) return true;          // the bayou past 17th Ave's lawn
   return false;
 }
 // The bluff north of Bayfront: East Hill climbs away from the water on the left.

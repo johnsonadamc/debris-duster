@@ -1,5 +1,7 @@
-// Birds from Main St to the bay and along Bayfront (Adam: "dodging osprey birds, herons, and other pelicans that are
-// swooping over the parkway towards the water, diving in to catch fish", and "an osprey drops a fish to pick up").
+// Birds from Main St to the bay (Adam: "dodging osprey birds, herons, and other pelicans that are swooping over the
+// parkway towards the water, diving in to catch fish", and "an osprey drops a fish to pick up"). After his first ride
+// Bayfront was "too busy and redundant", so the divers stop at the bay and Bayfront keeps only the run club, the jets and
+// a couple of pelicans plunging far out on the water.
 // - Divers: a brown pelican, a great blue heron or a laughing gull comes off the bluff on the left, aims at where the
 //   rider is about 50 m out and glides down across the road toward the water; its shadow on the road marks the spot.
 //   Their place is a function of the rider's distance (like everything that moves on this street), so a bird is always
@@ -14,7 +16,7 @@ import { worldAt } from '../../world/track.js';
 import { Solid } from '../../world/models.js';
 import { showBanner } from '../../ui/hud.js';
 import { tone, noise } from '../../audio.js';
-import { sAt } from './route.js';
+import { sAt, BAYF } from './route.js';
 import { RH } from './street.js';
 import { win } from './action.js';
 
@@ -53,8 +55,8 @@ function fishGeo(){
 }
 
 // ---------------------------------------------------------------- the divers
-// [stop, kind]: between Main St and the bay, then along Bayfront.
-const DIVERS = [[105.6, 'pelican'], [111.6, 'gull'], [117.6, 'heron'], [123.2, 'pelican'], [130.4, 'gull'], [204.6, 'pelican'], [224, 'heron'], [253, 'pelican'], [277.5, 'gull']];
+// [stop, kind]: between Main St and the bay.
+const DIVERS = [[105.6, 'pelican'], [111.6, 'gull'], [117.6, 'heron'], [123.2, 'pelican'], [130.4, 'gull']];
 const SAY = {pelican:['PELICAN DIVE!', 'IT WAS AIMING FOR A FISH.'], heron:['GREAT BLUE HERON!', 'IT HAS THE RIGHT OF WAY.'], gull:['SEAGULL!', 'IT WANTED YOUR SNACK.']};
 let divers = [], osprey = null, gulls = [], plungers = [], shadowGeo = null, shadowMat = null, splashGeo = null, splashMat = null, told = false;
 const LEAD = 52;                                       // the bird sets off when the rider is this far from its spot
@@ -132,7 +134,7 @@ function tickGulls(dt){
 }
 function buildPlungers(){
   splashGeo = splashGeo || new THREE.RingGeometry(.4, 1.2, 16); splashMat = splashMat || new THREE.MeshBasicMaterial({color:'#ffffff', transparent:true, opacity:.8, depthWrite:false});
-  for (let i = 0; i < 3; i++){ const b = bird('pelican'), sp = new THREE.Mesh(splashGeo, splashMat.clone()); sp.rotation.x = -Math.PI / 2; sp.visible = false; W.LG.add(b, sp); plungers.push({b, sp, t:-i * 2.3, s:0, x:0}); }
+  for (let i = 0; i < 2; i++){ const b = bird('pelican'), sp = new THREE.Mesh(splashGeo, splashMat.clone()); sp.rotation.x = -Math.PI / 2; sp.visible = false; W.LG.add(b, sp); plungers.push({b, sp, t:-i * 2.3, s:0, x:0}); }
 }
 let BAY0 = 0, BAY1 = 0;
 function tickPlungers(dt){
@@ -140,7 +142,7 @@ function tickPlungers(dt){
   for (const q of plungers){
     q.b.visible = on && q.t > 0; q.sp.visible = false; if (!on){ q.t = -1; continue; }
     q.t += dt; if (q.t < 0) continue;
-    if (!q.s || q.t > 6.5){ q.t = 0; q.s = G.ps + rr(50, 120); q.x = rr(22, 60); }
+    if (!q.s || q.t > 6.5){ q.t = 0; q.s = G.ps + rr(50, 120); q.x = rr(52, 85); }   // out past the park's seawall
     const t = q.t;
     if (t < 3){ worldAt(q.s + 12 - t * 4, q.x - 4 + t * 1.4, 13 - t * .6, q.b.position); worldAt(q.s + 11 - t * 4, q.x - 4 + t * 1.4 + .4, 13 - t * .6, _c); q.b.lookAt(_c); wings(q.b, Math.sin(t * 7), 0); }
     else if (t < 3.8){ const u = (t - 3) / .8; worldAt(q.s, q.x, Math.max(0, 11.2 * (1 - u * u)), q.b.position); worldAt(q.s - .2, q.x, -5, _c); q.b.lookAt(_c); wings(q.b, 0, 1); }
@@ -149,7 +151,7 @@ function tickPlungers(dt){
 }
 
 export function buildBirds(){
-  divers = []; gulls = []; plungers = []; osprey = null; told = false; BAY0 = sAt(200); BAY1 = sAt(292);
+  divers = []; gulls = []; plungers = []; osprey = null; told = false; BAY0 = sAt(BAYF.bay + 1); BAY1 = sAt(292);
   shadowGeo = shadowGeo || new THREE.CircleGeometry(.6, 14); shadowMat = shadowMat || new THREE.MeshBasicMaterial({color:'#000000', transparent:true, opacity:.4, depthWrite:false});
   buildDivers(); buildOsprey(); buildGulls(); buildPlungers();
 }

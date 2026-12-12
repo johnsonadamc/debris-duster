@@ -15,7 +15,7 @@ import { W, G } from '../state.js';
 import { PILES } from '../config.js';
 import { useRng, seeded } from '../rng.js';
 import { tickSky, HORIZON } from './12th-avenue/sky.js';
-import { trackPoints, sAt, stopAt } from './downtown/route.js';
+import { trackPoints, sAt, stopAt, CORNER, BAYF } from './downtown/route.js';
 import { SQ } from './downtown/street.js';
 import { PARKS } from './downtown/streets.js';
 import { HILL } from './downtown/layout.js';
@@ -29,6 +29,7 @@ import { tickParade, paradeStat, paradePeek } from './downtown/parade.js';
 import { tickBirds, fishGot, fishPeek } from './downtown/birds.js';
 import { tickBayfront, waveStat, wavePeek, showPeek, showLine } from './downtown/bayfront.js';
 import { tickBridge, tagStat, tagPeek } from './downtown/bridge.js';
+import { END, tickEnd, wid } from './downtown/hill.js';
 
 // From the plaza, Jefferson St and Main St the rider can see back across the block to lower Palafox, which is far behind
 // on the track: those chunks stay shown there too.
@@ -55,18 +56,27 @@ function pileSwap(p){
   deal[key] = (deal[key] || 0) + 1; p.t = list[(deal[key] - 1) % list.length];
 }
 // Where a pile may lie: at the curb on the right (the rider's side) almost everywhere, on the median of Bayfront instead
-// (the run club has the right side there), on the square's edge and round the plaza on the left too. None in the parade
-// (barricades and the crowd), at the explorer's statue, in the roundabout, at the bridge, next to a parked car or in a
-// side street, and none in the last stretch, where the ride stops behind the cars at the light.
+// (the run club has the right side there), on the square's edge and round the plaza on the left too, and on both sides up
+// the hill past the Graffiti Bridge (the house piles). None in the parade (barricades and the crowd), at the explorer's
+// statue, in the roundabout, at the bridge, next to a parked car or in a side street, and none in the last stretch,
+// where the ride stops behind the cars at the light (END, hill.js). So that the flags stay busy the whole way (Adam: "too
+// many empty stretches"), a pile the generator drops in a side street is moved to the nearer corner past it, and one on a
+// side with no room goes to the other side (p.s and p.side are changed here). On Bayfront there are fewer, at least
+// 60 m apart: the run club and the Blue Angels have that stretch.
+let lastS = -1e9;
+const inStreet = s => XS.find(x => Math.abs(s - x.s) < x.hw + 4);
 function pileOk(p){
-  const k = stopAt(p.s), sd = p.side, sb = sAt(HILL.bridge);
-  if (p.s < START() + 20 || p.s > W.T.len - 50) return false;
-  if (XS.some(x => Math.abs(p.s - x.s) < x.hw + 4)) return false;
-  if ((k > PARADE.k0 - 2 && k < PARADE.k1 + 1.5) || (k > 138.4 && k < 141.6) || (k > 293 && k < 302) || (p.s > sb - 75 && p.s < sb + 12)) return false;
-  const bay = k > 198 && k < 292, left = (k > SQ.n + .4 && k < SQ.s - .4) || (k > 137.2 && k < 146.8) || bay;
-  if (sd < 0 ? !left : bay) return false;
-  if (sd > 0 && PARKS.some(([s, side]) => side > 0 && Math.abs(s - p.s) < 3.4)) return false;
-  return true;
+  const x = inStreet(p.s);
+  if (x){ const fwd = x.s + x.hw + 4.5, back = x.s - x.hw - 4.5; p.s = fwd - p.s < p.s - back || back - lastS < 24 ? fwd : back; if (inStreet(p.s)) return false; }
+  const k = stopAt(p.s), sb = sAt(HILL.bridge);
+  if (p.s < START() + 20 || p.s > END.s - 14 || p.s - lastS < 22) return false;
+  if ((k > PARADE.k0 - 2 && k < PARADE.k1 + 1.5) || (k > 138.4 && k < 141.6) || (k > 295.2 && k < 303.5) || (p.s > sb - 75 && p.s < sb + 12)) return false;
+  if (k > CORNER - 1.2 && k < CORNER + 1.4) return false;                 // nothing in the turn itself
+  const bay = k > BAYF.med1 && k < 292, left = (k > SQ.n + .4 && k < SQ.s - .4) || (k > 137.2 && k < 146.8) || bay || (k > 319.8 && wid(k) < .02), right = !bay;   // the left curb moves out where 17th Ave widens for the light
+  if (bay && p.s - lastS < 60) return false;
+  if (p.side < 0 ? !left : !right){ if (!(p.side < 0 ? right : left)) return false; p.side = -p.side; }
+  if (p.side > 0 && PARKS.some(([s, side]) => side > 0 && Math.abs(s - p.s) < 3.4)) return false;
+  lastS = p.s; return true;
 }
 // The ride starts just past the Cervantes intersection (Adam: cut the first half second, "start off across the initial
 // intersection").
@@ -74,14 +84,15 @@ const START = () => sAt(1) + 15;
 export default {
   name:'DOWNTOWN', hood:'PALAFOX ST, BAYFRONT PKWY, 17TH AVE', kind:'scenic', bonus:true, preview:true, seed:12, rh:4.4, speed:11, flags:[0, 1], labels:true, shadows:true,
   get start(){ return START(); },
+  get endAt(){ return END.s; },                   // the street ends behind the cars at the Cervantes light (hill.js), short of the track's end
   pts:trackPoints(),
   sky:'#9cc0e0', fog:[HORIZON, 70, 340], hemi:['#d8e6f2', '#5a6a40', 1.12], sun:['#fff0d8', 2.1],
   piles:{limbs:1, plywood:1}, pileOk, pileSwap, parkPiles:[...new Set(Object.values(KIT).flatMap(o => [...o.veg, ...o.other]))],
-  haz:{}, hazOk:() => false, pg:[24, 34], hg:[30, 46], singers:0, joggers:0,
+  haz:{}, hazOk:() => false, pg:[28, 40], hg:[30, 46], singers:0, joggers:0,
   pups:[null, 'battery', null],
   brag:'Downtown is open again.',
   learn:'FLAG THE PILES AS ALWAYS. A THIRD BUTTON POPS UP FOR THE PARADE, THE RUN CLUB AND THE BRIDGE.',
-  scenery(){ LOW = null; deal = {}; const main = useRng(seeded(1559)); buildPalafox(); useRng(main); },   // its own stream: the piles dealt after it do not move when the scenery changes
+  scenery(){ LOW = null; deal = {}; lastS = -1e9; const main = useRng(seeded(1559)); buildPalafox(); useRng(main); },   // its own stream: the piles dealt after it do not move when the scenery changes
   throwHook: actionHook,
   // the cleared card: the piles, then what each stretch asked
   card(){
@@ -92,5 +103,5 @@ export default {
   evLine: showLine,                               // the HUD's small second line names each Blue Angels maneuver as it flies
   // test hook (scripts/downtownplay.mjs, smoke.mjs): where each action is and what has been done
   probe: () => ({zones:zoneList(), mark:markPeek(), parade:paradePeek(), wave:wavePeek(), fish:fishPeek(), tags:tagPeek(), show:showPeek(), statues:dodgeStat('statue'), birds:dodgeStat('bird'), tally:{wave:tally('wave'), tag:tally('tag'), beads:tally('beads'), fish:tally('fish')}}),
-  tick(dt){ tickSky(SUN); show(); tickCrane(dt); tickAction(); tickDodges(); tickMarket(); tickParade(dt); tickBirds(dt); tickBayfront(dt); tickBridge(dt); }
+  tick(dt){ tickSky(SUN); show(); tickCrane(dt); tickAction(); tickDodges(); tickMarket(); tickParade(dt); tickBirds(dt); tickBayfront(dt); tickBridge(dt); tickEnd(dt); }
 };

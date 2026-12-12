@@ -42,7 +42,7 @@ export function hud(){
   bat.classList.toggle('use', use); bat.classList.toggle('low', low); bat.classList.toggle('out', out);
   bb.classList.toggle('low', low); bb.classList.toggle('out', out); $('blab').textContent = out ? 'EMPTY' : 'BOOST';
   $('combo').textContent = mult() > 1 ? 'X' + mult() : ''; $('dia').textContent = diamond > 0 ? 'X2 ' + Math.ceil(diamond) : (G.evText || '');
-  $('progf').style.width = Math.min(100, G.ps / W.T.len * 100) + '%';
+  $('progf').style.width = Math.min(100, G.ps / (W.level.endAt || W.T.len) * 100) + '%';
 }
 const flagRow = (f, isNew, eg) => `<div class="fl"><span class="sw" style="background:${FL[f].c};color:${FL[f].c}"></span><span><span style="color:${FL[f].c}"><span class="key">${"ASD"[f]} = </span>${FL[f].n} FLAG</span>${isNew ? '<span class="new">NEW</span>' : ''}<br>${FL[f].ex}${eg ? `<br><span class="dim">${eg}</span>` : ''}</span></div>`;
 // Street 1's how-to line: the white arrow in the game is the cone that hovers over the next pile (entities/props.js makeMarker).

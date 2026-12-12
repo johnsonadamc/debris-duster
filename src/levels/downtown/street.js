@@ -173,7 +173,7 @@ function crossStreet(x, asph){
 }
 
 // Mast-arm signals on two corners: heads lit, green toward the rider (downtown got its power back first).
-export function signals(x, kind, xlOverride){
+export function signals(x, kind, xlOverride, lit = 'sigG'){   // lit: what the heads facing the rider show (sigG, sigR)
   if (!x) return;
   const xl = xlOverride ?? (x.s < sAt(SQ.n) ? -10.8 : leftCurb(x.k)), xr = x.xr ?? RH;
   for (const [sd, zz] of [[1, -1], [-1, 1]]){
@@ -184,7 +184,7 @@ export function signals(x, kind, xlOverride){
     const facing = zz < 0 ? 0 : Math.PI;           // the heads on the near pole face the rider; the far ones face away
     for (const k of [2.4, 5.2, reach - .4]){
       P('box', '#20232a', -sd * k, 6.2, 0, .4, 1.2, .34, 0, facing, 0); P('box', '#20232a', -sd * k, 6.2, (facing ? 1 : -1) * .22, .62, 1.4, .05, 0, facing, 0);
-      for (const [j, m] of [[.38, 'sigOff'], [0, 'sigOff'], [-.38, 'sigG']]) P('cyl', zz < 0 ? m : 'sigOff', -sd * k, 6.2 + j, (facing ? 1 : -1) * .19, .12, .05, .12, Math.PI / 2, 0, 0);
+      for (const [j, m] of [[.38, lit === 'sigR' ? 'sigR' : 'sigOff'], [0, 'sigOff'], [-.38, lit === 'sigG' ? 'sigG' : 'sigOff']]) P('cyl', zz < 0 ? m : 'sigOff', -sd * k, 6.2 + j, (facing ? -1 : 1) * .19, .12, .05, .12, Math.PI / 2, 0, 0);
     }
     P('box', blade(x.name), -sd * (reach - 1.6), 7.35, 0, 2.6, .4, .04);
     P('cyl', '#3a3c40', 0, 8.4, 0, .1, 2.4, .1); seg('#3a3c40', 0, 9.4, 0, -sd * 2.2, 9.9, 0, .06, .05); P('box', '#c8ccd0', -sd * 2.5, 9.8, 0, .9, .16, .42);

@@ -10,7 +10,6 @@ import { W, G } from '../../state.js';
 import { rng, rr, pickA } from '../../rng.js';
 import { worldAt, place } from '../../world/track.js';
 import { Solid, paintMat, workerGeo, coneGeo, drumGeo } from '../../world/models.js';
-import { SPECIAL } from '../../render/materials.js';
 import { P, seg, fr, GEO, defMat, signMat } from '../12th-avenue/kit.js';
 import { quad } from '../12th-avenue/street.js';
 import { liveOak } from '../12th-avenue/flora.js';
@@ -119,6 +118,7 @@ const luff = r => HD + Math.acos(Math.min(.995, Math.max(.05, r / HL)));
 // By the rider's stop number: rigged and waiting, lift (8.6 to 9.8), swing out and over the trees (9.8 to 11.8),
 // lower onto the flatbed (11.8 to 13). The soldier keeps facing the way the tagline holds him and turns with the boom.
 export function tickCrane(dt, force = false){
+  if (ARROW) ARROW.emissive.setScalar(G.time % 1.2 < .7 ? 1 : 0);           // the arrow board flashes
   if (!K) return;
   const k = force ? 0 : stopAt(G.ps), lift = ease((k - 8.6) / 1.2), swing = ease((k - 9.8) / 2), lower = ease((k - 11.8) / 1.2);
   const yawB = K.y0 + (K.y1 - K.y0) * swing, r = K.r0 + (K.r1 - K.r0) * swing, phi = luff(r);
@@ -146,11 +146,12 @@ function closure(){
   GEO.dtCone ||= coneGeo(); GEO.dtDrum ||= drumGeo(); defMat('paint', paintMat());
   const lineX = s => s < s1 ? -RH + (x + RH) * (s - s0) / (s1 - s0) : s > s2 ? x - (x + RH) * (s - s2) / (s3 - s2) : x;
   for (let s = s0; s <= s3; s += s < s1 || s > s2 ? 2.2 : 4.4){ fr(s, lineX(s)); P(s < s1 || s > s2 ? 'dtDrum' : 'dtCone', 'paint', 0, 0, 0, 1, 1, 1); }
-  // arrow board on its trailer at the start of the taper, flashing right
-  defMat('amberBlink', SPECIAL.amber);
+  // arrow board on its trailer at the start of the taper, flashing right: its lamp panel is a picture (arrowMat), so the
+  // arrow stays a clean arrow at any distance (Adam, after his second ride: "make this a higher quality so the arrow
+  // renders a little bit cleaner")
+  defMat('dtArrowBoard', arrowMat());
   fr(s0 - 3, -RH + 1.6, 0, Math.PI); P('box', '#f2f2ee', 0, .55, 0, 1.6, .5, 2.4); P('box', '#2a2c30', 0, .25, 1.4, .1, .1, 1.4); for (const sx of [-.85, .85]) P('cyl', '#141416', sx, .32, 0, .32, .22, .32, 0, 0, Math.PI / 2);
-  P('box', '#8f9396', 0, 1.7, 0, .12, 2.3, .12); P('box', '#141416', 0, 3.1, 0, 2.6, 1.3, .12);
-  for (const [ax, ay] of [[-1, 0], [-.6, 0], [-.2, 0], [.2, 0], [.6, 0], [.3, .35], [.3, -.35], [.7, .2], [.7, -.2]]) P('cyl', 'amberBlink', -ax, 3.1 + ay, -.08, .1, .04, .1, Math.PI / 2, 0, 0);
+  P('box', '#8f9396', 0, 1.7, 0, .12, 2.3, .12); P('box', '#141416', 0, 3.1, 0, 2.6, 1.3, .12); P('box', 'dtArrowBoard', 0, 3.1, -.065, 2.5, 1.25, .01);
   // the signs on the right before it
   const diamond = (key, a, b) => signMat(key, 64, 64, (g, w, h) => { g.fillStyle = '#ff8a1f'; g.fillRect(0, 0, w, h); g.strokeStyle = '#141416'; g.lineWidth = 3; g.strokeRect(4, 4, w - 8, h - 8); g.save(); g.translate(w / 2, h / 2); g.rotate(Math.PI / 4); g.fillStyle = '#141416'; g.font = 'bold 11px Arial, sans-serif'; g.textAlign = 'center'; g.fillText(a, 0, -2); g.fillText(b, 0, 11); g.restore(); });
   for (const [k, key, a, b] of [[4.6, 'dtSignWork', 'ROAD WORK', 'AHEAD'], [7.6, 'dtSignLane', 'LEFT LANE', 'CLOSED']]){ fr(sAt(k), RH + 1.2, 0, Math.PI); P('box', '#8a8e96', 0, .9, 0, .05, 1.8, .05); for (const kk of [-1, 1]) P('box', '#8a8e96', kk * .3, .05, 0, .7, .05, .05, 0, kk * .8, 0); P('box', diamond(key, a, b), 0, 2.05, 0, 1.15, 1.15, .03, 0, 0, Math.PI / 4); }
@@ -160,6 +161,27 @@ function closure(){
   for (let i = 0; i < 4; i++){ const a = s0 + (s1 - s0) * i / 4, b = s0 + (s1 - s0) * (i + 1) / 4; H(a, b, lineX(a + (b - a) * .7)); }
   H(s1, s2, x); for (let i = 0; i < 2; i++){ const a = s2 + (s3 - s2) * i / 2, b = s2 + (s3 - s2) * (i + 1) / 2; H(a, b, lineX(a + (b - a) * .3)); }
 }
+// The arrow board's lamp panel: 19 lamps in a shaft and a chevron head on a black face with a dark bezel, drawn twice:
+// the map is the panel switched off (dark sockets), the emissive map the lamps lit with their glow. tickCrane flashes it.
+let ARROW = null;
+function arrowMat(){
+  if (ARROW) return ARROW;
+  const lamps = [[212, 64]];                                              // the tip, the shaft back from it, the head's two arms
+  for (let x = 36; x <= 196; x += 16) lamps.push([x, 64]);
+  for (let i = 1; i <= 4; i++) lamps.push([212 - i * 15, 64 - i * 13], [212 - i * 15, 64 + i * 13]);
+  const paint = lit => {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d');
+    g.fillStyle = lit ? '#000000' : '#141518'; g.fillRect(0, 0, 256, 128);
+    if (!lit){ g.strokeStyle = '#2c2e33'; g.lineWidth = 6; g.strokeRect(3, 3, 250, 122); }
+    for (const [x, y] of lamps){
+      if (lit){ const gr = g.createRadialGradient(x, y, 0, x, y, 11); gr.addColorStop(0, 'rgba(255,240,180,1)'); gr.addColorStop(.32, 'rgba(255,180,40,1)'); gr.addColorStop(.6, 'rgba(255,140,0,.45)'); gr.addColorStop(1, 'rgba(255,120,0,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, 11, 0, 7); g.fill(); }
+      else { g.fillStyle = '#3a3226'; g.beginPath(); g.arc(x, y, 5.5, 0, 7); g.fill(); g.fillStyle = '#5e4e32'; g.beginPath(); g.arc(x - 1.5, y - 1.5, 2, 0, 7); g.fill(); }
+    }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+  };
+  return ARROW = new THREE.MeshLambertMaterial({map:paint(false), emissive:'#ffffff', emissiveMap:paint(true)});
+}
+
 // The flatbed waiting for the soldier: a white tractor and a low deck with timber cribbing and blue straps.
 function flatbed(){
   const s = sAt(BED.k); fr(s, BED.x);

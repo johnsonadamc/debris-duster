@@ -23,10 +23,12 @@ import { FR } from '../../render/batch.js';
 import { at, tp, tf, yawOf, place, worldAt } from '../../world/track.js';
 import { Solid, paintMat, cab, bar } from '../../world/models.js';
 import { SPECIAL } from '../../render/materials.js';
-import { tone, noise } from '../../audio.js';
+import { tone } from '../../audio.js';
 import { sAt } from './route.js';
 import { RH } from './street.js';
 import { addZone, win } from './action.js';
+import { spray, initMist, tickMist } from './mist.js';
+import { gesture } from '../../entities/bike.js';
 
 export const BRIDGE = {k:317.9, skew:.3, clear:3.75, deck:4.8};
 const sm = (a, b, k) => { const t = Math.min(1, Math.max(0, (k - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -171,7 +173,7 @@ function tagTex([word, fill, line]){
   return texOf(c);
 }
 
-let spots = [], sprays = [], truck = null, lamps = null, sprayGeo = null, PT = null;
+let spots = [], truck = null, lamps = null, PT = null, GIR = null;   // GIR: the south fascia girder (its +z face is painted)
 // ---------------------------------------------------------------- the banks and walls
 // One mesh of world points in rows (each row a list of points), grass with patches of dry growth.
 function grid(rows, mat){
@@ -238,7 +240,7 @@ function buildSpan(){
   const frame = new THREE.Group(); frame.position.copy(o); frame.rotation.y = yaw; W.LG.add(frame);
   const green = new THREE.MeshLambertMaterial({color:'#2e5a3a'}), fS = new THREE.MeshLambertMaterial({map:fasciaTex(['CLASS OF 27', 'PENSACOLA STRONG', 'HAPPY 18TH JO!'])}), fN = new THREE.MeshLambertMaterial({map:fasciaTex(['850 4EVER', 'BAYOU KIDS', 'SUMMER 26'])});
   // the two fascia girders, painted on their outer faces (+z faces the rider coming up from the south)
-  for (const [z, f, idx] of [[dz + .15, fS, 4], [-dz - .15, fN, 5]]){ const m = new THREE.Mesh(new THREE.BoxGeometry(span, 1.8, .3), [0, 1, 2, 3, 4, 5].map(i => i === idx ? f : green)); m.position.set(cx, cl + .9, z); m.castShadow = m.receiveShadow = true; frame.add(m); }
+  for (const [z, f, idx] of [[dz + .15, fS, 4], [-dz - .15, fN, 5]]){ const m = new THREE.Mesh(new THREE.BoxGeometry(span, 1.8, .3), [0, 1, 2, 3, 4, 5].map(i => i === idx ? f : green)); if (idx === 4) GIR = m; m.position.set(cx, cl + .9, z); m.castShadow = m.receiveShadow = true; frame.add(m); }
   // everything else is batched in the same frame
   fr(Q.sb, 0); const put = fn => { FR.makeRotationY(yaw); FR.setPosition(o); fn(); };
   put(() => {
@@ -285,7 +287,7 @@ function bankProps(){
   at(Q.sb - 11); blk.position.copy(bl); blk.position.y += .3; blk.rotation.set(-.15, yawOf(tf) + BRIDGE.skew, 0); blk.castShadow = true; W.LG.add(blk);
   const bd = bp(-7.2, 3.4, -1, bankY(-7.2, 3.4, -1)), board = new THREE.Mesh(new THREE.BoxGeometry(2.2, .5, .04), new THREE.MeshLambertMaterial({map:signTex('CAR WASH SAT')}));
   board.position.copy(bd); board.position.y += .5; board.rotation.set(-.5, yawOf(tf) + .7, .35); W.LG.add(board);
-  return {s:Q.sb + aOf(-11, 2.2, -1) - .32, x:xOf(2.2, -1), y:bl.y - ry(aOf(-11, 2.2, -1)) + .32};
+  return {s:Q.sb + aOf(-11, 2.2, -1) - .32, x:xOf(2.2, -1), y:bl.y - ry(aOf(-11, 2.2, -1)) + .32, m:blk};
 }
 
 // Scrub and trees on the embankment both ways (photos 313 to 317: palmettos and a cabbage palm on the left bank near the
@@ -370,47 +372,64 @@ function buildTruck(){
 }
 
 // ---------------------------------------------------------------- tagging
+// Each spot's piece is drawn through a mask that starts black (nothing shows) and takes the paint where it lands
+// (mist.js), so the piece is painted on in the stroke; the plane is in the scene from the start so its shader is ready.
 function addSpot(s, x, y, ry, w, h){
-  const t = TAGS[spots.length % TAGS.length], m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshLambertMaterial({map:tagTex(t), transparent:true, alphaTest:.05, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2, side:THREE.DoubleSide}));
-  at(s); m.position.copy(tp).addScaledVector(new THREE.Vector3(-tf.z, 0, tf.x), x); m.position.y += y; m.rotation.y = yawOf(tf) + ry; m.visible = false; m.renderOrder = 3; W.LG.add(m);
-  spots.push({s, x, y, m, done:false, tg:false, word:t[0], col:t[1]});
+  const t = TAGS[spots.length % TAGS.length], mk = maskOf(), m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshLambertMaterial({map:tagTex(t), alphaMap:mk.tex, transparent:true, alphaTest:.05, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2, side:THREE.DoubleSide}));
+  at(s); m.position.copy(tp).addScaledVector(new THREE.Vector3(-tf.z, 0, tf.x), x); m.position.y += y; m.rotation.y = yawOf(tf) + ry; m.renderOrder = 3; W.LG.add(m);
+  spots.push({s, x, y, w, h, m, mk, done:false, tg:false, word:t[0], col:t[1]});
+}
+function maskOf(){
+  const c = document.createElement('canvas'); c.width = 128; c.height = 64; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, 128, 64);
+  const tex = new THREE.CanvasTexture(c); return {c, g, tex, dirty:false};
+}
+// paint landed at (u, v) on the piece: a soft dab in the mask, more where more lands
+function dab(q, u, v){
+  const {g} = q.mk, x = u * 128, y = (1 - v) * 64, r = 7 + Math.random() * 7, gr = g.createRadialGradient(x, y, 0, x, y, r);
+  gr.addColorStop(0, 'rgba(255,255,255,.6)'); gr.addColorStop(.55, 'rgba(255,255,255,.3)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); q.mk.dirty = true;
 }
 // Where the rider can paint: the block on the left bank, both south wing walls, both abutment faces, the girder's halves.
 function buildSpots(blk, wings){
   const B = BRIDGE, A = ABH(), sk = B.skew;
   addSpot(blk.s, blk.x, blk.y, sk, 1.7, .6);
+  { const m = spots[0].m; blk.m.updateMatrixWorld(); m.position.copy(blk.m.localToWorld(new THREE.Vector3(0, 0, .312))); m.quaternion.copy(blk.m.quaternion); }   // flat on the block's painted face (it leans back)
   for (const sd of [-1, 1]){ const w = wings[sd]; if (!w) continue; const a = aOf(w.u, w.e, sd); addSpot(Q.sb + a - .05, xOf(w.e, sd), w.y - ry(a), sk, Math.min(3.4, w.len * 1.1), 1.2); }
   for (const sd of [-1, 1]){ const e = EW[si(sd)] - .06, u = -A * .35; addSpot(Q.sb + aOf(u, e, sd), xOf(e, sd), 1.9, sd < 0 ? Math.PI / 2 : -Math.PI / 2, 3.6, 1.4); }
-  for (const x of [-2.3, 2.3]){ const a = x * Q.tk - (B.deck / 2 + .34) / Q.cs; addSpot(Q.sb + a, x, Q.y0 + B.clear + .95 - ry(a), sk, 3.2, 1.1); }
+  // the girder's halves over each lane, laid flat on its painted face just proud of the stiffeners (worked out from the
+  // track alone they came out turned a little and partly inside the girder, so the piece never showed)
+  GIR.updateWorldMatrix(true, false);
+  for (const x of [-2.3, 2.3]){ const a = x * Q.tk - (B.deck / 2 + .34) / Q.cs; addSpot(Q.sb + a, x, Q.y0 + B.clear + .95 - ry(a), sk, 3.2, 1.1);
+    const m = spots[spots.length - 1].m, p = GIR.worldToLocal(m.position.clone()); p.z = .2; m.position.copy(GIR.localToWorld(p)); GIR.getWorldQuaternion(m.quaternion); }
 }
 // The spot a press would paint: the nearest untagged one from 1 m behind to 36 m ahead.
 function pickSpot(){ let q = null; for (const p of spots){ const d = p.s - G.ps; if (p.done || p.tg || d < -1 || d > 36) continue; if (!q || p.s < q.s || (p.s === q.s && Math.abs(p.x - G.px) < Math.abs(q.x - G.px))) q = p; } return q; }
 const aimSpot = () => { const q = pickSpot(); return q ? {s:q.s, x:q.x, y:q.y + .8} : null; };
+// A press: the rider holds a can out at the piece (gesture) and the mist paints it (spray); it counts once most of the
+// paint is down, and the piece is whole when all of it is.
 function tag(){
   const q = pickSpot();
   if (!q) return false;
-  q.tg = true; const from = worldAt(G.ps, G.px, 1.5, new THREE.Vector3()), to = q.m.position.clone(), col = new THREE.MeshBasicMaterial({color:q.col});
-  for (let i = 0; i < 10; i++){ const m = new THREE.Mesh(sprayGeo, col); W.LG.add(m); sprays.push({m, from, to, t:-i * .025, q, last:i === 9, off:new THREE.Vector3(rr(-.6, .6), rr(-.3, .3), rr(-.6, .6))}); }
-  noise(.35, .05, 5200); return true;
+  q.tg = true; const m = q.m, sd = q.x >= G.px ? 1 : -1, fb = new THREE.Vector3();
+  const right = new THREE.Vector3(1, 0, 0).applyQuaternion(m.quaternion), up = new THREE.Vector3(0, 1, 0).applyQuaternion(m.quaternion), out = new THREE.Vector3(0, 0, 1).applyQuaternion(m.quaternion);
+  if (out.dot(worldAt(G.ps, G.px, 1.5, fb).sub(m.position)) < 0) out.negate();        // off the wall toward the road
+  gesture('spray', m.position, .95, q.col);
+  spray({to:m.position, right, up, out, w:q.w, h:q.h, col:new THREE.Color(q.col), from:() => worldAt(G.ps, G.px + sd * .45, 1.45, fb), land:(u, v) => dab(q, u, v),
+    done:() => { q.done = true; win('tag', 200, 'TAGGED! ' + q.word, q.col, q.s, q.x, q.y + 1); tone(523, .06, 'square', 0, .035); tone(784, .1, 'square', 0, .035, .07); },
+    end:() => { q.mk.g.fillStyle = '#fff'; q.mk.g.fillRect(0, 0, 128, 64); q.mk.dirty = true; }});
+  return true;
 }
 function tickTags(dt){
-  for (const p of sprays){
-    if (p.done) continue; p.t += dt / .32; if (p.t < 0){ p.m.visible = false; continue; } const t = Math.min(1, p.t);
-    p.m.visible = true; p.m.position.lerpVectors(p.from, p.to, t).addScaledVector(p.off, t); p.m.position.y += Math.sin(Math.PI * t) * .8;
-    if (t < 1) continue; p.done = true; W.LG.remove(p.m);
-    if (p.last){ const q = p.q; q.done = true; q.m.visible = true; q.m.scale.setScalar(.2); q.grow = 0; win('tag', 200, 'TAGGED! ' + q.word, q.col, q.s, q.x, q.y + 1); tone(523, .06, 'square', 0, .035); tone(784, .1, 'square', 0, .035, .07); }
-  }
-  for (const q of spots) if (q.done && q.grow < 1){ q.grow = Math.min(1, q.grow + dt * 5); q.m.scale.setScalar(.2 + .8 * q.grow); }
-  if (sprays.length > 80) sprays = sprays.filter(p => !p.done);
+  tickMist(dt);
+  for (const q of spots) if (q.mk.dirty){ q.mk.dirty = false; q.mk.tex.needsUpdate = true; }
   if (lamps) for (const l of lamps) l.visible = (G.time * 2.4 % 1) < .55;
 }
 
 export function buildBridge(){
-  spots = []; sprays = []; truck = null; lamps = null;
-  sprayGeo = sprayGeo || new THREE.SphereGeometry(.07, 5, 4);
+  spots = []; truck = null; lamps = null; GIR = null;
   const sb = sAt(BRIDGE.k); at(sb); Q = {sb, y0:tp.y, tk:Math.tan(BRIDGE.skew), cs:Math.cos(BRIDGE.skew)};
   PT = picketTex();
-  buildBanks(); const wings = buildWalls(); buildSpan(); const blk = bankProps(); bankTrees(); buildTruck(); buildSpots(blk, wings);
+  buildBanks(); const wings = buildWalls(); buildSpan(); const blk = bankProps(); bankTrees(); buildTruck(); buildSpots(blk, wings); initMist();
   addZone({s0:sb - 70, s1:sb + 4, label:'TAG', sub:'spray the bridge', color:'#b8327a', glow:'#ff6ac0', banner:['THE GRAFFITI BRIDGE.', 'TAG IT AS YOU GO BY. MIND THE TRUCK.'], use:tag, aim:aimSpot});
 }
 export const tickBridge = tickTags;

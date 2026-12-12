@@ -13,13 +13,26 @@ const RAW = [[0,0],[-16,-25],[-10,-39],[-8,-50],[-4,-70],[-1,-80],[2,-99],[-2,-1
 const EN = RAW.map(p => [...p]);
 const mend = (a, b) => { for (let k = a + 1; k < b; k++){ const t = (k - a) / (b - a); EN[k - 1] = [RAW[a - 1][0] + (RAW[b - 1][0] - RAW[a - 1][0]) * t, RAW[a - 1][1] + (RAW[b - 1][1] - RAW[a - 1][1]) * t]; } };
 mend(44, 50); mend(107, 110); mend(156, 162); mend(203, 207); mend(318, 321);
-// The turn onto Bayfront (Adam, after the first ride: it should look like turning onto a street that is already there,
-// at an intersection, not a bend). In the photos E Main St runs on past Tarragona St and the parkway forks off to the
-// right (stop 196 stands in the fork); the camera car's stop 196 had jumped north, which made a kink. Now stop 196 is the
-// corner on Main's line, the ride turns right there and the parkway swings back along the bay (layout.js builds Main
-// St on past the corner); everything after keeps its own shape, moved to follow.
-(() => { const T = [588, -1478.7], turn = [[120, 12], [107, 12], [93, 12], [81, 11]], old = [...EN[199]];
-  EN[195] = T; let p = T; turn.forEach(([h, d], i) => { const a = h * Math.PI / 180; p = [p[0] + Math.sin(a) * d, p[1] + Math.cos(a) * d]; EN[196 + i] = p; });
+// The turn onto Bayfront: a T (Adam, after his second ride: no gradual right bend before it, "continue going straight
+// and then just hit a T intersection... you see the road continue to the left, but you turn to the right. At that point,
+// you are on Bayfront Parkway"). E Main St runs dead straight from stop 187 (stops 188 to 195 are put on its line) to
+// stop 196, TJ.lead m past stop 195, where the ride starts to turn: a quarter circle of TJ.r m to the right (stop 197 at
+// its end) puts it on the cross street, which runs on to the left as E Main St (corner.js builds the junction and that
+// leg). The parkway runs TJ.run m straight (stop 198), then swings left round to the bay's heading through a TJ.R m
+// curve (stops 199 and 200 on it), and everything after keeps its own shape, moved to follow. The curves are drawn by
+// extra control points (TJ.pts) between the stops, all at full scale.
+export const TJ = {lead:12, r:12, run:14, R:52, h0:0, pts:{}};
+(() => { const nm = v => { const l = Math.hypot(v[0], v[1]); return [v[0] / l, v[1] / l]; }, add = (p, v, d) => [p[0] + v[0] * d, p[1] + v[1] * d];
+  const p0 = RAW[186], u = nm([RAW[194][0] - p0[0], RAW[194][1] - p0[1]]), rv = [u[1], -u[0]];   // Main St's line (east, north) and its right
+  const A0 = add(RAW[194], u, TJ.lead), n = 196 - 187;
+  for (let k = 188; k <= 196; k++) EN[k - 1] = add(p0, u, Math.hypot(A0[0] - p0[0], A0[1] - p0[1]) * (k - 187) / n);
+  TJ.h0 = Math.atan2(u[0], u[1]);
+  const C = add(A0, rv, TJ.r), arc = f => add(add(C, rv, -TJ.r * Math.cos(f)), u, TJ.r * Math.sin(f));        // the turn: f = 0 at A0, PI/2 onto the cross street
+  const A1 = arc(Math.PI / 2), S0 = add(A1, rv, TJ.run), D = add(S0, u, TJ.R);                              // the parkway's curve, round D to the left
+  const old = RAW[199], h2 = Math.atan2(RAW[200][0] - old[0], RAW[200][1] - old[1]), sweep = TJ.h0 + Math.PI / 2 - h2;
+  const curve = g => add(add(D, u, -TJ.R * Math.cos(g)), rv, TJ.R * Math.sin(g));
+  EN[196] = A1; EN[197] = S0; EN[198] = curve(sweep / 2); EN[199] = curve(sweep);
+  TJ.en = {195:[add(A0, u, -4)], 196:[1, 2, 3].map(i => arc(Math.PI / 2 * i / 4)), 197:[add(A1, rv, 3), add(A1, rv, TJ.run - 3)], 198:[1, 2].map(i => curve(sweep / 2 * i / 3)), 199:[1, 2].map(i => curve(sweep / 2 + sweep / 2 * i / 3))};
   const dx = EN[199][0] - old[0], dy = EN[199][1] - old[1]; for (let i = 200; i < EN.length; i++) EN[i] = [EN[i][0] + dx, EN[i][1] + dy]; })();
 // The roundabout under the bay bridge's approach (photos 294 to 302; Adam asked for the overpass and the roundabout under
 // it): the camera car's line round it was ragged, so stops 297 to 301 are put on a true circle (RING.r m round its
@@ -36,9 +49,9 @@ export const CORNER = 196;                        // the stop at the corner onto
 // (photo 202 has the curb and the grasses). The bay comes up on the right from `bay` (the porch house and its lawn first).
 export const BAYF = {med0:202, med1:204, bay:203.6};
 
-// [from stop, game m per real m]: the square, the plaza loop and the turn onto Bayfront at full size (a real street
-// corner needs room to turn in), the rest squeezed, Bayfront the most.
-const SCALE = [[1, .8], [7, 1], [15, .75], [37, .7], [63, 1], [68, .65], [102, .5], [137, 1], [147, .45], [182, .5], [195, 1], [199, .33], [286, .7], [296, 1], [302, .8], [319, .34], [331.6, .46]];
+// [from stop, game m per real m]: the square, the plaza loop and the T onto Bayfront with the parkway's curve after it
+// at full size (a real street corner needs room to turn in), the rest squeezed, Bayfront the most.
+const SCALE = [[1, .8], [7, 1], [15, .75], [37, .7], [63, 1], [68, .65], [102, .5], [137, 1], [147, .45], [182, .5], [195, 1], [200, .33], [286, .7], [296, 1], [302, .8], [319, .34], [331.6, .46]];
 export const scaleAt = k => { let f = SCALE[0][1]; for (const [a, v] of SCALE) if (k >= a) f = v; return f; };
 // Road height (m) by stop: Gage Hill tops out by the square at about 70 ft and Palafox runs down to the bay; the drive
 // stays low along the water, dips under the rail bridge on 17th Ave and climbs East Hill to Cervantes.
@@ -49,6 +62,9 @@ export const LEAD = 22, TAIL = 34, LAST = 336;
 
 // Game-space position of each stop (index k - 1): walk the real polyline, scaling each step by its stretch's factor.
 const GP = (() => { const out = [[0, 0]]; for (let i = 1; i < EN.length; i++){ const [e0, n0] = EN[i - 1], [e1, n1] = EN[i], f = scaleAt(i + .5), q = out[i - 1]; out.push([q[0] + (e1 - e0) * f, q[1] - (n1 - n0) * f]); } return out; })();
+// The T's curves in game space: the extra control points after stops 195 to 199 (TJ.en, real meters: they hold the
+// straights straight and the curves round) put on the same footing as their stop.
+for (const k in TJ.en){ const b = GP[k - 1], e = EN[k - 1], f = scaleAt(+k + .5); TJ.pts[k] = TJ.en[k].map(p => [b[0] + (p[0] - e[0]) * f, b[1] - (p[1] - e[1]) * f]); }
 export const gp = k => { const i = Math.min(EN.length - 2, Math.max(0, Math.floor(k - 1))), t = k - 1 - i, a = GP[i], b = GP[i + 1]; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; };
 // Control points. The car changed lanes and stopped at odd places, so the line is smoothed: every few stops on the
 // straights, closer at the split and the rejoin, round the plaza loop, the Main St corner and the roundabout.
@@ -57,9 +73,11 @@ const CTRL = [1, 3, 5, 7, 8.5, 10, 11.5, 13, 14.5, 16, 18, 21, 24, 27, 30, 33, 3
   171, 175, 178, 180.5, 182.6, 184.5, 187, 191, 194, 195, 196, 197, 198, 199, 200, 202, 204, 208, 212, 216, 219, 222, 225, 228, 232, 236, 240, 244, 248, 252, 256, 260, 264,
   268, 272, 276, 279, 282, 285, 288, 291, 294, 296, 297, 298, 299, 300, 301, 302, 304, 306, 309, 312, 315, 318, 321, 324, 327, 330, 333, LAST];
 export function trackPoints(){
-  const p = CTRL.map(gp), n = p.length - 1, nm = (x, z) => { const l = Math.hypot(x, z); return [x / l, z / l]; };
+  const ks = [], p = [];
+  for (const k of CTRL){ ks.push(k); p.push(gp(k)); const ex = TJ.pts[k] || []; ex.forEach((q, i) => { ks.push(k + (i + 1) / (ex.length + 1)); p.push(q); }); }
+  const n = p.length - 1, nm = (x, z) => { const l = Math.hypot(x, z); return [x / l, z / l]; };
   const d0 = nm(p[1][0] - p[0][0], p[1][1] - p[0][1]), d1 = nm(p[n][0] - p[n - 1][0], p[n][1] - p[n - 1][1]);
-  const y = [elevAt(1), ...CTRL.map(elevAt), elevAt(LAST + .5)];
+  const y = [elevAt(1), ...ks.map(elevAt), elevAt(LAST + .5)];
   return [[p[0][0] - d0[0] * LEAD, p[0][1] - d0[1] * LEAD], ...p, [p[n][0] + d1[0] * TAIL, p[n][1] + d1[1] * TAIL]].map(([x, z], i) => [+x.toFixed(2), +z.toFixed(2), +y[i].toFixed(2)]);
 }
 
@@ -81,7 +99,7 @@ export const CROSS = [
   [64.6, 'GARDEN ST', 9, 1, 0], [76.8, 'W ROMANA ST', 4.2, 0, 0], [82.62, 'W INTENDENCIA ST', 4, 0, 0], [90, 'W GOVERNMENT ST', 4.8, 1, 0],
   [98.4, 'W ZARAGOZA ST', 4, 0, 0], [102.3, 'W MAIN ST', 6, 1, 0],
   [108.7, 'W CEDAR ST', 4.4, 0, 0], [120.8, 'W PINE ST', 4.4, 0, 0],
-  [161, 'E PINE ST', 4.2, 0, -1], [176.6, 'E CEDAR ST', 4.2, 0, -1], [195.45, 'S TARRAGONA ST', 4.4, 1, -1],
+  [161, 'E PINE ST', 4.2, 0, -1], [176.6, 'E CEDAR ST', 4.2, 0, -1],
   [246, 'S 9TH AVE', 5.5, 1, -1], [269, 'S 12TH AVE', 4.6, 0, -1], [280, 'N 14TH AVE', 4.6, 0, -1],
   [312, 'HEINBERG ST', 4.4, 0, 0], [319.5, 'E WRIGHT ST', 4.4, 0, 0], [325.15, 'E LA RUA ST', 4.2, 0, 0], [329, 'E JACKSON ST', 4.6, 0, 0],
   [332, 'E GADSDEN ST', 4.2, 0, 0], [336, 'E CERVANTES ST', 10, 1, 0],

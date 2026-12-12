@@ -67,6 +67,7 @@ export function crash(h){
   else if (h.t === 'sheriff') showBanner(['THAT WAS THE SHERIFF.', 'KEEP RIGHT NEXT TIME.'], '#ffd23a', 2.4);
   else if (h.t === 'truck') showBanner(['LINE CREW WORKING.', 'GO AROUND THE CONES.'], '#ffd23a', 2.4);
   else if (h.t === 'crew') showBanner(['TREE CREW WORKING.', 'GO AROUND THE CONES.'], '#ffd23a', 2.4);
+  else if (h.say) showBanner(h.say, '#ffd23a', 2.4);   // a street's own obstacle brings its line (downtown: the statues, the runners, the stuck truck)
   pop('OUCH!', '#ff5050', G.ps, G.px, 2);
   if (G.tires <= 0) gameOver(['OUT OF TIRES.', 'THE E-BIKE IS TOAST.']);
 }

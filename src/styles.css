@@ -29,6 +29,7 @@ body{display:flex;flex-direction:column;height:100dvh;font:11px/1.5 "Press Start
 #lvl{display:none;color:var(--y)}#lvx{color:var(--y);font-size:7px}#lvx:empty,#combo:empty,#dia:empty{display:none}
 #score{color:#fff}#clock{color:#9fe8ff}
 #tires,#comp{display:flex;align-items:center}#hud.expl #tires,#hud.expl #comp{display:none}   /* explore mode costs no tires and takes no complaints */
+#hud.nopile #comp{display:none}   /* a street with no piles (downtown) takes no complaints */
 .tire{display:block;width:6px;height:6px;border-radius:50%;border:2px solid #111;background:#888;margin-right:3px;box-shadow:0 0 0 1px #aaa}
 .tire.off{opacity:.25}
 .pip{display:block;width:3px;height:9px;background:#2d3458;margin-right:1px}.pip.on{background:#ff4040;box-shadow:0 0 5px #ff4040}

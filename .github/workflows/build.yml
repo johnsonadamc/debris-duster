@@ -14,5 +14,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - run: npx playwright@1 install --with-deps chromium
-      - run: npm i --no-save playwright@1 && node scripts/smoke.mjs --no-build
+      # install the package first, then ITS browsers: a cached npx playwright@1 can be older than the one npm i fetches,
+      # and then the browser it downloaded is the wrong build (Dec 2026: v1255 downloaded, v1259 wanted)
+      - run: npm i --no-save playwright@1 && npx playwright install --with-deps chromium
+      - run: node scripts/smoke.mjs --no-build

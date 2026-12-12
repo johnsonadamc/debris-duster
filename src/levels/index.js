@@ -34,10 +34,13 @@
 //   throwHook(c)        called first on every flag press; return true if the street used the press itself (no flag flies)
 //   stat()              [label, value] for one extra row on the street's cleared card
 //   shadows             sun casts shadows (the level positions W.sun around the rider in tick)
+//   card()              [[label, value], ...]: replaces the pile rows (right calls, wrong flags, missed piles, best combo) on the
+//                       cleared card, for a street with no piles (Palafox)
 import twelfthAvenue from './12th-avenue.js';
 import scenicHighway from './scenic-highway.js';
 import pensacolaBeach from './pensacola-beach.js';
 import jacksonStreet from './jackson-street.js';
+import palafox from './downtown.js';
 
 // Shelved for the beta (Adam, Dec 2026: "remove for now"): gadsden-street.js and bayview-park.js. They still work;
 // import one and add it to the list to bring it back. Unlisted files are left out of the build.
@@ -46,4 +49,7 @@ export const LEVELS = [twelfthAvenue, scenicHighway, pensacolaBeach];
 // still follows the last street of LEVELS, and the picker only lists them when G.bonus is set (state.js). ALL is every
 // street that can be built; a bonus street's index is its place in ALL.
 export const BONUS = [jacksonStreet];
-export const ALL = [...LEVELS, ...BONUS];
+// Streets still being built (Adam's downtown level, Dec 2026): never in the public picker; the title lists them only where
+// every street is open (inside a frame, the artifact, or ?unlock=all). Like a bonus street, clearing one goes back to the title.
+export const PREVIEW = [palafox];
+export const ALL = [...LEVELS, ...BONUS, ...PREVIEW];

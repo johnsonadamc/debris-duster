@@ -47,12 +47,19 @@ import palafox from './downtown.js';
 
 // Shelved for the beta (Adam, Dec 2026: "remove for now"): gadsden-street.js and bayview-park.js. They still work;
 // import one and add it to the list to bring it back. Unlisted files are left out of the build.
-export const LEVELS = [twelfthAvenue, scenicHighway, pensacolaBeach];
-// Bonus streets come after the game is won and are not part of it: they are not counted in "ALL 3 STREETS", the finale
+// Downtown is street 3, right before the beach (Adam, Dec 2026: "tentatively put this as level number 3, followed by
+// Pensacola Beach"; the beach stays the last street, its sunset is the finale). Every street sets its seed, so none
+// of their layouts moved with the order.
+export const LEVELS = [twelfthAvenue, scenicHighway, palafox, pensacolaBeach];
+// Bonus streets come after the game is won and are not part of it: they are not counted in "ALL 4 STREETS", the finale
 // still follows the last street of LEVELS, and the picker only lists them when G.bonus is set (state.js). ALL is every
 // street that can be built; a bonus street's index is its place in ALL.
 export const BONUS = [jacksonStreet];
-// Streets still being built (Adam's downtown level, Dec 2026): never in the public picker; the title lists them only where
-// every street is open (inside a frame, the artifact, or ?unlock=all). Like a bonus street, clearing one goes back to the title.
-export const PREVIEW = [palafox];
+// Streets still being built: never in the public picker; the title lists them only where every street is open (inside a
+// frame, the artifact, or ?unlock=all), as PREVIEW: NAME (set preview:true and bonus:true on the street). Like a bonus
+// street, clearing one goes back to the title. Empty now: downtown was the last one and is street 3.
+export const PREVIEW = [];
+// Each street's music: an index into SONGS (music.js). Downtown has no track of its own and plays 12th Ave's.
+const SONG = new Map([[twelfthAvenue, 0], [scenicHighway, 1], [pensacolaBeach, 2], [jacksonStreet, 3], [palafox, 0]]);
+export const songOf = L => SONG.get(L) ?? 0;
 export const ALL = [...LEVELS, ...BONUS, ...PREVIEW];

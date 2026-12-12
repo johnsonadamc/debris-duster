@@ -63,6 +63,8 @@ function buoy(x, y, z, col, r = .2){ put('sph', col, x, y, z, r, r * 1.25, r); p
 function crabTrap(x, y, z, ry, tilt = 0){ put('box', skin('trap'), x, y, z, .8, .5, .8, tilt, ry, 0); put('box', '#1c2c20', x, y - .24, z, .82, .03, .82, tilt, ry, 0); put('box', '#d8d2c0', x, y, z, .2, .2, .2, tilt, ry, 0); }
 function rope(x, z){ for (let i = 0; i < 5; i++) put('cyl', '#d9c88e', x + rr(-.25, .25), .05 + i * .02, z + rr(-.3, .3), .028, rr(.7, 1.2), .028, 0, Math.PI / 2 + rr(-1.5, 1.5), Math.PI / 2); }
 const DECK = ['#a39a86', '#b5ac98', '#958d7a', '#aaa692'];
+const MGC = ['#8a3ac8', '#2aa84a', '#f0c020', '#e04a8a', '#d8dce4', '#2a7ae0'];   // Mardi Gras beads: purple, green, gold, then pink, silver, blue
+const CUPS = ['#7a2aa8', '#2a9a3a', '#e8b820', '#f2f0ea', '#c83a3a'];         // throw cups
 
 export function buildPile(p){
   const rh = W.rh, side = p.side; frame(p.s, side * (rh + 1.8)); const fx = -side;
@@ -213,6 +215,33 @@ export function buildPile(p){
       for (let i = 0; i < 12; i++){ const a = rr(-.8, .8), L = rr(.8, 1.4); put('cyl', pickA(['#8a8450', '#a09a5a', '#6a6a3a']), rr(-.4, .4), .28, rr(-1.3, 1.3), .02, L, .02, rr(-.3, .3), Math.PI / 2 + a, Math.PI / 2); }
       for (let i = 0; i < 3; i++) frond(rr(-.3, .3), .3 + i * .06, rr(-1, 1), rr(-.6, .6), rr(-.2, .2), true);
       put('box', skin('leaf'), fx * .15, .32, .3, 1.1, .02, 1.6, rr(-.1, .1), rr(0, 3), 0);
+      break;
+    // What the Mardi Gras parade leaves in the gutter on Palafox (downtown.js deals them there; Adam flags them orange)
+    case 'cups': // a city trash can knocked over and spilling toward the street: throw cups by the dozen, bags, a case box stamped flat, cans, napkins
+      put('cyl', '#2a4a3a', -fx * .3, .31, -.75, .31, .9, .31, Math.PI / 2, 0, 0); put('cyl', '#141614', -fx * .3, .31, -.29, .27, .02, .27, Math.PI / 2, 0, 0); put('cyl', '#3a5a4a', -fx * .3, .31, -.31, .33, .05, .33, Math.PI / 2, 0, 0);
+      bag(fx * .1, -1.45, .34); put('sph', '#ecece4', fx * .35, .22, .95, .28, .22, .34, 0, rr(0, 3), 0); put('cone', '#ecece4', fx * .35, .46, .95, .06, .16, .06);
+      put('box', '#b08a52', -fx * .05, .05, 1.4, .8, .06, .6, .04, rr(-.4, .4), .06);
+      for (let i = 0; i < 22; i++){ const up = i % 6 === 0; put('cyl', CUPS[i % CUPS.length], -fx * .25 + rr(-.45, .5), up ? .1 : .065, rr(-.25, 1.65), .065, .19, .065, 0, rr(0, 6.3), up ? 0 : Math.PI / 2); }
+      put('cyl', '#eceae2', fx * .3, .07, -.2, .07, .55, .07, 0, rr(-.6, .6), Math.PI / 2);   // a sleeve of cups nobody threw
+      for (let i = 0; i < 4; i++) put('cyl', pickA(['#c8ccd2', '#c83a3a', '#2a5ab8']), rr(-.5, .5), .035, rr(-1.2, 1.2), .034, .12, .034, 0, rr(0, 6.3), Math.PI / 2);   // cans
+      for (let i = 0; i < 5; i++) put('box', '#f4f2ea', rr(-.5, .5), .02, rr(-1.5, 1.5), .22, .01, .18, 0, rr(0, 3), 0);   // napkins and a flyer
+      for (let i = 0; i < 2; i++) put('torus', MGC[i], rr(-.3, .3), .04, rr(-.2, 1.2), .14, .14, .14, Math.PI / 2, 0, 0);
+      break;
+    case 'beadtangle': // strands by the hundred in a knot nobody will ever undo, the box they came in split open, a medallion
+      put('box', '#c8a878', -fx * .35, .22, -.95, .55, .4, .6, 0, rr(-.4, .4), fx * .25); put('box', '#b8986a', -fx * .1, .04, -.4, .5, .06, .55, 0, rr(-.4, .4), 0);
+      for (let i = 0; i < 7; i++) put('ico', MGC[i % 3], rr(-.3, .3), .1, -1.1 + i * .38, rr(.35, .5), rr(.12, .18), rr(.3, .45), 0, rr(0, 3), 0);
+      for (let i = 0; i < 9; i++){ const r = rr(.11, .17); put('torus', MGC[i % MGC.length], rr(-.45, .45), rr(.12, .26), rr(-1.3, 1.3), r, r, r, Math.PI / 2 + rr(-.8, .8), rr(-.6, .6), 0); }
+      for (let i = 0; i < 12; i++) put('cyl', MGC[i % MGC.length], rr(-.4, .4), rr(.1, .26), rr(-1.3, 1.3), .028, rr(.6, 1.1), .028, rr(-.2, .2), rr(0, 6.3), Math.PI / 2 + rr(-.25, .25));   // strands pulled straight across the heap
+      for (let i = 0; i < 16; i++) put('sph', MGC[i % MGC.length], rr(-.65, .65), .03, rr(-1.6, 1.6), .036, .036, .036);   // loose beads off a broken strand
+      put('cyl', '#e8b820', fx * .35, .2, .95, .15, .025, .15, Math.PI / 2 - .4, rr(0, 3), 0);   // a krewe medallion
+      break;
+    case 'floatbits': // pieces off a float: a painted panel with gold trim, half a giant jester's mask, a crown, skirt fringe, the frame
+      put('box', '#6a2a98', -fx * .35, .55, -.6, .06, 1.0, 1.5, 0, 0, fx * .3); put('box', '#e8b820', -fx * .2, 1.02, -.6, .08, .1, 1.55, 0, 0, fx * .3); put('box', '#2a8a3a', -fx * .45, .3, -.6, .07, .12, 1.52, 0, 0, fx * .3);
+      put('sph', '#f4ead0', fx * .2, .28, .7, .5, .42, .22, -1.1, rr(-.5, .5), 0); for (const z of [-.16, .16]) put('box', '#1a1a1c', fx * .2, .44, .62 + z, .12, .06, .1, -1.1, 0, 0);
+      put('box', '#e8b820', fx * .1, .1, 1.45, .7, .14, .14, 0, .3, 0); for (let i = 0; i < 4; i++) put('cone', '#e8b820', fx * .1 + (i - 1.5) * .17, .24, 1.45 + (i - 1.5) * .05, .07, .26, .07, 0, .3, rr(-.3, .3));
+      for (let i = 0; i < 10; i++) put('box', MGC[i % 3], rr(-.15, .15) + fx * .1, .03, -1.6 + i * .2, .42, .02, .19, 0, rr(-.15, .15), 0);
+      for (let i = 0; i < 3; i++) board(rr(-.3, .3), .12 + i * .06, rr(-.4, .6), rr(1.4, 2.1), rr(-.6, .6), '#b8925a');
+      put('box', '#e8b820', fx * .4, .1, -.1, .08, .08, 1.6, 0, .5, .15);   // a bent gold rail
       break;
     case 'mixed':
       if (p.wild){ // seashore mix: fronds, deck planks, a buoy and a tangle of sand fence in one heap

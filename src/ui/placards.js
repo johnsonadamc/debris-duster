@@ -38,6 +38,11 @@ const ICON = {
   cafe(R, C){ C('#1e3a2c', 5, 6, 3.4); R('#2a2a2c', 4.6, 6, .9, 7); R('#2a2a2c', 2.5, 12.6, 5, .9); R('#2a2a2c', 9.5, 7, 4.5, .9); R('#2a2a2c', 13.2, 3, .9, 4.5); R('#2a2a2c', 9.8, 7, .8, 6.5); R('#2a2a2c', 13.2, 7, .8, 6.5); R('#c83a3a', 6, .8, 9, 1.6); R('#d8d4c8', 10, 2, .7, 4); },
   signs(R, C, g){ R('#1e3a5a', 1, 3, 14, 6); R('#e8d8a8', 1.5, 3.5, 13, .7); g.fillStyle = '#f2e8c8'; g.font = 'bold 4px Georgia, serif'; g.textAlign = 'center'; g.fillText('CAFE', 8, 7.8); R('#22282a', 4, 10, 4, 5.5); R('#6a4a2a', 3.6, 10, .5, 5.8); R('#6a4a2a', 8, 10, .5, 5.8); R('#2a2a2c', 11, 9, .7, 6.5); R('#5a2a8a', 11.7, 9.2, 3.2, 4); },
   wrack(R, C){ for (const [x, y, r] of [[4, 12, 3], [9, 12.5, 3.4], [13, 11.5, 2.5], [6.5, 9, 2.4], [11, 8.8, 2.2]]) C(['#3e4428', '#4a4a2a', '#5a5434'][(x * 3 | 0) % 3], x, y, r); for (let i = 0; i < 6; i++) R('#a09a5a', 2 + i * 2.2, 3 + (i % 2) * 1.5, .7, 6); },
+  cups(R, C, g){ const cup = (x, y, w, h, c) => { g.fillStyle = c; g.beginPath(); g.moveTo(x, y); g.lineTo(x + w, y); g.lineTo(x + w * .8, y + h); g.lineTo(x + w * .2, y + h); g.fill(); R('#ffffff', x + w * .25, y + 1, .8, h * .55); };
+    R('#2a2a2e', .5, 13.2, 15, 2.3); cup(.8, 4.5, 5, 8.6, '#8a3ac8'); cup(5.6, 2, 5.2, 11.2, '#2aa84a'); cup(10.6, 5, 4.8, 8.2, '#f0c020'); },
+  beadtangle(R, C){ const M = ['#9a4ad8', '#2ab84a', '#f0c020']; [[4.8, 9.5, 3.8], [10.8, 9, 3.8], [8, 4.6, 3.2]].forEach(([x, y, r], j) => { for (let i = 0; i < 12; i++){ const a = i / 12 * 6.283; C(M[(i + j) % 3], x + Math.cos(a) * r, y + Math.sin(a) * r * .8, 1); } }); C('#c89a10', 8, 13.2, 2.2); C('#f0c020', 8, 13, 1.5); },
+  floatbits(R, C, g){ R('#6a2a98', .8, 8, 9.4, 6.4); R('#e8b820', .8, 7.2, 9.4, 1.3); R('#2a8a3a', .8, 11.6, 9.4, 1.1); g.fillStyle = '#e8b820'; g.beginPath(); g.moveTo(1.5, 6.6); g.lineTo(2.6, 1.4); g.lineTo(4.4, 4.6); g.lineTo(5.6, .8); g.lineTo(6.8, 4.6); g.lineTo(8.6, 1.4); g.lineTo(9.6, 6.6); g.fill();
+    C('#f4ead0', 12.4, 11, 3.3); R('#1a1a1c', 10.6, 9.9, 1.4, 1); R('#1a1a1c', 13, 9.9, 1.4, 1); R('#c83a3a', 11.6, 12.6, 1.8, .7); },
   mixed(R, C, g){ C(LEAF2, 4, 11.5, 3); R(WHITE, 8, 9.5, 6.5, 5); R(TAN, 1.5, 13.4, 13, 1.4); g.fillStyle = '#ffe23a'; g.font = 'bold 10px Arial, sans-serif'; g.textAlign = 'center'; g.fillText('?', 8, 8.6); }
 };
 

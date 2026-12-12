@@ -89,8 +89,9 @@ export function winnerCard(view){
   line(g, num(r.score), S / 2, B + 112, 98, '#fff', 900, '#b34a00');
   line(g, 'POINTS', S / 2, B + 184, 20, '#9fb0e8');
   // one row per street: name on the left, grade in the middle, time on the right
-  const rows = r.streets.slice(-3), y0 = B + 236 + (3 - rows.length) * 17;
-  rows.forEach((s, i) => { const y = y0 + i * 36; g.font = '22px ' + F;
+  // (four streets since downtown joined: the rows close up a little so they still clear the total line)
+  const rows = r.streets.slice(-LEVELS.length), gap = rows.length > 3 ? 31 : 36, y0 = B + 272 - (rows.length - 1) * gap / 2;
+  rows.forEach((s, i) => { const y = y0 + i * gap; g.font = '22px ' + F;
     g.textAlign = 'left'; g.fillStyle = '#f4efe0'; g.fillText(s.name.toUpperCase(), 150, y);
     g.textAlign = 'center'; g.fillStyle = s.grade[0] === 'A' ? '#5be26a' : s.grade === 'F' ? '#ff6060' : Y; g.fillText(s.grade, 700, y);
     g.textAlign = 'right'; g.fillStyle = '#9fe8ff'; g.fillText(fmtTime(s.time), 930, y); });

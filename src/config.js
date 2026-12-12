@@ -43,6 +43,10 @@ export const PILES = {
   cafe:    {f:1, label:'PATIO SET', tip:['CAFE TABLES & CHAIRS','ARE ORANGE!']},
   signs:   {f:1, label:'SIGNS',     tip:['SIGNS & BANNERS ARE','NOT VEGETATIVE: ORANGE!']},
   wrack:   {f:0, label:'SEAGRASS',  tip:['SEAGRASS FROM THE BAY','GREW: GREEN!']},
+  // What the Mardi Gras parade leaves in the gutter on Palafox (Adam picked flagging it: orange, like any curb pile)
+  cups:    {f:1, label:'PARADE CUPS', tip:['CUPS & PARADE TRASH','ARE ORANGE!']},
+  beadtangle:{f:1,label:'TANGLED BEADS', tip:['PLASTIC BEADS NEVER','GREW: ORANGE!']},
+  floatbits:{f:1,label:'FLOAT PIECES', tip:['A BROKEN FLOAT IS','NOT VEGETATIVE: ORANGE!']},
   trunk:   {f:2, label:'OAK TRUNK', tip:['TOO BIG FOR THE CLAW.','RED = CRANE CREW!']},
   linetree:{f:2, label:'ON A LINE', tip:['TREE ON A POWER LINE?','RED: CRANE + UTILITY!']},
   mixed:   {f:-1,label:'MIXED?',    tip:['MIXED PILES GET SKIPPED.','NO FLAG! RIDE ON BY.']}

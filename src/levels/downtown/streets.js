@@ -59,14 +59,14 @@ export function lay(k0, k1, sd, bands, XS, opt = {}){
   return k => edges[edges.length - 1](k);
 }
 
-// A side street meeting the route: its pavement out to `len` m (shortened where it would run into another leg), corner
+// A side street meeting the route: its pavement out to `len` m (or len(sd) for each side; shortened where it would run into another leg), corner
 // curbs and walks along it, a crosswalk at the curb line, the blade, and a stop sign at the side-street driver's right
 // unless the corner has signals. edge(sd) is the distance from the track to the curb line on that side.
 export function sideStreet(x, edge, opt = {}){
   const M = mats();
   for (const sd of [-1, 1]){
     if (x.side && x.side !== sd) continue;
-    const e = edge(sd); let L = opt.len || 70;
+    const e = edge(sd); let L = (typeof opt.len === 'function' ? opt.len(sd) : opt.len) || 70;
     for (let d = e + 8; d < e + L; d += 6) if (!free(x.s, sd * d, 2)){ L = d - e - 4; break; }
     if (L < 6) continue;
     vstrip(x.s - x.hw, x.s + x.hw, Math.min(sd * RH, sd * (e + L)), Math.max(sd * RH, sd * (e + L)), 0, asph(), 'm', 'm', 4);   // lo to hi: the asphalt is one-sided, and a left-hand strip laid hi to lo faced down (Adam saw grass in the crossings)
@@ -95,7 +95,9 @@ export function bikeMarks(k0, k1, x, every = 60){ for (let s = sAt(k0) + 8; s < 
 
 // Street furniture along a side: acorn lamps, cobra-head poles, trees in grates or a lawn, benches and bins.
 const near = (XS, s, p = 3) => XS.some(x => Math.abs(s - x.s) < x.hw + p);
-export function acorns(k0, k1, x, XS, every = 22){ const fx = num(x); for (let s = sAt(k0) + every / 2; s < sAt(k1); s += every){ if (near(XS, s)) continue; fr(s, fx(stopAt(s))); acorn(); } }
+// Where every lamp post and street tree went ([s, x]), so the parade crowd can keep off them (parade.js); emptied by build.js.
+export const POSTS = [];
+export function acorns(k0, k1, x, XS, every = 22){ const fx = num(x); for (let s = sAt(k0) + every / 2; s < sAt(k1); s += every){ if (near(XS, s)) continue; const xx = fx(stopAt(s)); fr(s, xx); acorn(); POSTS.push([s, xx]); } }
 export function cobras(k0, k1, x, XS, sd, every = 36, h = 9.5){
   const fx = num(x);
   for (let s = sAt(k0) + every / 2; s < sAt(k1); s += every){ if (near(XS, s, 4)) continue; fr(s, fx(stopAt(s)), 0, sd > 0 ? 0 : Math.PI); P('cyl', '#9a9ea2', 0, h / 2, 0, .12, h, .12); P('cyl', '#9a9ea2', -1.3, h - .25, 0, .06, 2.7, .06, 0, 0, Math.PI / 2 - .2); P('box', '#a8acb0', -2.6, h - .02, 0, .85, .2, .4); P('box', 'globe', -2.6, h - .13, 0, .55, .03, .26); }
@@ -104,7 +106,7 @@ export function trees(k0, k1, x, XS, kind = 'crape', every = 13, opt = {}){
   const fx = num(x);
   for (let s = sAt(k0) + rr(2, every); s < sAt(k1) - 2; s += every * rr(.85, 1.15)){
     if (near(XS, s, 4)) continue; const xx = fx(stopAt(s)); if (opt.free && !free(s, xx, opt.free)) continue;
-    if (opt.grate){ fr(s, xx); P('box', '#3a3836', 0, .145, 0, 1.3, .01, 1.3); }
+    POSTS.push([s, xx]); if (opt.grate){ fr(s, xx); P('box', '#3a3836', 0, .145, 0, 1.3, .01, 1.3); }
     if (kind === 'crape') crape(s, xx); else if (kind === 'oak') liveOak(s, xx, rr(.8, 1.1) * (opt.size || 1), .5, 0); else if (kind === 'palm') sabal(s, xx, 0);
   }
 }

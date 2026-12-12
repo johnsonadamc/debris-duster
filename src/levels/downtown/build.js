@@ -20,6 +20,7 @@ import { RB } from './ring.js';
 import { resetAction } from './action.js';
 import { buildMarket } from './market.js';
 import { buildParade } from './parade.js';
+import { POSTS } from './streets.js';
 import { buildBirds } from './birds.js';
 import { buildBayfront } from './bayfront.js';
 import { buildBridge } from './bridge.js';
@@ -28,14 +29,14 @@ export let XS = [];
 export function buildPalafox(){
   const rh = W.rh;
   buildKitTextures(); signTextures(); buildingTextures(); const TXD = dtTextures();
-  initRoute(); XS = crossings(); initBuildings({rh, E:edge(rh), dmg:0}); resetCrane(); resetAction();
+  initRoute(); XS = crossings(); initBuildings({rh, E:edge(rh), dmg:0}); resetCrane(); resetAction(); POSTS.length = 0;
   buildBase(TXD.road);
   buildStreet({XS, pavers:TXD.pavers});
   buildSquare(TXD);
   buildBlocks(sAt(P1), TXD, {coq:TXD.coqMat, grass:flatMap(TX.grass)}, XS);
   buildPelicans();
   buildLayout(XS, TXD);
-  buildMarket(); buildParade(); buildBirds(); buildBayfront(); buildBridge();
+  buildMarket(); buildParade(XS); buildBirds(); buildBayfront(); buildBridge();
   makeSky(undefined, { cover:.4 });
   W.sv = {sAt, stopAt, RB};                      // test hook: photo N of the drive is at W.sv.sAt(N); RB: the roundabout (ring.js)
   flushKit(W.LG); showChunks(-60, 300);

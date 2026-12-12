@@ -60,7 +60,7 @@ await page.evaluate(() => {
   const r = await page.evaluate(async () => { const d = window.__dd, t = window.__t, z = t.probe().zones.find(q => q.label === 'BEADS'), sc = d.G.score;
     t.go(z.s0 + 40); d.G.px = 0; await t.frames(2); const mk = t.probe().mark; d.G.cd = 0; d.flagPress(2); const ok = await t.until(() => t.probe().tally.beads > 0, 240);
     return { ok, mk, pts: d.G.score - sc, p: t.probe().parade }; });
-  report(r.ok && r.pts > 0, `beads: ${r.ok ? 'caught' : 'not caught'} for +${r.pts} (${r.p.targets} raised hands, ${r.p.floats} floats, ${r.p.kids} kids darting out)`);
+  report(r.ok && r.pts > 0, `beads: ${r.ok ? 'caught' : 'not caught'} for +${r.pts} (${r.p.targets} raised hands, ${r.p.floats} floats down the middle at x ${r.p.fx.join('/')})`);
   report(r.mk.shown && r.mk.card && r.mk.label === 'BEADS', `beads arrow: ${r.mk.shown ? 'over the next raised hand' : 'missing'}, card ${r.mk.card ? r.mk.label : 'missing'}`);
 }
 // 4. a diving bird: it aims where the rider is when it sets off; moving over ducks it

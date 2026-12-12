@@ -248,7 +248,10 @@ function stretchF(XS){
   // the slip's rail and lamps, the ship at the quay across the water
   for (let s = sAt(k0) + 2; s < sAt(165.3); s += 5.4){ fr(s, RH + 4.5); P('box', 'iron', 0, .7, 0, .04, 1.1, 5.3); }
   acorns(k0, 165.3, RH + 1.2, XS, 20); acorns(165.5, k1, RH + 2.4 + 1.2, XS, 22);
-  buildShip(sAt(150), RH + 62);
+  buildShip(sAt(146), sAt(158.5), RH + 50);
+  // young street trees in grates down the promenade (the photos' slim elms), clear of the lamps
+  for (let s = sAt(k0) + 9; s < sAt(165.3); s += 15){ fr(s, RH + 2.4); P('box', '#5a4a3a', 0, .02, 0, 1.4, .03, 1.4); P('trunk', '#5a4c3e', 0, 1.3, 0, .09, 2.6, .09); P('trunk', '#5a4c3e', .25, 2.7, 0, .05, 1.2, .05, 0, 0, -.5);
+    for (let i = 0; i < 3; i++) P('spray', pickA(['#4e7034', '#5a7a3a', '#46682e']), rr(-.4, .4), 3.3 + i * .55, rr(-.4, .4), rr(1, 1.4), rr(.9, 1.2), rr(1, 1.4), 0, rng() * 3, 0); }
   // the far side of the slip: the port's long tan sheds on the pier
   for (const [k, w] of [[149.6, 64], [157.4, 70], [163.6, 52]]){ frontS(sAt(k), 1, RH + 104); warehouse(w, 30, 10, {mat:'#d6c6a4', gable:true, roofCol:'#9a8c76', name:k < 152 ? 'PORT WAREHOUSE' : null}); }
   // right, past the slip: the brick hotel and a parking deck

@@ -17,6 +17,7 @@ export function resetAction(){ zones = []; cur = null; for (const k of Object.ke
 // z: {s0, s1, label, sub, color, banner:[line, line], use(): true when the press did something}
 export const addZone = z => { zones.push(z); return z; };
 export const zoneAt = s => zones.find(z => s > z.s0 && s < z.s1) || null;
+export const zoneList = () => zones.map(z => ({s0:z.s0, s1:z.s1, label:z.label}));   // for tests
 
 // level.throwHook: every flag key lands here; nothing ever flies on this street.
 export function actionHook(){
@@ -51,9 +52,10 @@ export function tickDodges(){
     if (!h.dodge || h.passed) continue;
     if (h.live !== false && Math.abs(h.s - G.ps) < h.d / 2 + .7 && Math.abs(h.x - G.px) < h.w / 2 + .35) h.hit = true;
     if (G.ps - h.s > h.d / 2 + 1){
-      h.passed = true; if (h.hit){ lose(h.dodge); continue; }
+      h.passed = true; if (G.ps - h.s > h.d / 2 + 14){ h.skip = true; continue; }   // jumped past it (a restart point, a test): neither pays nor costs
+      if (h.hit){ lose(h.dodge); continue; }
       const [base, txt, col] = DODGE[h.dodge]; win(h.dodge, base, txt, col, G.ps, G.px); tone(780, .06, 'triangle', 0, .04);
     }
   }
 }
-export const dodgeStat = kind => { const all = W.haz.filter(h => h.dodge === kind); return [all.filter(h => h.passed && !h.hit).length, all.length]; };
+export const dodgeStat = kind => { const all = W.haz.filter(h => h.dodge === kind && !h.skip); return [all.filter(h => h.passed && !h.hit).length, all.length]; };

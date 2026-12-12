@@ -173,3 +173,4 @@ export function tickParade(dt){
   void throwT; void noise; void board; void rr;
 }
 export const paradeStat = () => [TARGETS.filter(q => q.got).length, TARGETS.length];
+export const paradePeek = () => ({targets:TARGETS.length, got:TARGETS.filter(q => q.got).length, kids:kids.length, floats:floats.length});   // for tests

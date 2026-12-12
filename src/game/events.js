@@ -39,7 +39,7 @@ export function tickEvents(dt){
   for (const e of L.events || []){ const k = e.t + e.at; if (!fired.has(k) && G.ps >= e.at * len){ fired.add(k); start(e); } }
   const e = G.ev;
   if (e && e.t === 'claw'){ e.time -= dt; G.evText = `CLAW ${e.need - e.got} LEFT ${Math.ceil(Math.max(0, e.time))}S`; if (e.time <= 0){ G.ev = null; showBanner(['TOO SLOW.', 'THE CLAW TRUCK PASSED YOU.'], '#ff5050', 2.4); } }
-  else G.evText = '';
+  else G.evText = (W.level.evLine && W.level.evLine()) || '';    // a street can keep its own line there (downtown: the Blue Angels' maneuver)
   // squall: fade fog in over 2 s, hold, fade out over 3 s
   if (fog0){
     G.rain = Math.max(0, G.rain - dt); const k = Math.min(1, (14 - G.rain) / 2, G.rain / 3);

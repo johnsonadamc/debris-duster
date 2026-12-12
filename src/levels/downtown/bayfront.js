@@ -93,22 +93,25 @@ const EXTRA = {
 };
 const named = n => EXTRA[n] || shows.find(s => s.name === n);
 const PROGRAM = ['DELTA FLAT PASS', 'DIAMOND 360', 'SNEAK PASS', 'OPPOSING KNIFE EDGE PASS', 'DOUBLE FARVEL', 'LEFT ECHELON ROLL', 'CALYPSO PASS', 'LINE ABREAST LOOP', 'ECHELON PARADE', 'FLEUR DE LIS', 'DELTA BREAKOUT'];
-let prog = 0, gap = 0, showOn = false, J0 = 0, J1 = 0;
+let prog = 0, gap = 0, showOn = false, J0 = 0, J1 = 0, line = '';
 function tickShow(dt){
   const inBay = G.ps > J0 && G.ps < J1 && G.st === 'play';
-  if (showOn && G.jetT < 0){ showOn = false; G.evText = ''; gap = prog === 3 ? .6 : 1.6; }
+  if (showOn && G.jetT < 0){ showOn = false; line = ''; gap = prog === 3 ? .6 : 1.6; }
   if (!showOn && G.jetT < 0 && !inBay && W.jetOff){ W.jetOff = 0; }
   if (!inBay || showOn || prog >= PROGRAM.length) return;
   if ((gap -= dt) > 0) return;
-  W.jetOff = 50; const sh = named(PROGRAM[prog++]); launchJets(sh); showOn = true; G.evText = 'BLUE ANGELS: ' + sh.name;
+  W.jetOff = 50; const sh = named(PROGRAM[prog++]); launchJets(sh); showOn = true; line = 'BLUE ANGELS: ' + sh.name;
   noise(sh.name === 'SNEAK PASS' ? 1.6 : 2.6, sh.name === 'SNEAK PASS' ? .14 : .08, 2800);
 }
 
 export function buildBayfront(){
-  J0 = sAt(197.5); J1 = sAt(294); prog = 0; gap = 0; showOn = false;
+  J0 = sAt(197.5); J1 = sAt(294); prog = 0; gap = 0; showOn = false; line = '';
   buildRunners();
   addZone({s0:sAt(199), s1:sAt(286), label:'HIGH FIVE', sub:'a hand up? slap it', color:'#1e6aa8', banner:['THE RUN CLUB TAKES BAYFRONT.', 'HIGH-FIVE THE ONES WITH A HAND UP.'], use:highFive});
 }
 export function tickBayfront(dt){ tickRunners(dt); tickShow(dt); }
 export const fiveStat = () => [hands.filter(r => r.done).length, hands.length];
+export const fivePeek = () => hands.map(r => ({s:r.s, x:r.x, done:r.done}));   // for tests
+export const showPeek = () => ({prog, showOn, J0, J1, n:PROGRAM.length});
+export const showLine = () => line;
 void yawOf; void sm;

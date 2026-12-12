@@ -4,7 +4,7 @@
 // wings out past the sides, orange lifeboats in their davits, a funnel and a mast. No name or markings. One merged mesh.
 import { W } from '../../state.js';
 import { Solid, paintMat } from '../../world/models.js';
-import { place } from '../../world/track.js';
+import { worldAt } from '../../world/track.js';
 import * as THREE from 'three';
 
 const NAVY = '#1e2838', BOOT = '#6e2a2c', DECK = '#3a4452', WHITE = '#eeeeea', YEL = '#e0a820', GLASS = '#24323e', HATCH = '#2e3a4a', ORANGE = '#ea6a20';
@@ -48,8 +48,11 @@ function shipGeo(){
   for (const [z, d] of [[z1 - 3, 12], [z0 + 1, 10]]) S.cyl('#d8d0b8', .06, .06, [B, D, z], [B + 6, 1.2, z + (z > 0 ? d : -d)], 3);
   return S.geometry();
 }
-// stern at stop ~151 on the far side of the slip (x from the road's centerline), bow toward the plaza
-export function buildShip(s, x){
+// Moored parallel to the quay between track spots a (bow end) and b (stern end), x meters right of the road: the photos
+// have it alongside from stop 146 (bow) to about 158 (the house at the stern, abeam by stop 152 in the squeezed street).
+export function buildShip(a, b, x){
   const g = new THREE.Mesh(shipGeo(), paintMat()); g.castShadow = true; g.receiveShadow = true;
-  place(g, s, x, 0, 0); g.translateZ(38); g.position.y = 0; W.LG.add(g); return g;
+  const A = worldAt(a, x, 0, new THREE.Vector3()), B = worldAt(b, x, 0, new THREE.Vector3()), d = B.clone().sub(A);
+  g.position.copy(A).add(B).multiplyScalar(.5); g.position.y = 0; g.rotation.y = Math.atan2(-d.x, -d.z); g.translateZ(-7.5);   // the hull's middle (stern -52 .. stem +67) on the midpoint
+  W.LG.add(g); return g;
 }

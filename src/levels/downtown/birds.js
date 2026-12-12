@@ -155,4 +155,5 @@ export function buildBirds(){
 }
 export function tickBirds(dt){ tickDivers(dt); tickOsprey(dt); tickGulls(dt); tickPlungers(dt); }
 export const fishGot = () => !!(osprey && osprey.got);
+export const fishPeek = () => osprey && {s:osprey.s, x:osprey.x, st:osprey.st, got:osprey.got, dropped:!!osprey.dropped, fy:osprey.f.position.y};   // for tests
 void pickA;

@@ -13,12 +13,12 @@ import { tickSky, HORIZON } from './12th-avenue/sky.js';
 import { trackPoints } from './downtown/route.js';
 import { buildPalafox, showChunks } from './downtown/build.js';
 import { tickCrane, craneState } from './downtown/square.js';
-import { actionHook, tickAction, tickDodges, tally, dodgeStat } from './downtown/action.js';
+import { actionHook, tickAction, tickDodges, tally, dodgeStat, zoneList } from './downtown/action.js';
 import { tickMarket } from './downtown/market.js';
-import { tickParade, paradeStat } from './downtown/parade.js';
-import { tickBirds, fishGot } from './downtown/birds.js';
-import { tickBayfront, fiveStat } from './downtown/bayfront.js';
-import { tickBridge, tagStat } from './downtown/bridge.js';
+import { tickParade, paradeStat, paradePeek } from './downtown/parade.js';
+import { tickBirds, fishGot, fishPeek } from './downtown/birds.js';
+import { tickBayfront, fiveStat, fivePeek, showPeek, showLine } from './downtown/bayfront.js';
+import { tickBridge, tagStat, tagPeek } from './downtown/bridge.js';
 
 const SUN = new THREE.Vector3(-.3, .82, .48).normalize();   // late morning from the south-east: the rider heads south, the east side lit
 export default {
@@ -37,5 +37,8 @@ export default {
     return [['STATUES DODGED', `${a} OF ${b}`], ['BEADS CAUGHT', e], ['BIRDS DUCKED', `${c} OF ${d}`], ['THE FISH', fishGot() ? 'CAUGHT' : 'DROPPED'], ['HIGH FIVES', `${f} OF ${g}`], ['BRIDGE TAGS', `${h} OF ${i}`]];
   },
   crane: craneState,
+  evLine: showLine,                               // the HUD's small second line names each Blue Angels maneuver as it flies
+  // test hook (scripts/downtownplay.mjs, smoke.mjs): where each action is and what has been done
+  probe: () => ({zones:zoneList(), parade:paradePeek(), five:fivePeek(), fish:fishPeek(), tags:tagPeek(), show:showPeek(), statues:dodgeStat('statue'), birds:dodgeStat('bird'), tally:{five:tally('five'), tag:tally('tag'), beads:tally('beads'), fish:tally('fish')}}),
   tick(dt){ tickSky(SUN); showChunks(G.ps - 60, G.ps + 300, G.ps - 30, G.ps + 66); tickCrane(dt); tickAction(); tickDodges(); tickMarket(); tickParade(dt); tickBirds(dt); tickBayfront(dt); tickBridge(dt); }
 };

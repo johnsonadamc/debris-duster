@@ -52,7 +52,9 @@ export function wet(k, x){
   return false;
 }
 // The bluff north of Bayfront: East Hill climbs away from the water on the left.
-const bluff = (k, x) => k < 212 || k > 300 || x > -36 ? 0 : Math.min(1, (-x - 36) / 110) * (k < 222 ? (k - 212) / 10 : k > 292 ? (300 - k) / 8 : 1) * 13;
+// It fades out before the roundabout (stop 292): past there the nearest stretch of track flips from Bayfront to 17th Ave,
+// and a bluff kept up to the turn stood as a wall beside the road.
+const bluff = (k, x) => k < 212 || k > 292 || x > -36 ? 0 : Math.min(1, (-x - 36) / 110) * (k < 222 ? (k - 212) / 10 : k > 274 ? (292 - k) / 18 : 1) * 13;
 
 let HF = null;                                     // {x0, z0, n, m, c, h: Float32Array}
 export function groundY(wx, wz){

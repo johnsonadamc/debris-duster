@@ -1,7 +1,9 @@
-// The action button downtown (Adam, Dec 2026, after his first ride: the two flag buttons stay up the whole street as on
+// The action button downtown (Adam, Dec 2026, after his first ride: the flag buttons stay up the whole street as on
 // every other street, and "a third button pop in that is a separate mechanic for special situations"). The third (D)
 // button becomes what a stretch asks: BEADS in the parade (Garden St to Main St), WAVE to the run club on Bayfront, TAG
-// at the Graffiti Bridge. Between those stretches it is hidden and D does nothing; A and S are always the flags.
+// at the Graffiti Bridge. Between those stretches it is the red CRANE flag (Adam, later: street 2 has three buttons that
+// never change, streets 3 and 4 three whose third changes when it is needed; the beach's WAVE works the same way), so a
+// level's throwHook sends D here only inside a stretch. A and S are always the flags.
 // Whatever a press would reach right now wears an arrow in the action's color with a small card naming it (Adam: "when
 // there's an action, I want it to be highlighted with the arrow or with some sort of call out", like the white arrow
 // over the next pile).

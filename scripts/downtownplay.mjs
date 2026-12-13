@@ -1,6 +1,6 @@
 // Plays the downtown street's actions headless (after a build) and checks each one does what it says:
 //   node scripts/downtownplay.mjs [outdir]
-// the curb piles and the two flags, the third button's job on each stretch (and hidden between them) with its arrow
+// the curb piles and the three flags, the third button's job on each stretch (the red flag between them) with its arrow
 // over the target, beads to a raised hand in the parade, a dodged statue, a ducked bird, the osprey's fish, a wave on
 // Bayfront, the Blue Angels show starting there, a tag on the Graffiti Bridge, and the cleared card's rows. Normal
 // (scored) mode; the rider is put where each thing happens (piles jumped over are marked done, so no complaints).
@@ -37,17 +37,19 @@ await page.evaluate(() => {
   d.G.inv = 1e6;                                    // nothing here should end the run while we jump about
 });
 
-// 0. the piles: both flag buttons up from the start, piles along the whole street dressed by stretch, the right flag
-// scores, and D (the third button) throws no flag
+// 0. the piles: all three flag buttons up from the start, piles along the whole street dressed by stretch, red ones
+// (too big, on a line) only outside the action stretches, and D throws the red flag there
 {
-  const r = await page.evaluate(async () => { const d = window.__dd, t = window.__t, P = d.PILES, L = d.W.level, fb = document.querySelectorAll('.fb');
-    const shown = [0, 1].map(i => !fb[i].classList.contains('hide')), by = {}; for (const p of d.piles){ const k = d.W.sv.stopAt(p.s), st = k < 137 ? 'palafox' : k < 196.6 ? 'port' : k < 312 ? 'bayfront' : '17th'; (by[st] = by[st] || new Set()).add(p.t); }
-    const p = d.piles.find(q => q.s > d.ps + 30 && !q.done); d.piles.forEach(q => { if (q.s < p.s) q.done = true; }); d.ps = p.s - 14; d.G.px = 0; await t.frames(2); const n0 = d.W.flagsOut.length; d.G.cd = 0; d.flagPress(2); const stray = d.W.flagsOut.length - n0;
-    const ok0 = d.G.stats.ok; d.G.cd = 0; d.flagPress(P[p.t].f); await t.until(() => p.done, 200);
-    return { shown, n: d.piles.length, by: Object.fromEntries(Object.entries(by).map(([k, v]) => [k, [...v].join(' ')])), stray, done: p.done, right: p.ok, t: p.t, ok: d.G.stats.ok - ok0, start: Math.round(d.W.level.start) }; });
-  report(r.shown.every(Boolean) && r.n > 30, `piles: ${r.n} along the street, VEG and OTHER buttons ${r.shown.every(Boolean) ? 'up' : 'missing'}; the ride starts ${r.start} m in, past Cervantes`);
+  const r = await page.evaluate(async () => { const d = window.__dd, t = window.__t, P = d.PILES, L = d.W.level, fb = document.querySelectorAll('.fb'), zones = t.probe().zones;
+    const shown = [0, 1, 2].map(i => !fb[i].classList.contains('hide')), by = {}; for (const p of d.piles){ const k = d.W.sv.stopAt(p.s), st = k < 137 ? 'palafox' : k < 196.6 ? 'port' : k < 312 ? 'bayfront' : '17th'; (by[st] = by[st] || new Set()).add(p.t); }
+    const red = d.piles.filter(q => P[q.t].f === 2), redIn = red.filter(q => zones.some(z => q.s > z.s0 - 4 && q.s < z.s1 + 26)).length, gaps = red.slice(1).map((q, i) => Math.round(q.s - red[i].s));
+    const p = red.find(q => q.s > d.ps + 30 && !q.done); d.piles.forEach(q => { if (q.s < p.s) q.done = true; }); d.ps = p.s - 14; d.G.px = 0; await t.frames(2); const lab = t.btn().text;
+    const ok0 = d.G.stats.ok; d.G.cd = 0; d.flagPress(2); await t.until(() => p.done, 200);
+    return { shown, n: d.piles.length, by: Object.fromEntries(Object.entries(by).map(([k, v]) => [k, [...v].join(' ')])), red: red.length, redIn, gaps, lab, done: p.done, right: p.ok, t: p.t, ok: d.G.stats.ok - ok0, start: Math.round(d.W.level.start) }; });
+  report(r.shown.every(Boolean) && r.n > 30, `piles: ${r.n} along the street, VEG, OTHER and CRANE buttons ${r.shown.every(Boolean) ? 'up' : 'missing'}; the ride starts ${r.start} m in, past Cervantes`);
   for (const [k, v] of Object.entries(r.by)) console.log(`       ${k}: ${v}`);
-  report(r.done && r.right && r.ok === 1 && !r.stray, `flag: ${r.t} ${r.right ? 'flagged right' : 'flagged wrong'}; D threw ${r.stray} flags outside an action stretch`);
+  report(r.red >= 6 && !r.redIn, `red piles: ${r.red}, ${r.redIn} inside an action stretch; meters between them ${r.gaps.join(' ')}`);
+  report(r.done && r.right && r.ok === 1 && /CRANE/.test(r.lab), `flag: D ("${r.lab}") on the ${r.t}: ${r.right ? 'flagged right' : 'flagged wrong'}`);
 }
 // 3. a statue: passed clean it pays DODGED
 {
@@ -96,12 +98,12 @@ await page.screenshot({ path: `${out}/bayfront.png` });
   report(r.n > 0 && r.pts > 0, `tag: ${r.n} of ${r.spots} spots tagged (+${r.pts})`);
 }
 await page.screenshot({ path: `${out}/bridge.png` });
-// 1. the button's job by stretch, and hidden between
+// 1. the button's job by stretch, and the red flag between
 {
   const res = await page.evaluate(async () => { const d = window.__dd, t = window.__t, z = t.probe().zones, out = [];
     for (const q of z){ t.go((q.s0 + q.s1) / 2); await t.frames(3); out.push([q.label, t.btn()]); }
-    t.go(300); await t.frames(3); out.push(['(none)', t.btn()]); return out; });
-  for (const [label, b] of res) report(label === '(none)' ? !b.shown : b.shown && b.text.includes(label), `button on ${label}: ${b.shown ? 'shown, "' + b.text + '"' : 'hidden'}`);
+    t.go(300); await t.frames(3); out.push(['CRANE', t.btn()]); return out; });
+  for (const [label, b] of res) report(b.shown && b.text.includes(label), `button on ${label === 'CRANE' ? 'Palafox, between the stretches' : label}: ${b.shown ? 'shown, "' + b.text + '"' : 'hidden'}`);
 }
 // 8. the end: the rider coasts to a stop behind the cars at the Cervantes light (the level's endAt, short of the track's
 // end), and the cleared card shows what was done and the time

@@ -9,6 +9,7 @@ import { buildScenic, NOPILE, PEANUTS, showChunks } from './scenic-highway/build
 import { sAt } from './scenic-highway/route.js';
 import { R } from './scenic-highway/terrain.js';
 import { tickSky, HORIZON } from './12th-avenue/sky.js';
+import { actionOk, tickAction } from './scenic-highway/action.js';
 
 // Midday sun from the south-southeast, high: storefronts on both sides of the road catch light, as in the photos.
 const SUN = new THREE.Vector3(.34, .78, .52).normalize();
@@ -25,5 +26,6 @@ export default {
   learn:'LIMBS AND JUNK IN ONE PILE? NO FLAG, RIDE PAST IT. KEEP RIGHT FOR TRUCKS.',
   scenery: buildScenic,
   pileOk: p => !NOPILE.some(([a, b, sd]) => p.s > a && p.s < b && (!sd || sd === p.side)),
-  tick(){ tickSky(SUN); showChunks(G.ps - 80, G.ps + 420, G.ps - 30, G.ps + 70); }
+  hazOk: actionOk,   // no generated hazard inside a set piece's stretch (action.js)
+  tick(dt){ tickSky(SUN); showChunks(G.ps - 80, G.ps + 420, G.ps - 30, G.ps + 70); tickAction(dt); }
 };

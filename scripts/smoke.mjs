@@ -324,6 +324,32 @@ for (let lv = 0; lv < levels; lv++){
   const name = await page.evaluate(() => window.__dd.W.level.name), ok = !hits && !stops; if (!ok) failed = true;
   console.log(`${ok ? 'ok  ' : 'FAIL'} flaggers on ${name}: rode past ${list.length}, ${hits} cost a tire, ${stops} showed STOP`);
 }
+// Scenic Hwy's set pieces (levels/scenic-highway/action.js): a rider holding the left part of the lane (x = 0.6) gets past
+// the first gawker group, riding gawkers, line crew and leaning pole without a crash, a rider in the middle of the lane
+// (x = 2.6) hits the leaning pole, and a puddle splashes. Only the set pieces' own hazards are kept for this.
+{
+  const lv = await page.evaluate(() => window.__dd.ALL.findIndex(l => l.name === 'SCENIC HIGHWAY'));
+  await page.evaluate(i => { const d = window.__dd; d.ALL[i]._ev = d.ALL[i].events; d.ALL[i].events = []; d.startLevel(i); }, lv);
+  await page.waitForFunction(() => window.__dd.st === 'intro' && window.__dd.G.stTime > .5, null, { timeout: 60000 });
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => window.__dd.st === 'play', null, { timeout: 5000 }).catch(() => {});
+  const plan = await page.evaluate(() => { const d = window.__dd, W = d.W; d.piles.forEach(p => { p.done = true; }); W.trucks.length = 0;
+    W.haz = W.haz.filter(h => ['gawk', 'ride', 'pole', 'puddle'].includes(h.t) || (h.t === 'truck' && h.say) || (h.t === 'flagger' && h.d === .8 && W.sv.act.some(a => a.t === 'crew' && Math.abs(a.s - 24 - h.s) < 1)));
+    const first = t => (W.sv.act.find(a => a.t === t) || {}).s; return { gawk:first('gawk'), ride:first('ride'), crew:first('crew'), pole:first('pole'), puddle:first('puddle') }; });
+  const run = async (s0, s1, x) => {
+    await page.evaluate(([s, x]) => { const d = window.__dd; d.G.explore = false; d.G.inv = 0; d.G.tires = 3; d.G.comp = 0; d.G.px = x; d.G.ph = 0; d.G.pv = 12; d.ps = s; }, [s0, x]);
+    await page.waitForFunction(([s, x]) => { const d = window.__dd; d.G.px = x; d.G.ph = 0; return d.ps > s || d.st !== 'play'; }, [s1, x], { timeout: 60000, polling: 50 }).catch(() => {});
+    return page.evaluate(() => ({ tires: window.__dd.G.tires, st: window.__dd.st }));
+  };
+  const bad = [];
+  for (const k of ['gawk', 'ride', 'crew', 'pole']){ const s = plan[k]; if (s == null){ bad.push(k + ' missing'); continue; } const r = await run(s - (k === 'ride' ? 45 : 32), s + 4, .6); if (r.tires < 3) bad.push(`${k} at x 0.6 cost a tire`); }
+  { const r = await run(plan.pole - 12, plan.pole + 2, 2.6); if (r.tires === 3) bad.push('the leaning pole did not stop a rider in the middle of the lane'); }
+  { const h = await page.evaluate(s => window.__dd.W.haz.find(z => z.t === 'puddle' && Math.abs(z.s - s) < 10), plan.puddle);
+    await run(h.s - 14, h.s + 1, h.x); const v = await page.evaluate(() => window.__dd.G.pv); if (v > 10.5) bad.push(`puddle did not slow the bike (${v.toFixed(1)} m/s)`); }
+  await page.evaluate(i => { const L = window.__dd.ALL[i]; L.events = L._ev; delete L._ev; }, lv);
+  if (bad.length) failed = true;
+  console.log(`${bad.length ? 'FAIL' : 'ok  '} Scenic set pieces: past gawkers, riding gawkers, line crew and leaning pole on the left of the lane, pole hits mid-lane, puddle slows${bad.length ? ': ' + bad.join('; ') : ''}`);
+}
 await browser.close();
 if (errors.length){ failed = true; console.log('Page errors:\n  ' + errors.join('\n  ')); }
 console.log(failed ? 'SMOKE FAILED' : 'SMOKE PASSED (screenshots in test-results/)');

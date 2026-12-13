@@ -59,7 +59,7 @@ export const BONUS = [jacksonStreet];
 // frame, the artifact, or ?unlock=all), as PREVIEW: NAME (set preview:true and bonus:true on the street). Like a bonus
 // street, clearing one goes back to the title. Empty now: downtown was the last one and is street 3.
 export const PREVIEW = [];
-// Each street's music: an index into SONGS (music.js). Downtown has no track of its own and plays 12th Ave's.
-const SONG = new Map([[twelfthAvenue, 0], [scenicHighway, 1], [pensacolaBeach, 2], [jacksonStreet, 3], [palafox, 0]]);
+// Each street's music: an index into SONGS (music.js). Downtown plays Adam's Borrowed Hours (it played 12th Ave's track before).
+const SONG = new Map([[twelfthAvenue, 0], [scenicHighway, 1], [pensacolaBeach, 2], [jacksonStreet, 3], [palafox, 4]]);
 export const songOf = L => SONG.get(L) ?? 0;
 export const ALL = [...LEVELS, ...BONUS, ...PREVIEW];

@@ -82,12 +82,14 @@ for (let i = 0; i < levels; i++){
   const card = await page.evaluate(() => document.querySelector('#ov').textContent);
   await page.keyboard.press('Enter');
   await page.waitForFunction(() => window.__dd.st === 'play', null, { timeout: 5000 }).catch(() => {});
-  const par = await page.evaluate(() => { const d = window.__dd, P = d.W.level.probe().parade, S = d.W.sv.sAt, a = S(65.6), b = S(101.8), in_ = d.piles.filter(p => p.s > a && p.s < b);
-    return { floats: P.floats, mid: P.fx.every(x => x === 0), wide: P.fw.every(w => w / 2 + .35 > d.W.rh / 2), kids: d.W.haz.filter(h => h.t === 'kid').length, trash: in_.length, orange: in_.every(p => d.PILES[p.t].f === 1 && /cups|beadtangle|floatbits/.test(p.t)) }; });
-  const pok = di === 2 && /STREET 3 OF/.test(card) && par.floats === 4 && par.mid && par.wide && !par.kids && par.trash >= 4 && par.orange;
+  const par = await page.evaluate(() => { const d = window.__dd, L = d.W.level, P = L.probe().parade, S = d.W.sv.sAt, a = S(65.6), b = S(101.8), in_ = d.piles.filter(p => p.s > a && p.s < b);
+    const red = d.piles.filter(p => d.PILES[p.t].f === 2), zones = L.probe().zones, fb = document.querySelectorAll('.fb');
+    return { floats: P.floats, mid: P.fx.every(x => x === 0), wide: P.fw.every(w => w / 2 + .35 > d.W.rh / 2), kids: d.W.haz.filter(h => h.t === 'kid').length, trash: in_.length, orange: in_.every(p => d.PILES[p.t].f === 1 && /cups|beadtangle|floatbits/.test(p.t)),
+      flags: L.flags.join(''), up: [0, 1, 2].filter(i => fb[i] && !fb[i].classList.contains('hide')).length, red: red.length, redIn: red.filter(p => zones.some(z => p.s > z.s0 - 4 && p.s < z.s1 + 26)).length }; });
+  const pok = di === 2 && /STREET 3 OF/.test(card) && /CRANE/.test(card) && par.floats === 4 && par.mid && par.wide && !par.kids && par.trash >= 4 && par.orange && par.flags === '012' && par.up === 3 && par.red >= 6 && !par.redIn;
   if (!pok) failed = true;
-  console.log(`${pok ? 'ok  ' : 'FAIL'} downtown: street ${di + 1}, parade ${par.floats} floats ${par.mid ? 'down the middle' : 'OFF THE MIDDLE'}, ${par.kids} kids in the road, ${par.trash} trash piles ${par.orange ? 'all orange' : 'NOT ALL ORANGE'}`);
-  // the third button: BEADS in the parade, TAG at the bridge, hidden past them; a press there scores
+  console.log(`${pok ? 'ok  ' : 'FAIL'} downtown: street ${di + 1}, ${par.up} flag buttons up, ${par.red} red piles (${par.redIn} in an action stretch), parade ${par.floats} floats ${par.mid ? 'down the middle' : 'OFF THE MIDDLE'}, ${par.kids} kids in the road, ${par.trash} trash piles ${par.orange ? 'all orange' : 'NOT ALL ORANGE'}`);
+  // the third button: BEADS in the parade, TAG at the bridge, the red CRANE flag between them; a press scores in each
   const dt = await page.evaluate(async () => { const d = window.__dd, L = d.W.level, raf = () => new Promise(f => requestAnimationFrame(f)); if (!L.probe) return null;
     const P = L.probe, btn = () => { const b = document.querySelectorAll('.fb')[2]; return b && !b.classList.contains('hide') ? b.textContent : ''; }, out = { labels: [] };
     const go = s => { d.piles.forEach(p => { if (p.s < s + 26) p.done = true; }); d.ps = s; };
@@ -95,8 +97,11 @@ for (let i = 0; i < levels; i++){
     const z = P().zones.find(q => q.label === 'BEADS'); go(z.s0 + 40); d.G.px = 0; for (let n = 0; n < 3; n++) await raf(); out.labels.push(btn());
     d.G.cd = 0; d.flagPress(2); for (let n = 0; n < 240 && !P().tally.beads; n++) await raf(); out.beads = P().tally.beads;
     const sp = P().tags[0]; go(sp.s - 26); for (let n = 0; n < 3; n++) await raf(); out.labels.push(btn()); go(sp.s - 24); d.G.cd = 0; d.flagPress(2); for (let n = 0; n < 200 && !P().tally.tag; n++) await raf(); out.tag = P().tally.tag;
-    go(300); for (let n = 0; n < 3; n++) await raf(); out.labels.push(btn()); out.pts = d.G.score - sc; d.W.LG.visible = true; return out; });
-  if (dt){ const ok = /BEADS/.test(dt.labels[0]) && /TAG/.test(dt.labels[1]) && !dt.labels[2] && dt.beads > 0 && dt.tag > 0 && dt.pts > 0; if (!ok) failed = true; console.log(`${ok ? 'ok  ' : 'FAIL'} downtown actions: button ${dt.labels.map(t => t.replace(/\s+/g, ' ').trim() || '(hidden)').join(' / ')}, beads caught ${dt.beads}, tags ${dt.tag}, +${dt.pts}`); }
+    go(300); for (let n = 0; n < 3; n++) await raf(); out.labels.push(btn());
+    const rp = d.piles.find(p => !p.done && d.PILES[p.t].f === 2); d.piles.forEach(p => { if (p.s < rp.s) p.done = true; }); d.ps = rp.s - 12; for (let n = 0; n < 3; n++) await raf();
+    d.G.cd = 0; d.flagPress(2); for (let n = 0; n < 200 && !rp.done; n++) await raf(); out.red = rp.done && rp.ok ? rp.t : 'missed';
+    out.pts = d.G.score - sc; d.W.LG.visible = true; return out; });
+  if (dt){ const ok = /BEADS/.test(dt.labels[0]) && /TAG/.test(dt.labels[1]) && /CRANE/.test(dt.labels[2]) && dt.beads > 0 && dt.tag > 0 && dt.red !== 'missed' && dt.pts > 0; if (!ok) failed = true; console.log(`${ok ? 'ok  ' : 'FAIL'} downtown actions: button ${dt.labels.map(t => t.replace(/\s+/g, ' ').trim() || '(hidden)').join(' / ')}, beads caught ${dt.beads}, tags ${dt.tag}, red flag on ${dt.red}, +${dt.pts}`); }
   // the end: it stops at the Cervantes light, the cleared card, then the beach's intro (the next street)
   await page.evaluate(() => { const d = window.__dd; d.W.LG.visible = false; d.G.inv = 99; d.piles.forEach(p => { p.done = true; }); d.G.stats.ok = 9; d.ps = d.W.T.len - 11; });
   await page.waitForFunction(() => window.__dd.st === 'clear' && window.__dd.G.stTime > 1, null, { timeout: 60000 }).catch(() => {});

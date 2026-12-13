@@ -1,15 +1,17 @@
 // Downtown Pensacola (Adam, Dec 2026): a ride down Palafox from Cervantes St to the bay, round the plaza, up Jefferson
-// St, along Bayfront Pkwy and up 17th Ave under the Graffiti Bridge to Cervantes again. The two flags work the whole way
-// as on every street (Adam, after his first ride: "it feels like we're missing something by not having buttons up the
-// whole time"), on curb piles of what a downtown storm leaves: storm boards off the shop windows, patio sets, signs and
-// awnings, limbs and fronds on Palafox; seagrass, driftwood and gear off the docks on Bayfront; the usual house piles up
-// 17th Ave (pileSwap picks them by stretch). On top of that each stretch asks something of its own: dodge the decorated
+// St, along Bayfront Pkwy and up 17th Ave under the Graffiti Bridge to Cervantes again. All three flags work the whole
+// way (Adam, after his first ride: "it feels like we're missing something by not having buttons up the whole time"; and
+// later: street 2 has three buttons that never change, streets 3 and 4 three whose third changes when it is needed), on
+// curb piles of what a downtown storm leaves: storm boards off the shop windows, patio sets, signs and awnings, limbs and
+// fronds on Palafox; seagrass, driftwood and gear off the docks on Bayfront; the usual house piles up 17th Ave; and every
+// few piles an oak trunk too big for the claw or a tree on a line for the red flag (pileSwap deals them by stretch). On
+// top of that each stretch asks something of its own: dodge the decorated
 // pelican statues the storm knocked into the street (the crane lifting the soldier off the old monument at the square),
 // get through the Saturday market spilling off the median, ride a Mardi Gras parade (floats down the middle of the street,
 // beads to throw, its trash to flag), duck the birds
 // diving for the bay and catch the fish the osprey drops, wave to the run club on Bayfront under the Blue Angels, and
-// tag the Graffiti Bridge past the box truck stuck under it: the third button pops in for those (action.js), with an
-// arrow over whoever it is for. Time and par as on every street. Street 3 of 4, before the beach (Adam, Dec 2026:
+// tag the Graffiti Bridge past the box truck stuck under it: the red CRANE button turns into BEADS, WAVE or TAG for
+// those (action.js), with an arrow over whoever it is for, as the beach's turns into WAVE. Time and par as on every street. Street 3 of 4, before the beach (Adam, Dec 2026:
 // "tentatively... level number 3, followed by Pensacola Beach").
 import * as THREE from 'three';
 import { W, G } from '../state.js';
@@ -24,7 +26,7 @@ import { PARADE } from './downtown/parade.js';
 import { showRanges } from './downtown/base.js';
 import { buildPalafox, showChunks, XS } from './downtown/build.js';
 import { tickCrane, craneState } from './downtown/square.js';
-import { actionHook, tickAction, tickDodges, tally, dodgeStat, zoneList, markPeek } from './downtown/action.js';
+import { actionHook, tickAction, tickDodges, tally, dodgeStat, zoneAt, zoneList, markPeek } from './downtown/action.js';
 import { tickMarket } from './downtown/market.js';
 import { tickParade, paradeStat, paradePeek } from './downtown/parade.js';
 import { tickBirds, fishGot, fishPeek } from './downtown/birds.js';
@@ -43,20 +45,29 @@ function show(){
 const SUN = new THREE.Vector3(-.3, .82, .48).normalize();   // late morning from the south-east: the rider heads south, the east side lit
 
 // ---------------------------------------------------------------- the curb piles
-// What each stretch's piles are made of, by flag; pileSwap deals them in turn (no rng), the flag color still comes from
-// the generator's random pick.
+// What each stretch's piles are made of, by flag; pileSwap deals them in turn (no rng). Green or orange still comes from
+// the generator's random pick, but every few piles (REDGAP) outside the action stretches is dealt red: an oak trunk too
+// big for the claw or a tree on a line, for the CRANE button (Adam: street 2 has three buttons that never change, streets
+// 3 and 4 three whose third changes for an action). Inside an action stretch D is BEADS, WAVE or TAG, so no red pile lies
+// there or within a throw past its end (nearZone; the beach keeps its WAVE stretches clear the same way).
 const KIT = {
-  parade:{veg:[], other:['cups', 'beadtangle', 'floatbits']},   // all orange (Adam: "flag them orange like curb piles")
-  palafox:{veg:['limbs', 'fronds', 'shrubs', 'logs'], other:['plywood', 'awning', 'signs', 'cafe']},
-  port:{veg:['fronds', 'limbs', 'shrubs'], other:['plywood', 'signs', 'washup', 'awning']},
-  bay:{veg:['wrack', 'fronds', 'driftwood', 'palmlog', 'limbs'], other:['washup', 'boardwalk', 'signs']},
-  hill:{veg:['limbs', 'fronds', 'shrubs', 'logs'], other:['fence', 'roofing', 'furniture', 'drywall', 'fridge', 'washer']},
+  parade:{veg:[], other:['cups', 'beadtangle', 'floatbits'], red:[]},   // all orange (Adam: "flag them orange like curb piles")
+  palafox:{veg:['limbs', 'fronds', 'shrubs', 'logs'], other:['plywood', 'awning', 'signs', 'cafe'], red:['trunk', 'linetree', 'trunk']},
+  port:{veg:['fronds', 'limbs', 'shrubs'], other:['plywood', 'signs', 'washup', 'awning'], red:['linetree', 'trunk']},
+  bay:{veg:['wrack', 'fronds', 'driftwood', 'palmlog', 'limbs'], other:['washup', 'boardwalk', 'signs'], red:['trunk']},   // on the median: no lines
+  hill:{veg:['limbs', 'fronds', 'shrubs', 'logs'], other:['fence', 'roofing', 'furniture', 'drywall', 'fridge', 'washer'], red:['linetree', 'trunk']},
 };
-let deal = {};
+const REDGAP = [3, 5, 4, 3, 5, 4];   // the 3rd pile out of the action stretches is red, then the 8th, the 12th, the 15th...
+let deal = {}, nth = 0, gap = 0, nextRed = REDGAP[0];
 // The parade's trash: Garden St to Main St, inside the barricades (parade.js).
 const inParade = k => k > PARADE.k0 + .5 && k < PARADE.k1 - .5;
+// in an action stretch, or close enough after one that the rider is still in it when the pile comes into reach (24 m)
+const nearZone = s => zoneList().some(z => s > z.s0 - 4 && s < z.s1 + 26);
 function pileSwap(p){
-  const k = stopAt(p.s), par = inParade(k), kit = par ? 'parade' : k < 137 ? 'palafox' : k < 196.6 ? 'port' : k < 312 ? 'bay' : 'hill', c = par || PILES[p.t].f !== 0 ? 'other' : 'veg', key = kit + c, list = KIT[kit][c];
+  const k = stopAt(p.s), par = inParade(k), kit = par ? 'parade' : k < 137 ? 'palafox' : k < 196.6 ? 'port' : k < 312 ? 'bay' : 'hill';
+  let c = par || PILES[p.t].f !== 0 ? 'other' : 'veg';
+  if (!par && !nearZone(p.s) && ++nth === nextRed){ c = 'red'; nextRed += REDGAP[++gap % REDGAP.length]; }
+  const key = kit + c, list = KIT[kit][c];
   deal[key] = (deal[key] || 0) + 1; p.t = list[(deal[key] - 1) % list.length];
 }
 // Where a pile may lie: at the curb on the right (the rider's side) almost everywhere, on the median of Bayfront instead
@@ -87,18 +98,18 @@ function pileOk(p){
 // intersection").
 const START = () => sAt(1) + 15;
 export default {
-  name:'DOWNTOWN', hood:'PALAFOX ST, BAYFRONT PKWY, 17TH AVE', kind:'scenic', seed:12, rh:4.4, speed:11, flags:[0, 1], labels:true, shadows:true,
+  name:'DOWNTOWN', hood:'PALAFOX ST, BAYFRONT PKWY, 17TH AVE', kind:'scenic', seed:12, rh:4.4, speed:11, flags:[0, 1, 2], labels:true, shadows:true,
   get start(){ return START(); },
   get endAt(){ return END.s; },                   // the street ends behind the cars at the Cervantes light (hill.js), short of the track's end
   pts:trackPoints(),
   sky:'#9cc0e0', fog:[HORIZON, 70, 340], hemi:['#d8e6f2', '#5a6a40', 1.12], sun:['#fff0d8', 2.1],
-  piles:{limbs:1, plywood:1}, pileOk, pileSwap, parkPiles:[...new Set(Object.values(KIT).flatMap(o => [...o.veg, ...o.other]))],
+  piles:{limbs:1, plywood:1}, pileOk, pileSwap, parkPiles:[...new Set(Object.values(KIT).flatMap(o => [...o.veg, ...o.other, ...o.red]))],
   haz:{}, hazOk:() => false, pg:[28, 40], hg:[30, 46], singers:0, joggers:0,
   pups:[null, 'battery', null],
   brag:'Downtown is open again.',
-  learn:'FLAG THE PILES AS ALWAYS. A THIRD BUTTON POPS UP FOR THE PARADE, THE RUN CLUB AND THE BRIDGE.',
-  scenery(){ LOW = null; deal = {}; lastS = -1e9; const main = useRng(seeded(1559)); buildPalafox(); useRng(main); },   // its own stream: the piles dealt after it do not move when the scenery changes
-  throwHook: actionHook,
+  learn:'THE RED CRANE BUTTON TURNS INTO BEADS, WAVE OR TAG FOR THE PARADE, THE RUN CLUB AND THE BRIDGE.',
+  scenery(){ LOW = null; deal = {}; nth = gap = 0; nextRed = REDGAP[0]; lastS = -1e9; const main = useRng(seeded(1559)); buildPalafox(); useRng(main); },   // its own stream: the piles dealt after it do not move when the scenery changes
+  throwHook: c => c === 2 && !!zoneAt(G.ps) && actionHook(c),   // D is BEADS, WAVE or TAG in its stretch; everywhere else it is the red flag
   // the cleared card: the piles, then what each stretch asked
   card(){
     const [a, b] = dodgeStat('statue'), [c, d] = dodgeStat('bird'), [e] = paradeStat(), [f, g] = waveStat(), [h, i] = tagStat();

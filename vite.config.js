@@ -13,7 +13,7 @@ const count = process.env.VERCEL && process.env.VERCEL_ENV === 'production'
   ? '<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}</script><script defer src="/_vercel/insights/script.js"></script>\n</head>' : '</head>';
 const site = { name: 'site-url', transformIndexHtml: html => html.replaceAll('%SITE%', host ? host.replace(/\/?$/, '/') : './').replace('</head>', count) };
 
-// On the public site (Vercel sets VERCEL; SPLIT_MUSIC=1 does the same by hand) the three music tracks are separate
+// On the public site (Vercel sets VERCEL; SPLIT_MUSIC=1 does the same by hand) the music tracks are separate
 // hashed files beside index.html, fetched when their street needs them: a visitor downloads about 0.3 MB before the title
 // shows instead of 2 MB. Everything else is still inlined, and without the flag (the artifact build) so is the music.
 const split = !!(process.env.VERCEL || process.env.SPLIT_MUSIC);

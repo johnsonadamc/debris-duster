@@ -1,4 +1,5 @@
-// Soundtrack: one lo-fi indie chillwave track per street (Adam picked them, Dec 2026; made with ElevenLabs).
+// Soundtrack: one track per street. 12th Ave, Scenic Hwy and the beach play the lo-fi indie chillwave tracks Adam picked
+// (Dec 2026; made with ElevenLabs); Jackson St and Downtown play songs of his own.
 // The mp3s are inlined into the single-file build (separate files on the public site), decoded only when their street starts, and looped by
 // cross-fading the end of a pass into the start of the next. A pass is a whole number of bars, so the beat holds.
 import { ctx, isMuted, musicOn } from './audio.js';
@@ -8,6 +9,7 @@ import twelfth from './assets/music/12th-avenue.mp3?url';
 import scenic from './assets/music/scenic-highway.mp3?url';
 import beach from './assets/music/pensacola-beach.mp3?url';
 import jackson from './assets/music/jackson-street.mp3?url';
+import downtown from './assets/music/downtown.mp3?url';
 
 // bars * 240 / bpm = seconds per pass. Each file runs one bar longer than that: the extra bar is the cross-fade.
 export const SONGS = [
@@ -15,6 +17,10 @@ export const SONGS = [
   { name: 'Smoky Circuit', url: scenic, bpm: 78, bars: 30 },      // Scenic Hwy
   { name: 'Salted Static', url: beach, bpm: 92, bars: 36 },       // Pensacola Beach
   { name: 'Behind the Beat', url: jackson, bpm: 68.48, bars: 39 }, // Jackson St, the bonus street: Adam's own track (made with Suno). He asked for the whole song, then the loop: 39 bars and the cross-fade bar are all 2:20 of it
+  // Downtown: Adam's own track (Dec 2026, his upload "Borrowed Hours - Vocal-Free Synth Harmony Mix", 4:01), the whole song and
+  // then the loop like Jackson St's. The tempo was measured from its beats (68.65); 68 bars run to 3.1 s before its end, so
+  // the cross-fade bar is the last note and its ring (the file ends a third of a second before that bar does).
+  { name: 'Borrowed Hours', url: downtown, bpm: 68.65, bars: 68 },
 ];
 const VOL = .2;        // the tracks are mastered loud; this keeps them under the effects
 // A street's track is named by the street (songOf in levels/index.js), not by its place in the list, so reordering the
